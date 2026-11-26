@@ -1,0 +1,279 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "exp_w4",
+      "driver": "bench_target_op_costmodel.py",
+      "arguments": [
+        "--op",
+        "exp",
+        "--num-warps",
+        "4",
+        "--factor",
+        "1",
+        "--n-elements",
+        "1048576",
+        "--block-size",
+        "1024",
+        "--batch",
+        "10",
+        "--repeats",
+        "3",
+        "--warmup",
+        "1"
+      ],
+      "family": "target_op_verify",
+      "split": "holdout",
+      "extra_modes": [
+        {
+          "route": "simd",
+          "factor": 1
+        },
+        {
+          "route": "simt_only",
+          "factor": 1
+        }
+      ]
+    },
+    {
+      "name": "exp_w32",
+      "driver": "bench_target_op_costmodel.py",
+      "arguments": [
+        "--op",
+        "exp",
+        "--num-warps",
+        "32",
+        "--factor",
+        "1",
+        "--n-elements",
+        "1048576",
+        "--block-size",
+        "1024",
+        "--batch",
+        "10",
+        "--repeats",
+        "3",
+        "--warmup",
+        "1"
+      ],
+      "family": "target_op_verify",
+      "split": "holdout",
+      "extra_modes": [
+        {
+          "route": "simd",
+          "factor": 1
+        },
+        {
+          "route": "simt_only",
+          "factor": 1
+        }
+      ]
+    },
+    {
+      "name": "log_w4",
+      "driver": "bench_target_op_costmodel.py",
+      "arguments": [
+        "--op",
+        "log",
+        "--num-warps",
+        "4",
+        "--factor",
+        "1",
+        "--n-elements",
+        "1048576",
+        "--block-size",
+        "1024",
+        "--batch",
+        "10",
+        "--repeats",
+        "3",
+        "--warmup",
+        "1"
+      ],
+      "family": "target_op_verify",
+      "split": "holdout",
+      "extra_modes": [
+        {
+          "route": "simd",
+          "factor": 1
+        },
+        {
+          "route": "simt_only",
+          "factor": 1
+        }
+      ]
+    },
+    {
+      "name": "log_w32",
+      "driver": "bench_target_op_costmodel.py",
+      "arguments": [
+        "--op",
+        "log",
+        "--num-warps",
+        "32",
+        "--factor",
+        "1",
+        "--n-elements",
+        "1048576",
+        "--block-size",
+        "1024",
+        "--batch",
+        "10",
+        "--repeats",
+        "3",
+        "--warmup",
+        "1"
+      ],
+      "family": "target_op_verify",
+      "split": "holdout",
+      "extra_modes": [
+        {
+          "route": "simd",
+          "factor": 1
+        },
+        {
+          "route": "simt_only",
+          "factor": 1
+        }
+      ]
+    },
+    {
+      "name": "rem_w4",
+      "driver": "bench_target_op_costmodel.py",
+      "arguments": [
+        "--op",
+        "rem",
+        "--num-warps",
+        "4",
+        "--factor",
+        "1",
+        "--n-elements",
+        "1048576",
+        "--block-size",
+        "1024",
+        "--batch",
+        "10",
+        "--repeats",
+        "3",
+        "--warmup",
+        "1"
+      ],
+      "family": "target_op_verify",
+      "split": "holdout",
+      "extra_modes": [
+        {
+          "route": "simd",
+          "factor": 1
+        },
+        {
+          "route": "simt_only",
+          "factor": 1
+        }
+      ]
+    },
+    {
+      "name": "rem_w32",
+      "driver": "bench_target_op_costmodel.py",
+      "arguments": [
+        "--op",
+        "rem",
+        "--num-warps",
+        "32",
+        "--factor",
+        "1",
+        "--n-elements",
+        "1048576",
+        "--block-size",
+        "1024",
+        "--batch",
+        "10",
+        "--repeats",
+        "3",
+        "--warmup",
+        "1"
+      ],
+      "family": "target_op_verify",
+      "split": "holdout",
+      "extra_modes": [
+        {
+          "route": "simd",
+          "factor": 1
+        },
+        {
+          "route": "simt_only",
+          "factor": 1
+        }
+      ]
+    },
+    {
+      "name": "rem_uns_w4",
+      "driver": "bench_target_op_costmodel.py",
+      "arguments": [
+        "--op",
+        "rem",
+        "--num-warps",
+        "4",
+        "--factor",
+        "1",
+        "--n-elements",
+        "1048576",
+        "--block-size",
+        "1024",
+        "--batch",
+        "10",
+        "--repeats",
+        "3",
+        "--warmup",
+        "1",
+        "--unsigned"
+      ],
+      "family": "target_op_verify",
+      "split": "holdout",
+      "extra_modes": [
+        {
+          "route": "simd",
+          "factor": 1
+        },
+        {
+          "route": "simt_only",
+          "factor": 1
+        }
+      ]
+    },
+    {
+      "name": "rem_uns_w32",
+      "driver": "bench_target_op_costmodel.py",
+      "arguments": [
+        "--op",
+        "rem",
+        "--num-warps",
+        "32",
+        "--factor",
+        "1",
+        "--n-elements",
+        "1048576",
+        "--block-size",
+        "1024",
+        "--batch",
+        "10",
+        "--repeats",
+        "3",
+        "--warmup",
+        "1",
+        "--unsigned"
+      ],
+      "family": "target_op_verify",
+      "split": "holdout",
+      "extra_modes": [
+        {
+          "route": "simd",
+          "factor": 1
+        },
+        {
+          "route": "simt_only",
+          "factor": 1
+        }
+      ]
+    }
+  ]
+}

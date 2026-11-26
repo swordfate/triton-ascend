@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "rem_c1",
+      "driver": "bench_target_op_costmodel.py",
+      "arguments": [
+        "--op",
+        "rem",
+        "--num-warps",
+        "4",
+        "--factor",
+        "1",
+        "--grid",
+        "56",
+        "--n-elements",
+        "1048576",
+        "--block-size",
+        "1024",
+        "--chain",
+        "1",
+        "--batch",
+        "5",
+        "--repeats",
+        "3",
+        "--warmup",
+        "1"
+      ],
+      "family": "target_op_measure",
+      "split": "holdout"
+    },
+    {
+      "name": "rem_c8",
+      "driver": "bench_target_op_costmodel.py",
+      "arguments": [
+        "--op",
+        "rem",
+        "--num-warps",
+        "4",
+        "--factor",
+        "1",
+        "--grid",
+        "56",
+        "--n-elements",
+        "1048576",
+        "--block-size",
+        "1024",
+        "--chain",
+        "8",
+        "--batch",
+        "5",
+        "--repeats",
+        "3",
+        "--warmup",
+        "1"
+      ],
+      "family": "target_op_measure",
+      "split": "holdout"
+    }
+  ]
+}

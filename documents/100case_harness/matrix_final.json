@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "srem",
+      "driver": "bench_target_op_costmodel.py",
+      "family": "t",
+      "split": "holdout",
+      "arguments": [
+        "--op",
+        "rem",
+        "--num-warps",
+        "4",
+        "--factor",
+        "1",
+        "--grid",
+        "56",
+        "--n-elements",
+        "1048576",
+        "--block-size",
+        "1024",
+        "--chain",
+        "8",
+        "--batch",
+        "5",
+        "--repeats",
+        "3",
+        "--warmup",
+        "1"
+      ]
+    },
+    {
+      "name": "urem",
+      "driver": "bench_target_op_costmodel.py",
+      "family": "t",
+      "split": "holdout",
+      "arguments": [
+        "--op",
+        "rem",
+        "--unsigned",
+        "--num-warps",
+        "4",
+        "--factor",
+        "1",
+        "--grid",
+        "56",
+        "--n-elements",
+        "1048576",
+        "--block-size",
+        "1024",
+        "--chain",
+        "8",
+        "--batch",
+        "5",
+        "--repeats",
+        "3",
+        "--warmup",
+        "1"
+      ]
+    }
+  ]
+}

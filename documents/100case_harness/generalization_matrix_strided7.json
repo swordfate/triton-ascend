@@ -1,0 +1,94 @@
+{
+  "cases": [],
+  "measurement_protocol": {
+    "model_policy": "No DVFS/thermal residual is fitted into the cost formula.",
+    "order": "short kernels before sustained-load kernels",
+    "reason": "Prevent prior sustained load from changing the device DVFS state of held-out short kernels."
+  },
+  "policy": {
+    "forbidden_online_features": [
+      "operator_name",
+      "kernel_name",
+      "source_path",
+      "exact_shape_signature"
+    ],
+    "heldout_families": [
+      "atomic_contiguous",
+      "atomic_scatter",
+      "cv_discrete_memory",
+      "discrete_memory",
+      "discrete_reduce_scalar",
+      "dot",
+      "dot_recurrence",
+      "fusion_reduction",
+      "grid_stride_dot",
+      "grid_stride_dot_holdout",
+      "grid_stride_gather",
+      "histogram",
+      "indirect_gather",
+      "masked_copy",
+      "masked_reduction",
+      "masked_softmax",
+      "pytest_associative_scan",
+      "pytest_atomic",
+      "pytest_block_pointer",
+      "pytest_broadcast",
+      "pytest_cast",
+      "pytest_chunk_scan",
+      "pytest_elementwise",
+      "pytest_elementwise_nonlinear",
+      "pytest_fp8_rowwise_quant",
+      "pytest_gather_dot",
+      "pytest_indirect_index",
+      "pytest_indirect_load",
+      "pytest_normalization",
+      "pytest_permute",
+      "pytest_predicate_select",
+      "pytest_reduction",
+      "pytest_scan",
+      "pytest_semistructured_gather",
+      "pytest_semistructured_scatter",
+      "pytest_static_binary_loop",
+      "pytest_strided_memory",
+      "pytest_tensor_slice",
+      "pytest_transcendental",
+      "pytest_unary_special",
+      "reduction",
+      "scalar_control_memory",
+      "scalar_memory",
+      "scan",
+      "softmax",
+      "sorting",
+      "triangular_recurrence",
+      "view_fusion",
+      "view_layout"
+    ],
+    "maximum_absolute_relative_error": 0.1,
+    "split_unit": "operator_family",
+    "training_families": [
+      "elementwise",
+      "grid_stride_dot_development",
+      "memory_microbenchmark",
+      "synthetic_reduction"
+    ]
+  },
+  "required_families": [],
+  "schema": "triton-costmodel-generalization-matrix-v1",
+  "regression_sets": [
+    {
+      "name": "historical_main_v105",
+      "case_count": 71,
+      "source": "generalization_matrix_v105_all_71_nominal_order.json"
+    },
+    {
+      "name": "pytest_ut_structural_second_holdout",
+      "case_count": 17,
+      "source": "pytest_ut_structural_17_manifest.json"
+    },
+    {
+      "name": "pytest_ut_structural_first_holdout",
+      "case_count": 12,
+      "source": "pytest_ut_structural_first_12_manifest.json"
+    }
+  ]
+}
