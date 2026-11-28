@@ -1,0 +1,1269 @@
+//===- ContiguousMemoryCostModel.cpp - Unified contiguous load/store model ===//
+#include "AscendModel/RouteModel/Models/ContiguousMemoryCostModel.h"
+#include "AscendModel/RouteModel/StageCostModels.h"
+
+#include "llvm/ADT/SmallVector.h"
+#include "llvm/ADT/StringExtras.h"
+#include "llvm/Support/JSON.h"
+#include "llvm/Support/MemoryBuffer.h"
+#include "llvm/Support/SHA256.h"
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <map>
+#include <numeric>
+
+using namespace mlir;
+using namespace mlir::ascend;
+
+namespace {
+
+static double interp1D(const std::vector<double> &xs,
+                       const std::vector<double> &ys, double x) {
+  if (xs.empty() || ys.empty() || xs.size() != ys.size())
+    return 0.0;
+  if (x <= xs.front())
+    return ys.front();
+  if (x >= xs.back()) {
+    if (xs.size() >= 2 && xs.back() > xs[xs.size() - 2]) {
+      const double slope =
+          (ys.back() - ys[ys.size() - 2]) / (xs.back() - xs[xs.size() - 2]);
+      return ys.back() + slope * (x - xs.back());
+    }
+    return ys.back();
+  }
+  for (size_t i = 0; i + 1 < xs.size(); ++i) {
+    if (xs[i] <= x && x <= xs[i + 1]) {
+      const double denom = xs[i + 1] - xs[i];
+      const double t = denom > 0.0 ? (x - xs[i]) / denom : 0.0;
+      return ys[i] * (1.0 - t) + ys[i + 1] * t;
+    }
+  }
+  return ys.back();
+}
+
+static double interp1D(const ContiguousMemoryParameters::Curve1D &curve,
+                       double x) {
+  return interp1D(curve.xs, curve.ys, x);
+}
+
+static double interp2DLog2(const ContiguousMemoryParameters::Grid2D &grid,
+                           double w, double iv, bool clampHi = false) {
+  if (grid.ws.empty() || grid.is.empty() || grid.values.empty())
+    return 0.0;
+  const double lw = std::log2(std::max(1.0, w));
+  const double li = std::log2(std::max(1.0, iv));
+
+  auto bracket = [](const std::vector<double> &arr, double logVal, size_t &i0,
+                    size_t &i1, double &t) {
+    const double first = std::log2(std::max(1.0, arr.front()));
+    const double last = std::log2(std::max(1.0, arr.back()));
+    if (logVal <= first) {
+      i0 = i1 = 0;
+      t = 0.0;
+      return;
+    }
+    if (logVal >= last) {
+      i0 = i1 = arr.size() - 1;
+      t = 0.0;
+      return;
+    }
+    for (size_t k = 0; k + 1 < arr.size(); ++k) {
+      const double a = std::log2(std::max(1.0, arr[k]));
+      const double b = std::log2(std::max(1.0, arr[k + 1]));
+      if (a <= logVal && logVal <= b) {
+        i0 = k;
+        i1 = k + 1;
+        t = (b > a) ? (logVal - a) / (b - a) : 0.0;
+        return;
+      }
+    }
+    i0 = i1 = arr.size() - 1;
+    t = 0.0;
+  };
+
+  size_t iw0 = 0, iw1 = 0, ii0 = 0, ii1 = 0;
+  double tw = 0.0, ti = 0.0;
+  bracket(grid.ws, lw, iw0, iw1, tw);
+  bracket(grid.is, li, ii0, ii1, ti);
+
+  const double v00 = grid.values[iw0][ii0];
+  const double v01 = grid.values[iw0][ii1];
+  const double v10 = grid.values[iw1][ii0];
+  const double v11 = grid.values[iw1][ii1];
+  const double v0 = v00 * (1.0 - ti) + v01 * ti;
+  const double v1 = v10 * (1.0 - ti) + v11 * ti;
+  double val = v0 * (1.0 - tw) + v1 * tw;
+
+  if (!clampHi && grid.is.size() >= 2 && iv > grid.is.back()) {
+    const double iHi = grid.is.back();
+    const double iLo = grid.is[grid.is.size() - 2];
+    const double vHi = interp2DLog2(grid, w, iHi, true);
+    const double vLo = interp2DLog2(grid, w, iLo, true);
+    const double slope =
+        std::max(vHi / iHi * 0.65, (vHi - vLo) / std::max(1.0, iHi - iLo));
+    val = vHi + slope * (iv - iHi);
+  }
+  return val;
+}
+
+static bool parseDoubleArray(const llvm::json::Object &obj,
+                             llvm::StringRef key, std::vector<double> &out) {
+  const auto *arr = obj.getArray(key);
+  if (!arr || arr->empty())
+    return false;
+  out.clear();
+  out.reserve(arr->size());
+  for (const auto &v : *arr) {
+    auto n = v.getAsNumber();
+    if (!n || !std::isfinite(*n))
+      return false;
+    out.push_back(*n);
+  }
+  return true;
+}
+
+static bool parseCurve1D(const llvm::json::Object &obj, llvm::StringRef xKey,
+                         llvm::StringRef yKey,
+                         ContiguousMemoryParameters::Curve1D &out) {
+  return parseDoubleArray(obj, xKey, out.xs) &&
+         parseDoubleArray(obj, yKey, out.ys) && out.xs.size() == out.ys.size();
+}
+
+static bool parseGrid2D(const llvm::json::Object &obj,
+                        const std::vector<double> &ws,
+                        const std::vector<double> &is,
+                        ContiguousMemoryParameters::Grid2D &out) {
+  out.ws = ws;
+  out.is = is;
+  out.values.assign(ws.size(), std::vector<double>(is.size(), 0.0));
+  for (size_t wi = 0; wi < ws.size(); ++wi) {
+    const std::string wKey = std::to_string(static_cast<int64_t>(ws[wi]));
+    const auto *wObj = obj.getObject(wKey);
+    if (!wObj)
+      return false;
+    for (size_t ii = 0; ii < is.size(); ++ii) {
+      const std::string iKey = std::to_string(static_cast<int64_t>(is[ii]));
+      auto val = wObj->getNumber(iKey);
+      if (!val || !std::isfinite(*val))
+        return false;
+      out.values[wi][ii] = *val;
+    }
+  }
+  return true;
+}
+
+static double getNumOr(const llvm::json::Object *obj, llvm::StringRef key,
+                       double fallback) {
+  if (!obj)
+    return fallback;
+  if (auto n = obj->getNumber(key))
+    if (std::isfinite(*n))
+      return *n;
+  return fallback;
+}
+
+static void parseDtypeMultMap(
+    const llvm::json::Object *obj,
+    std::map<std::string,
+             std::vector<ContiguousMemoryParameters::DtypeMultEntry>> &out) {
+  if (!obj)
+    return;
+  for (const auto &kv : *obj) {
+    const std::string dtype = kv.first.str();
+    std::vector<ContiguousMemoryParameters::DtypeMultEntry> entries;
+    if (auto scalar = kv.second.getAsNumber()) {
+      entries.push_back({16, 4, *scalar});
+    } else if (const auto *sub = kv.second.getAsObject()) {
+      for (const auto &ekv : *sub) {
+        auto val = ekv.second.getAsNumber();
+        if (!val || !std::isfinite(*val))
+          continue;
+        // Format: "W16_I8"
+        const std::string keyStr = ekv.first.str();
+        llvm::StringRef key(keyStr);
+        auto parts = key.split('_');
+        int64_t w = 16, iv = 4;
+        if (parts.first.starts_with("W"))
+          parts.first.drop_front(1).getAsInteger(10, w);
+        if (parts.second.starts_with("I"))
+          parts.second.drop_front(1).getAsInteger(10, iv);
+        entries.push_back({std::max<int64_t>(1, w), std::max<int64_t>(1, iv),
+                           *val});
+      }
+    }
+    if (!entries.empty())
+      out[dtype] = std::move(entries);
+  }
+}
+
+static ContiguousMemoryParameters::Stride2DMult
+parseStride2DMult(const llvm::json::Object *obj,
+                  ContiguousMemoryParameters::Stride2DMult defaults) {
+  if (!obj)
+    return defaults;
+  defaults.i2 = getNumOr(obj, "I2", defaults.i2);
+  defaults.w4I8 = getNumOr(obj, "W4_I8", defaults.w4I8);
+  defaults.w16I8 = getNumOr(obj, "W16_I8", defaults.w16I8);
+  defaults.w64I4 = getNumOr(obj, "W64_I4", defaults.w64I4);
+  return defaults;
+}
+
+static std::string dtypeNameFromOp(const ContiguousOpDesc &op) {
+  if (op.isBf16)
+    return "bf16";
+  if (op.elementBits <= 8)
+    return "int8";
+  if (op.elementBits <= 16)
+    return op.isFloat ? "fp16" : "int16";
+  if (op.elementBits >= 64)
+    return op.isFloat ? "fp64" : "int64";
+  return "fp32";
+}
+
+static bool isDynMaskKind(ContiguousMaskKind kind) {
+  return kind == ContiguousMaskKind::DynAllTrue ||
+         kind == ContiguousMaskKind::DynPart;
+}
+
+static double simdSingle(const ContiguousMemoryParameters &p, bool isStore,
+                         double nbytes, bool isCold,
+                         ContiguousMaskKind maskKind = ContiguousMaskKind::None,
+                         double blockBytes = -1.0, bool hasOther = true) {
+  const auto &curve = isStore ? (isCold ? p.simd.storeCold : p.simd.storeHot)
+                              : (isCold ? p.simd.loadCold : p.simd.loadHot);
+  double base = interp1D(curve, nbytes);
+  if (!isStore && hasOther &&
+      (maskKind == ContiguousMaskKind::StatPart ||
+       maskKind == ContiguousMaskKind::DynPart)) {
+    const double bb = blockBytes > 0.0 ? blockBytes : nbytes;
+    base += interp1D(p.simd.maskFillOverhead, bb);
+  }
+  return base;
+}
+
+static double lookupDtypeMult(
+    const std::map<std::string,
+                   std::vector<ContiguousMemoryParameters::DtypeMultEntry>> &dm,
+    const std::string &dtype, double w, double iv) {
+  if (dtype == "fp32")
+    return 1.0;
+  auto it = dm.find(dtype);
+  if (it == dm.end() || it->second.empty())
+    return 1.0;
+  const double lw = std::log2(std::max(1.0, w));
+  const double li = std::log2(std::max(1.0, iv));
+  double bestDist = std::numeric_limits<double>::infinity();
+  double bestMult = 1.0;
+  for (const auto &e : it->second) {
+    const double d = std::abs(lw - std::log2(static_cast<double>(e.w))) +
+                     std::abs(li - std::log2(static_cast<double>(e.i)));
+    if (d < bestDist) {
+      bestDist = d;
+      bestMult = e.mult;
+    }
+  }
+  return bestMult;
+}
+
+static double lookupStride2DMult(
+    const ContiguousMemoryParameters::Stride2DMult &s2, double w, double iv) {
+  if (iv <= 2.0)
+    return s2.i2;
+  if (w <= 8.0)
+    return s2.w4I8;
+  if (w <= 32.0)
+    return s2.w16I8;
+  return s2.w64I4;
+}
+
+enum class SimtOpKind { Load, StoreComp, StoreSus };
+
+static double simtSingle(const ContiguousMemoryParameters &p, SimtOpKind kind,
+                         double w, double iv, bool isCold, bool dynMask,
+                         const std::string &dtype, bool stride2d) {
+  const int rIdx = isCold ? 0 : 1;
+  const int mIdx = dynMask ? 1 : 0;
+  const auto &grid = (kind == SimtOpKind::Load)
+                         ? p.simt.load[rIdx][mIdx]
+                         : (kind == SimtOpKind::StoreComp
+                                ? p.simt.storeComp[rIdx][mIdx]
+                                : p.simt.storeSus[rIdx][mIdx]);
+  double val = interp2DLog2(grid, w, iv, /*clampHi=*/false);
+  if (dtype != "fp32") {
+    const auto &dm = (kind == SimtOpKind::Load) ? p.simt.dtypeMultLoad
+                                                : p.simt.dtypeMultStore;
+    val *= lookupDtypeMult(dm, dtype, w, iv);
+  }
+  if (stride2d) {
+    const auto &s2 = (kind == SimtOpKind::Load) ? p.simt.stride2dLoad
+                                                : p.simt.stride2dStore;
+    val *= lookupStride2DMult(s2, w, iv);
+  }
+  return val;
+}
+
+static std::pair<double, double>
+loopABG1(const ContiguousMemoryParameters &p, StageMode mode, bool isStoreOnly,
+         bool hasStore, double bytesPerOp, double w, bool isCold, double nl,
+         double ns, bool samePtrStore, const std::string &dtype, bool stride2d,
+         ContiguousMaskKind maskKind, bool productionAutoBlockify,
+         bool hasReduction, bool hasDynMask, bool dynMaskPartial,
+         bool hasOther) {
+  const bool hasRed = hasReduction;
+  const bool isDynPart =
+      dynMaskPartial || (maskKind == ContiguousMaskKind::DynPart);
+  const bool hasDyn = hasDynMask || isDynPart || isDynMaskKind(maskKind);
+  const double effNs = (hasStore || isStoreOnly) ? std::max(1.0, ns) : 0.0;
+
+  if (mode == StageMode::SIMD) {
+    const auto &lp = p.simd;
+    if (isStoreOnly) {
+      const auto &stCurve =
+          isCold ? lp.storeOnlyCurveCold : lp.storeOnlyCurveHot;
+      const double b1 = interp1D(stCurve, bytesPerOp);
+      const double b = (samePtrStore || effNs <= 1.0 + 1e-9)
+                           ? b1 * effNs
+                           : interp1D(stCurve, effNs * bytesPerOp);
+      const double a = isCold ? lp.storeOnlyACold : lp.storeOnlyAHot;
+      return {a, b};
+    }
+
+    const double effNl = std::max(1.0, nl);
+    const double totLdBytes = effNl * bytesPerOp;
+    const double tLdSingle = simdSingle(p, false, totLdBytes, isCold);
+    const double tStSingle = simdSingle(p, true, bytesPerOp, isCold);
+    const bool dbOn =
+        !hasRed && !(isDynPart && hasOther) &&
+        (!productionAutoBlockify ||
+         totLdBytes <= static_cast<double>(lp.ubDoubleBufferCutoffBytes));
+
+    double aLd = 0.0, bLd = 0.0;
+    if (hasRed) {
+      const auto &rt = isCold ? lp.redOverheadCold : lp.redOverheadHot;
+      const double tRed = interp1D(rt, bytesPerOp);
+      bLd = tLdSingle + std::max(0.0, effNl - 1.0) * lp.deltaLoadNs + tRed;
+      aLd = isCold ? lp.redACold : lp.redAHot;
+    } else if (isDynPart && hasOther) {
+      bLd = simdSingle(p, false, totLdBytes, isCold,
+                       ContiguousMaskKind::DynPart, totLdBytes, true);
+      aLd = 30.0;
+    } else if (dbOn) {
+      const double b0 = isCold ? lp.carryB0Cold : lp.carryB0Hot;
+      const double bw = isCold ? lp.carryBwCold : lp.carryBwHot;
+      bLd = b0 + totLdBytes / bw;
+      aLd = std::max(25.0, tLdSingle - bLd * 0.85);
+    } else {
+      const double b64 = isCold ? lp.prod64kCarryCold : lp.prod64kCarryHot;
+      bLd = b64 * (totLdBytes / 65536.0);
+      aLd = 150.0;
+    }
+
+    if (hasStore) {
+      double bSt = tStSingle;
+      if (samePtrStore && effNs >= 2.0 - 1e-9) {
+        bSt = effNs * tStSingle;
+      } else if (effNs >= 2.0 - 1e-9) {
+        bSt = simdSingle(p, true, effNs * bytesPerOp, isCold) +
+              (effNs - 1.0) * lp.deltaStoreDiffNs;
+      }
+
+      const double addW64 =
+          isCold ? lp.storeDep64kAddWeightCold : lp.storeDep64kAddWeightHot;
+      double a = 0.0, b = 0.0;
+      if (hasRed) {
+        b = bLd + 0.15 * bSt;
+        a = aLd + 0.50 * tStSingle;
+      } else if (samePtrStore && effNs >= 2.0 - 1e-9) {
+        b = (totLdBytes < 65536.0) ? std::max(bLd, bSt)
+                                   : (bLd + bSt * addW64);
+        a = tStSingle + aLd * 0.8;
+      } else if (totLdBytes >= 65536.0) {
+        if (!dbOn && isCold && effNl <= 1.0 + 1e-9 && effNs <= 1.0 + 1e-9)
+          b = lp.prod64kStoreDepCold;
+        else
+          b = bLd + bSt * addW64;
+        a = tStSingle + aLd * 0.8;
+      } else {
+        const bool singleStream = (effNl <= 1.0 + 1e-9 && effNs <= 1.0 + 1e-9);
+        const double leakW = singleStream ? 0.0 : 0.22;
+        b = std::max(bLd, singleStream ? 0.0 : bSt) +
+            leakW * (singleStream ? 0.0 : bSt);
+        a = tStSingle + aLd * 0.8;
+      }
+      return {a, b};
+    }
+    return {aLd, bLd};
+  }
+
+  // SIMT loop model
+  const double iv = std::max(1.0, bytesPerOp / (128.0 * std::max(1.0, w)));
+  const auto &lp = p.simt;
+  const bool effDyn = hasDyn;
+
+  if (isStoreOnly) {
+    const double tComp =
+        simtSingle(p, SimtOpKind::StoreComp, w, iv, isCold, effDyn, dtype,
+                   stride2d);
+    const double tSus =
+        simtSingle(p, SimtOpKind::StoreSus, w, iv, isCold, effDyn, dtype,
+                   stride2d);
+    return {std::max(0.0, tComp - tSus), tSus * effNs};
+  }
+
+  const double tLdSingle =
+      simtSingle(p, SimtOpKind::Load, w, iv, isCold, effDyn, dtype, false);
+  const int rIdx = isCold ? 0 : 1;
+  const double eta = interp2DLog2(lp.etaCarry[rIdx], w, iv, /*clampHi=*/true);
+  double bLd = eta * tLdSingle;
+  double aLd = std::max(30.0, (1.0 - eta) * tLdSingle * lp.aCarryScale);
+
+  // (a) 2D-c2 modifier
+  if (stride2d) {
+    const std::vector<double> wx = {4.0, 16.0, 64.0};
+    const std::vector<double> wy = {lp.loop2dMultByW[0], lp.loop2dMultByW[1],
+                                    lp.loop2dMultByW[2]};
+    double m2d = interp1D(wx, wy, w);
+    if (productionAutoBlockify)
+      m2d = 1.0 + 0.12 * std::max(0.0, m2d - 1.0);
+    bLd *= m2d;
+    aLd *= m2d;
+  }
+
+  // (b) Multi-load scaling
+  double ml = 1.0;
+  if (nl >= 2.0 - 1e-9) {
+    if (hasStore && !hasRed && (w < 64.0 || nl * iv < 12.0)) {
+      const double alphaLd = (iv <= 4.0) ? 0.28 : 0.42;
+      ml = 1.0 + alphaLd * (nl - 1.0);
+    } else if (w >= 64.0 && nl * iv >= 12.0) {
+      ml = interp1D({1.0, 2.0, 4.0},
+                    {1.0, 1.0 + lp.multiLdSlopeW64, lp.multiLd4MultW64}, nl);
+    } else if (w <= 8.0) {
+      ml = interp1D({1.0, 2.0, 4.0},
+                    {1.0, lp.multiLd2MultLowW, lp.multiLd4MultLowW}, nl);
+    } else {
+      ml = interp1D({1.0, 2.0, 4.0},
+                    {1.0, lp.multiLd2MultMidW, lp.multiLd4MultMidW}, nl);
+    }
+    bLd *= ml;
+    aLd *= ml;
+  }
+
+  // (c) Dynamic mask boost
+  if (hasDyn && !hasRed) {
+    double dynBoost = lp.dynMaskBBoost;
+    if (w >= 64.0 && iv <= 2.0)
+      dynBoost = 0.96;
+    else if (w >= 64.0 && iv >= 4.0)
+      dynBoost = 1.65;
+    bLd *= dynBoost;
+  }
+
+  // (d) Reduction breaks cross-iteration overlap
+  if (hasRed) {
+    const double tRed = interp2DLog2(lp.redDelta[rIdx], w, iv, false);
+    bLd = std::max(bLd, tLdSingle * ml) + tRed;
+    aLd = std::max(aLd, lp.redANs);
+  }
+
+  // (e) Large I (>8) or R=64 I>=8 register spill penalty
+  const double capRegs = 1024.0 / std::max(1.0, w);
+  const double estRegs =
+      10.0 + (std::max(1.0, nl) + (hasStore ? 0.0 : 1.0)) * iv +
+      (hasDyn ? 4.0 : 0.0);
+  if ((iv > 8.0 || (w >= 64.0 && iv >= 8.0 && !hasStore && !hasRed)) &&
+      estRegs > capRegs) {
+    const double spillMult =
+        1.0 + 0.55 * std::min(2.0, (estRegs - capRegs) / capRegs);
+    bLd *= spillMult;
+  }
+
+  // (f) Store overlay
+  if (hasStore) {
+    const double tComp =
+        simtSingle(p, SimtOpKind::StoreComp, w, iv, isCold, effDyn, dtype,
+                   stride2d);
+    const double tSus =
+        simtSingle(p, SimtOpKind::StoreSus, w, iv, isCold, effDyn, dtype,
+                   stride2d);
+    double bSt1 = 0.0, aSt1 = 0.0;
+    if (iv <= 2.0 || (iv <= 4.0 && w <= 8.0)) {
+      bSt1 = 0.18 * tSus;
+      aSt1 = 0.45 * tComp;
+    } else if (iv >= 8.0 && w <= 4.0) {
+      bSt1 = 0.72 * tComp;
+      aSt1 = 0.65 * tComp;
+    } else {
+      const double wSus =
+          (std::abs(w - 32.0) < 1e-6 && std::abs(iv - 4.0) < 1e-6) ? 0.72
+                                                                   : 0.98;
+      bSt1 = wSus * tSus;
+      aSt1 = 0.35 * tComp;
+    }
+    const double b = bLd + bSt1 + std::max(0.0, effNs - 1.0) * tSus;
+    const double a = aLd + aSt1;
+    return {a, b};
+  }
+  return {aLd, bLd};
+}
+
+static double oneWaveRoofline(const ContiguousMemoryParameters &p,
+                              StageMode mode, double tG1PerIter, int64_t ga,
+                              double readBytesPerCore,
+                              double writeBytesPerCore, bool isLoop,
+                              bool isCold, double totalWriteBytesChip,
+                              double wEff, double opBytes) {
+  if (ga <= 1)
+    return tG1PerIter;
+  const auto &rf = (mode == StageMode::SIMD) ? p.rooflineSimd : p.rooflineSimt;
+  double tLocal = tG1PerIter;
+  const double totB = readBytesPerCore + writeBytesPerCore;
+  if (mode == StageMode::SIMD && ga >= 4 && totB >= 32768.0 && isCold && isLoop)
+    tLocal *= rf.topoStepG4Large;
+  if (!isCold)
+    return tLocal * (1.0 + 0.002 * static_cast<double>(ga - 1));
+
+  const bool isPureWrite = (readBytesPerCore <= 0.0 && writeBytesPerCore > 0.0);
+  const double chipW =
+      totalWriteBytesChip >= 0.0
+          ? totalWriteBytesChip
+          : (static_cast<double>(ga) * writeBytesPerCore);
+
+  double simtI = -1.0;
+  if (mode == StageMode::SIMT && wEff > 0.0 && opBytes > 0.0)
+    simtI = std::max(1.0, opBytes / (128.0 * wEff));
+
+  double bw = rf.bwReadGbs;
+  if (isPureWrite) {
+    double bwW = rf.bwWriteGbs;
+    if (mode == StageMode::SIMT && simtI > 0.0) {
+      bwW = interp1D({2.0, 4.0, 8.0}, {1300.0, 850.0, 580.0}, simtI);
+      bwW = std::clamp(bwW, 580.0, 1300.0);
+    }
+    bw = interp1D({4.0 * 1024.0 * 1024.0, 16.0 * 1024.0 * 1024.0},
+                  {rf.bwL2WriteGbs, bwW}, chipW);
+    bw = std::clamp(bw, bwW, rf.bwL2WriteGbs);
+  } else if (readBytesPerCore > 0.0 && writeBytesPerCore > 0.0) {
+    bw = rf.bwRwGbs;
+    if (mode == StageMode::SIMT && simtI > 0.0) {
+      bw = interp1D({2.0, 4.0, 8.0}, {1200.0, rf.bwRwGbs, 780.0}, simtI);
+      bw = std::clamp(bw, 780.0, 1200.0);
+    }
+  } else {
+    bw = rf.bwReadGbs;
+    if (mode == StageMode::SIMT && simtI > 0.0) {
+      bw = interp1D({2.0, 4.0, 8.0}, {1200.0, rf.bwReadGbs, 900.0}, simtI);
+      bw = std::clamp(bw, 900.0, 1200.0);
+    }
+  }
+
+  if (mode == StageMode::SIMD && !isPureWrite) {
+    const double szEff = std::min(
+        1.0, interp1D({4096.0, 16384.0, 32768.0},
+                      {rf.bwEff4k, rf.bwEff16k, 1.0}, totB));
+    bw *= szEff;
+  }
+  if (!isLoop && !isPureWrite)
+    bw *= rf.singleShotBwEff;
+
+  double effTotB = totB;
+  const double fourMB = 4.0 * 1024.0 * 1024.0;
+  if (!isLoop && readBytesPerCore > 0.0 && writeBytesPerCore > 0.0 &&
+      chipW <= fourMB) {
+    const double l2Frac = std::clamp((fourMB - chipW) / fourMB, 0.0, 1.0);
+    const double wScale =
+        (1.0 - l2Frac) + l2Frac * (bw / std::max(1.0, rf.bwL2WriteGbs));
+    effTotB = readBytesPerCore + writeBytesPerCore * wScale;
+  }
+  const double tBw = (static_cast<double>(ga) * effTotB) / std::max(1.0, bw);
+  const double pExp = rf.smoothP;
+  return std::pow(std::pow(std::max(0.0, tLocal), pExp) +
+                      std::pow(std::max(0.0, tBw), pExp),
+                  1.0 / pExp);
+}
+
+static double sbLoopMult(const ContiguousMemoryParameters &p, int64_t factor,
+                         double bytesPerCore, bool isCold, bool isStoreOnly,
+                         bool productionAutoBlockify) {
+  if (factor <= 1 || !isCold)
+    return 1.0;
+  const double lf = std::log2(static_cast<double>(factor));
+  const double slope4k = p.sb.loopLog2fSlope4k;
+  double slope16k = productionAutoBlockify ? p.sb.loopLog2fSlope16kProd
+                                           : p.sb.loopLog2fSlope16k;
+  const double slope32k = p.sb.loopLog2fSlope32k;
+  if (isStoreOnly)
+    slope16k *= 0.45;
+  double slp = (bytesPerCore >= 32768.0)
+                   ? slope32k
+                   : interp1D({4096.0, 16384.0, 32768.0},
+                              {slope4k, slope16k, slope32k}, bytesPerCore);
+  return std::clamp(1.0 + slp * lf, 0.75, 1.45);
+}
+
+} // namespace
+
+llvm::Expected<std::shared_ptr<const ContiguousMemoryParameters>>
+ContiguousMemoryParameters::load(llvm::StringRef path) {
+  auto buffer = llvm::MemoryBuffer::getFile(path);
+  if (!buffer)
+    return llvm::createStringError(buffer.getError(),
+                                   "cannot read contiguous parameters '%s'",
+                                   path.str().c_str());
+  auto parsed = llvm::json::parse(buffer.get()->getBuffer());
+  if (!parsed)
+    return parsed.takeError();
+  const auto *root = parsed->getAsObject();
+  if (!root)
+    return llvm::createStringError(std::errc::invalid_argument,
+                                   "invalid contiguous parameter root: %s",
+                                   path.str().c_str());
+
+  auto fail = [&](llvm::StringRef key) {
+    return llvm::createStringError(
+        std::errc::invalid_argument,
+        "invalid contiguous parameter '%s' in '%s'", key.str().c_str(),
+        path.str().c_str());
+  };
+
+  auto result = std::make_shared<ContiguousMemoryParameters>();
+  result->contentSha256 =
+      llvm::toHex(llvm::SHA256::hash(llvm::arrayRefFromStringRef(
+                      buffer.get()->getBuffer())),
+                  /*LowerCase=*/true);
+  if (auto v = root->getString("version"))
+    result->version = v->str();
+  if (auto h = root->getString("hardware"))
+    result->hardware = h->str();
+
+  // ---- SIMD ----
+  const auto *simd = root->getObject("simd");
+  if (!simd)
+    return fail("simd");
+  const auto *sSingle = simd->getObject("single");
+  const auto *sLoad = sSingle ? sSingle->getObject("load") : nullptr;
+  const auto *sStore = sSingle ? sSingle->getObject("store") : nullptr;
+  if (!sLoad || !sStore || !sLoad->getObject("cold") ||
+      !sLoad->getObject("hot") || !sStore->getObject("cold") ||
+      !sStore->getObject("hot"))
+    return fail("simd.single");
+  if (!parseCurve1D(*sLoad->getObject("cold"), "bytes", "ns",
+                    result->simd.loadCold) ||
+      !parseCurve1D(*sLoad->getObject("hot"), "bytes", "ns",
+                    result->simd.loadHot) ||
+      !parseCurve1D(*sStore->getObject("cold"), "bytes", "ns",
+                    result->simd.storeCold) ||
+      !parseCurve1D(*sStore->getObject("hot"), "bytes", "ns",
+                    result->simd.storeHot))
+    return fail("simd.single.curves");
+
+  if (const auto *mf = simd->getObject("mask_fill_overhead")) {
+    if (!parseCurve1D(*mf, "block_bytes", "delta_ns",
+                      result->simd.maskFillOverhead))
+      return fail("simd.mask_fill_overhead");
+  }
+  if (const auto *m = simd->getObject("multi")) {
+    result->simd.deltaLoadNs = getNumOr(m, "delta_load_ns", 30.5);
+    result->simd.deltaStoreDiffNs = getNumOr(m, "delta_store_diff_ns", 12.0);
+    result->simd.samePtrScale = getNumOr(m, "same_ptr_scale", 0.965);
+    result->simd.depStoreWeight = getNumOr(m, "dep_store_weight", 0.843);
+    result->simd.indepOverlapLeak = getNumOr(m, "indep_overlap_leak", 0.10);
+  }
+  if (const auto *lp = simd->getObject("loop")) {
+    if (auto cut = lp->getInteger("ub_double_buffer_cutoff_bytes"))
+      result->simd.ubDoubleBufferCutoffBytes = *cut;
+    if (const auto *cl = lp->getObject("carry_linear")) {
+      if (const auto *c = cl->getObject("cold")) {
+        result->simd.carryB0Cold = getNumOr(c, "b0_ns", 211.35);
+        result->simd.carryBwCold = getNumOr(c, "bw_gbs", 189.7);
+      }
+      if (const auto *h = cl->getObject("hot")) {
+        result->simd.carryB0Hot = getNumOr(h, "b0_ns", 53.33);
+        result->simd.carryBwHot = getNumOr(h, "bw_gbs", 140.1);
+      }
+    }
+    if (const auto *p64 = lp->getObject("prod_64k_carry_b_ns")) {
+      result->simd.prod64kCarryCold = getNumOr(p64, "cold", 1159.8);
+      result->simd.prod64kCarryHot = getNumOr(p64, "hot", 831.0);
+    }
+    result->simd.prod64kStoreDepCold =
+        getNumOr(lp, "prod_64k_store_dep_b_ns", 967.6);
+    if (const auto *sc = lp->getObject("store_only_curve")) {
+      if (const auto *c = sc->getObject("cold"))
+        if (!parseCurve1D(*c, "bytes", "b_ns", result->simd.storeOnlyCurveCold))
+          return fail("simd.loop.store_only_curve.cold");
+      if (const auto *h = sc->getObject("hot"))
+        if (!parseCurve1D(*h, "bytes", "b_ns", result->simd.storeOnlyCurveHot))
+          return fail("simd.loop.store_only_curve.hot");
+    }
+    if (const auto *sa = lp->getObject("store_only_a_ns")) {
+      result->simd.storeOnlyACold = getNumOr(sa, "cold", 178.0);
+      result->simd.storeOnlyAHot = getNumOr(sa, "hot", 180.5);
+    }
+    if (const auto *w64 = lp->getObject("store_dep_64k_add_weight")) {
+      result->simd.storeDep64kAddWeightCold = getNumOr(w64, "cold", 0.97);
+      result->simd.storeDep64kAddWeightHot = getNumOr(w64, "hot", 0.37);
+    }
+    if (const auto *ro = lp->getObject("red_overhead")) {
+      if (const auto *c = ro->getObject("cold"))
+        if (!parseCurve1D(*c, "bytes", "delta_ns",
+                          result->simd.redOverheadCold))
+          return fail("simd.loop.red_overhead.cold");
+      if (const auto *h = ro->getObject("hot"))
+        if (!parseCurve1D(*h, "bytes", "delta_ns", result->simd.redOverheadHot))
+          return fail("simd.loop.red_overhead.hot");
+    }
+    if (const auto *ra = lp->getObject("red_a_ns")) {
+      result->simd.redACold = getNumOr(ra, "cold", 106.3);
+      result->simd.redAHot = getNumOr(ra, "hot", 84.2);
+    }
+  }
+
+  // ---- SIMT ----
+  const auto *simt = root->getObject("simt");
+  if (!simt)
+    return fail("simt");
+  if (!parseDoubleArray(*simt, "W_grid", result->simt.wGrid) ||
+      !parseDoubleArray(*simt, "I_grid", result->simt.iGrid))
+    return fail("simt.grid");
+  const auto *tSingle = simt->getObject("single");
+  if (!tSingle)
+    return fail("simt.single");
+  auto parseSimtTable = [&](llvm::StringRef name,
+                            ContiguousMemoryParameters::Grid2D dst[2][2]) {
+    const auto *opObj = tSingle->getObject(name);
+    if (!opObj)
+      return false;
+    const char *resNames[2] = {"cold", "hot"};
+    const char *mkNames[2] = {"none", "dyn"};
+    for (int r = 0; r < 2; ++r) {
+      const auto *rObj = opObj->getObject(resNames[r]);
+      if (!rObj)
+        return false;
+      for (int m = 0; m < 2; ++m) {
+        const auto *mObj = rObj->getObject(mkNames[m]);
+        if (!mObj ||
+            !parseGrid2D(*mObj, result->simt.wGrid, result->simt.iGrid,
+                         dst[r][m]))
+          return false;
+      }
+    }
+    return true;
+  };
+  if (!parseSimtTable("load", result->simt.load) ||
+      !parseSimtTable("store_comp", result->simt.storeComp) ||
+      !parseSimtTable("store_sus", result->simt.storeSus))
+    return fail("simt.single.tables");
+
+  if (const auto *dm = simt->getObject("dtype_mult")) {
+    parseDtypeMultMap(dm->getObject("load"), result->simt.dtypeMultLoad);
+    parseDtypeMultMap(dm->getObject("store"), result->simt.dtypeMultStore);
+  }
+  if (const auto *s2 = simt->getObject("stride2d_mult")) {
+    result->simt.stride2dLoad =
+        parseStride2DMult(s2->getObject("load"), {1.048, 1.774, 1.421, 1.275});
+    result->simt.stride2dStore =
+        parseStride2DMult(s2->getObject("store"), {0.975, 0.546, 0.471, 0.555});
+  }
+  if (const auto *m = simt->getObject("multi")) {
+    result->simt.loadAlphaLowI = getNumOr(m, "load_alpha_low_i", 0.13);
+    result->simt.loadAlphaHighI = getNumOr(m, "load_alpha_high_i", 0.39);
+    result->simt.loadAlphaHighINl4 =
+        getNumOr(m, "load_alpha_high_i_nl4", 0.50);
+    result->simt.loadAlphaW64Spill = getNumOr(m, "load_alpha_w64_spill", 1.03);
+    result->simt.storeSusScale = getNumOr(m, "store_sus_scale", 1.0);
+    result->simt.w64MultiStoreSpillPerOp =
+        getNumOr(m, "w64_multi_store_spill_per_op", 0.14);
+    result->simt.w64IndepSpillMult = getNumOr(m, "w64_indep_spill_mult", 0.90);
+    result->simt.depStoreWeight = getNumOr(m, "dep_store_weight", 0.92);
+    result->simt.indepOverlapLeak = getNumOr(m, "indep_overlap_leak", 0.35);
+  }
+  if (const auto *lp = simt->getObject("loop")) {
+    if (!parseDoubleArray(*lp, "eta_W", result->simt.etaW) ||
+        !parseDoubleArray(*lp, "eta_I", result->simt.etaI))
+      return fail("simt.loop.eta_grid");
+    const auto *ec = lp->getObject("eta_carry");
+    const auto *rd = lp->getObject("red_delta");
+    if (!ec || !rd || !ec->getObject("cold") || !ec->getObject("hot") ||
+        !rd->getObject("cold") || !rd->getObject("hot"))
+      return fail("simt.loop.tables");
+    if (!parseGrid2D(*ec->getObject("cold"), result->simt.etaW,
+                     result->simt.etaI, result->simt.etaCarry[0]) ||
+        !parseGrid2D(*ec->getObject("hot"), result->simt.etaW,
+                     result->simt.etaI, result->simt.etaCarry[1]) ||
+        !parseGrid2D(*rd->getObject("cold"), result->simt.etaW,
+                     result->simt.etaI, result->simt.redDelta[0]) ||
+        !parseGrid2D(*rd->getObject("hot"), result->simt.etaW,
+                     result->simt.etaI, result->simt.redDelta[1]))
+      return fail("simt.loop.grids");
+    result->simt.aCarryScale = getNumOr(lp, "a_carry_scale", 1.15);
+    result->simt.redANs = getNumOr(lp, "red_a_ns", 120.0);
+    result->simt.dynMaskBBoost = getNumOr(lp, "dyn_mask_b_boost", 1.12);
+    if (const auto *l2d = lp->getArray("loop_2d_mult_by_W");
+        l2d && l2d->size() == 3) {
+      for (size_t i = 0; i < 3; ++i)
+        if (auto n = (*l2d)[i].getAsNumber())
+          result->simt.loop2dMultByW[i] = *n;
+    }
+    result->simt.multiLd2MultLowW = getNumOr(lp, "multi_ld2_mult_lowW", 1.112);
+    result->simt.multiLd4MultLowW = getNumOr(lp, "multi_ld4_mult_lowW", 3.842);
+    result->simt.multiLd2MultMidW = getNumOr(lp, "multi_ld2_mult_midW", 1.631);
+    result->simt.multiLd4MultMidW = getNumOr(lp, "multi_ld4_mult_midW", 4.053);
+    result->simt.multiLdSlopeW64 = getNumOr(lp, "multi_ld_slope_w64", 1.051);
+    result->simt.multiLd4MultW64 = getNumOr(lp, "multi_ld4_mult_w64", 8.854);
+  }
+
+  // ---- Roofline ----
+  auto parseRoofline = [](const llvm::json::Object *obj,
+                          ContiguousMemoryParameters::RooflineModeParams &dst) {
+    if (!obj)
+      return;
+    dst.bwReadGbs = getNumOr(obj, "bw_read_gbs", dst.bwReadGbs);
+    dst.bwWriteGbs = getNumOr(obj, "bw_write_gbs", dst.bwWriteGbs);
+    dst.bwRwGbs = getNumOr(obj, "bw_rw_gbs", dst.bwRwGbs);
+    dst.bwL2WriteGbs = getNumOr(obj, "bw_l2_write_gbs", dst.bwL2WriteGbs);
+    dst.bwEff4k = getNumOr(obj, "bw_eff_4k", dst.bwEff4k);
+    dst.bwEff16k = getNumOr(obj, "bw_eff_16k", dst.bwEff16k);
+    dst.singleShotBwEff =
+        getNumOr(obj, "single_shot_bw_eff", dst.singleShotBwEff);
+    dst.topoStepG4Large =
+        getNumOr(obj, "topo_step_g4_large", dst.topoStepG4Large);
+    dst.smoothP = getNumOr(obj, "smooth_p", dst.smoothP);
+  };
+  if (const auto *rf = root->getObject("roofline")) {
+    parseRoofline(rf->getObject("simd"), result->rooflineSimd);
+    parseRoofline(rf->getObject("simt"), result->rooflineSimt);
+  }
+  if (const auto *sb = root->getObject("sb")) {
+    result->sb.loopLog2fSlope4k = getNumOr(sb, "loop_log2f_slope_4k", -0.075);
+    result->sb.loopLog2fSlope16k = getNumOr(sb, "loop_log2f_slope_16k", 0.11);
+    result->sb.loopLog2fSlope16kProd =
+        getNumOr(sb, "loop_log2f_slope_16k_prod", 0.025);
+    result->sb.loopLog2fSlope32k = getNumOr(sb, "loop_log2f_slope_32k", 0.015);
+  }
+  return result;
+}
+
+bool ContiguousMemoryCostModel::isStageEligible(
+    const LogicalStage &stage, const StageResourceCycles &existingResources) {
+  if (stage.features.hasAtomicMemory || !stage.workload.atomicWorkloads.empty())
+    return false;
+  if (stage.features.hasDot || stage.workload.dotOperations > 0.0 ||
+      stage.workload.dotFlops > 0.0)
+    return false;
+  if (existingResources.rowwiseReductionGroupBody > 0.0 ||
+      existingResources.multiResultReductionGroupBody > 0.0 ||
+      existingResources.irregularMaskedTileFloor > 0.0 ||
+      existingResources.gridStridePrefixScanBody > 0.0)
+    return false;
+  return true;
+}
+
+bool ContiguousMemoryCostModel::isAccessEligible(
+    const StageMemoryAccess &access, const LogicalStage &stage,
+    const StageModeProfile &profile) {
+  if (access.count <= 0.0 || access.shape.empty() || access.elementBits <= 0)
+    return false;
+  if (access.addressDependsOnLoadedIndex ||
+      access.addressHasNonAffineTensorComputation ||
+      access.addressHasTensorControlFlowSelection)
+    return false;
+  if (access.fromDotAccumulator)
+    return false;
+  // Preserve specialized SIMD FP16 2D masked RMW residual when applicable.
+  if (access.store && access.masked && access.elementBits == 16 &&
+      access.maskedStoreHasMatchingLoadDependency &&
+      access.effectiveRank() == 2 && access.hasStaticLayout() &&
+      access.hasUnitInnerStride() && access.activeElementRatio < 1.0 - 1.0e-9 &&
+      !profile.maskedLoadStoreRmwResidualCyclesByRowBytesAndActiveRows.empty())
+    return false;
+
+  if (access.isFlatContiguous())
+    return true;
+  if (access.isRuntimeRowContiguous())
+    return true;
+  (void)stage;
+  return false;
+}
+
+ContiguousOpDesc
+ContiguousMemoryCostModel::describeOp(const StageMemoryAccess &access) {
+  ContiguousOpDesc desc;
+  desc.isStore = access.store;
+  int64_t elements = 1;
+  for (int64_t dim : access.shape)
+    elements *= std::max<int64_t>(1, dim);
+  const int64_t elemBytes = std::max<int64_t>(1, (access.elementBits + 7) / 8);
+  desc.blockBytes = elements * elemBytes;
+  const double ratio = std::clamp(access.activeElementRatio, 0.0, 1.0);
+  desc.bytes =
+      std::max<int64_t>(1, static_cast<int64_t>(
+                               std::llround(static_cast<double>(desc.blockBytes) *
+                                            ratio)));
+  desc.elementBits = access.elementBits;
+  desc.isFloat = access.isFloatElement;
+  desc.isBf16 = access.isBf16Element;
+  desc.hasMaskOther = access.hasMaskOther;
+  desc.basePointerId = access.basePointerId;
+  desc.isStride2D = access.isRuntimeRowContiguous();
+  desc.depOnLoad = access.store;
+  desc.count = access.count;
+
+  if (!access.masked) {
+    desc.maskKind = ContiguousMaskKind::None;
+  } else if (access.isDynamicMask) {
+    desc.maskKind = (ratio < 0.999) ? ContiguousMaskKind::DynPart
+                                    : ContiguousMaskKind::DynAllTrue;
+  } else {
+    desc.maskKind = (ratio < 0.999) ? ContiguousMaskKind::StatPart
+                                    : ContiguousMaskKind::None;
+  }
+  return desc;
+}
+
+bool ContiguousMemoryCostModel::inferIsCold(int64_t workingSetBytes,
+                                            bool isLoop, int64_t iterations,
+                                            bool hasPointerInduction) {
+  constexpr int64_t kL2ReuseLimitBytes = 64LL * 1024 * 1024;
+  if (isLoop && iterations > 1 && !hasPointerInduction &&
+      workingSetBytes <= kL2ReuseLimitBytes)
+    return false;
+  return true;
+}
+
+ContiguousMemoryCostModel::EvalResult
+ContiguousMemoryCostModel::evaluateStageOps(
+    const ContiguousMemoryParameters &params, StageMode mode,
+    llvm::ArrayRef<ContiguousOpDesc> rawOps, int64_t logicalPrograms,
+    int64_t physicalCores, int64_t baseWarps, int64_t superblockFactor,
+    int64_t iterations, bool isLoop, bool hasReduction, bool isCold,
+    bool productionAutoBlockify) {
+  EvalResult out;
+  if (rawOps.empty())
+    return out;
+
+  // Expand count multiplicities into concrete op instances (cap to avoid
+  // pathological huge counts).
+  llvm::SmallVector<ContiguousOpDesc, 16> loads;
+  llvm::SmallVector<ContiguousOpDesc, 16> stores;
+  for (const auto &op : rawOps) {
+    const int64_t mult =
+        std::clamp<int64_t>(static_cast<int64_t>(std::llround(op.count)), 1, 64);
+    for (int64_t i = 0; i < mult; ++i) {
+      if (op.isStore)
+        stores.push_back(op);
+      else
+        loads.push_back(op);
+    }
+  }
+  if (loads.empty() && stores.empty())
+    return out;
+
+  const int64_t factor =
+      (mode == StageMode::SIMT) ? std::max<int64_t>(1, superblockFactor) : 1;
+  const int64_t wBase = std::max<int64_t>(1, baseWarps);
+  const double rEff = static_cast<double>(
+      (mode == StageMode::SIMT) ? (wBase * factor) : wBase);
+  const int64_t gLogical = std::max<int64_t>(1, logicalPrograms);
+  const int64_t pCores = std::max<int64_t>(1, physicalCores);
+  const int64_t gPhys = (gLogical + factor - 1) / factor;
+  const int64_t gAct = std::min(gPhys, pCores);
+  const int64_t fullWaves = gPhys / pCores;
+  const int64_t remCores = gPhys % pCores;
+  const int64_t kIters = std::max<int64_t>(1, iterations);
+
+  double rBytesCore = 0.0, wBytesCore = 0.0, maxOpBytesCore = 0.0;
+  for (const auto &l : loads) {
+    rBytesCore += static_cast<double>(l.bytes) * static_cast<double>(factor);
+    maxOpBytesCore = std::max(
+        maxOpBytesCore,
+        static_cast<double>(l.blockBytes) * static_cast<double>(factor));
+  }
+  for (const auto &s : stores) {
+    wBytesCore += static_cast<double>(s.bytes) * static_cast<double>(factor);
+    maxOpBytesCore = std::max(
+        maxOpBytesCore,
+        static_cast<double>(s.blockBytes) * static_cast<double>(factor));
+  }
+
+  auto hasSamePtrStore = [&]() {
+    std::map<uint64_t, int> grpCounts;
+    for (const auto &s : stores)
+      if (s.basePointerId != 0)
+        grpCounts[s.basePointerId]++;
+    for (const auto &[id, cnt] : grpCounts)
+      if (cnt >= 2)
+        return true;
+    return false;
+  };
+
+  // ---- Loop Stage (Layer 3 + 4 + 5) ----
+  if (isLoop) {
+    const bool isStoreOnly = loads.empty();
+    const bool sameP = hasSamePtrStore();
+    double mainBytes = 0.0;
+    double nlEff = 0.0, nsEff = 0.0;
+    std::string dtype = "fp32";
+    bool s2d = false;
+    bool hasDyn = false, dynPart = false, hasOther = false;
+    ContiguousMaskKind mainMask = ContiguousMaskKind::None;
+
+    if (isStoreOnly) {
+      const auto *mainS = &stores.front();
+      double sumS = 0.0;
+      for (const auto &s : stores) {
+        sumS += static_cast<double>(s.bytes);
+        if (s.bytes > mainS->bytes)
+          mainS = &s;
+        hasDyn |= isDynMaskKind(s.maskKind);
+        s2d |= s.isStride2D;
+      }
+      mainBytes = static_cast<double>(mainS->bytes);
+      nsEff = std::max(1.0, sumS / std::max(1.0, mainBytes));
+      dtype = dtypeNameFromOp(*mainS);
+      mainMask = hasDyn ? ContiguousMaskKind::DynAllTrue : mainS->maskKind;
+    } else {
+      const auto *mainL = &loads.front();
+      double sumL = 0.0, sumS = 0.0;
+      for (const auto &l : loads) {
+        sumL += static_cast<double>(l.bytes);
+        if (l.bytes > mainL->bytes)
+          mainL = &l;
+        hasDyn |= isDynMaskKind(l.maskKind);
+        if (l.maskKind == ContiguousMaskKind::DynPart) {
+          dynPart = true;
+          hasOther |= l.hasMaskOther;
+        }
+        s2d |= l.isStride2D;
+      }
+      for (const auto &s : stores) {
+        sumS += static_cast<double>(s.bytes);
+        hasDyn |= isDynMaskKind(s.maskKind);
+      }
+      mainBytes = static_cast<double>(mainL->bytes);
+      nlEff = std::max(1.0, sumL / std::max(1.0, mainBytes));
+      nsEff = stores.empty() ? 0.0 : (sumS / std::max(1.0, mainBytes));
+      dtype = dtypeNameFromOp(*mainL);
+      mainMask = hasDyn ? (dynPart ? ContiguousMaskKind::DynPart
+                                   : ContiguousMaskKind::DynAllTrue)
+                        : mainL->maskKind;
+    }
+
+    const double bCore = mainBytes * static_cast<double>(factor);
+    const bool hasStore = !isStoreOnly && !stores.empty();
+    const auto ab = loopABG1(params, mode, isStoreOnly, hasStore, bCore, rEff,
+                             isCold, nlEff, nsEff, sameP, dtype, s2d, mainMask,
+                             productionAutoBlockify, hasReduction, hasDyn,
+                             dynPart, hasOther);
+    const double a1 = ab.first;
+    const double b1 = ab.second;
+
+    const double rB = isStoreOnly ? 0.0 : std::max(1.0, nlEff) * bCore;
+    const double wB = (hasStore || isStoreOnly) ? std::max(1.0, nsEff) * bCore
+                                                : 0.0;
+    const double chipW =
+        static_cast<double>(gPhys) * static_cast<double>(kIters) * wB;
+
+    auto evalLoopWave = [&](int64_t ga) {
+      const double bW = oneWaveRoofline(params, mode, b1, ga, rB, wB, true,
+                                        isCold, chipW, rEff, bCore);
+      const double aW = oneWaveRoofline(params, mode, a1, ga, rB, wB, false,
+                                        isCold, chipW, rEff, bCore);
+      return aW + bW * static_cast<double>(kIters);
+    };
+
+    double winNs = evalLoopWave(gAct);
+    double totNs = (gPhys <= pCores)
+                       ? winNs
+                       : (static_cast<double>(fullWaves) * evalLoopWave(pCores) +
+                          (remCores > 0 ? evalLoopWave(remCores) : 0.0));
+    if (mode == StageMode::SIMT && factor > 1) {
+      const double mult = sbLoopMult(params, factor, bCore, isCold, isStoreOnly,
+                                     productionAutoBlockify);
+      winNs *= mult;
+      totNs *= mult;
+    }
+    out.waveWindowCycles = winNs;
+    out.totalCycles = totNs;
+    return out;
+  }
+
+  // ---- Straight-Line Stage (Layer 1 + 2 + 4 + 5 + 6) ----
+  double t1 = 0.0;
+  if (mode == StageMode::SIMD) {
+    const auto &m = params.simd;
+    double tLd = 0.0;
+    if (!loads.empty()) {
+      tLd = simdSingle(params, false, rBytesCore, isCold) +
+            static_cast<double>(loads.size() - 1) * m.deltaLoadNs;
+      for (const auto &l : loads) {
+        if (l.hasMaskOther && (l.maskKind == ContiguousMaskKind::StatPart ||
+                               l.maskKind == ContiguousMaskKind::DynPart)) {
+          tLd += interp1D(
+              m.maskFillOverhead,
+              static_cast<double>(l.blockBytes) * static_cast<double>(factor));
+        }
+      }
+    }
+    double tSt = 0.0;
+    if (!stores.empty()) {
+      std::map<uint64_t, llvm::SmallVector<double, 4>> groups;
+      double diffBytes = 0.0;
+      int64_t diffCnt = 0;
+      for (const auto &s : stores) {
+        const double sb =
+            static_cast<double>(s.bytes) * static_cast<double>(factor);
+        if (s.basePointerId == 0) {
+          diffBytes += sb;
+          ++diffCnt;
+        } else {
+          groups[s.basePointerId].push_back(sb);
+        }
+      }
+      for (const auto &[gid, blist] : groups) {
+        if (blist.size() == 1) {
+          diffBytes += blist.front();
+          ++diffCnt;
+        } else {
+          double sumSingle = 0.0;
+          for (double sb : blist)
+            sumSingle += simdSingle(params, true, sb, isCold);
+          tSt += sumSingle * m.samePtrScale;
+        }
+      }
+      if (diffCnt > 0) {
+        tSt += simdSingle(params, true, diffBytes, isCold) +
+               static_cast<double>(diffCnt - 1) * m.deltaStoreDiffNs;
+      }
+    }
+    bool dep = false;
+    for (const auto &s : stores)
+      dep |= s.depOnLoad;
+    if (!loads.empty() && !stores.empty()) {
+      t1 = dep ? (tLd + tSt * m.depStoreWeight)
+               : (std::max(tLd, tSt) + m.indepOverlapLeak * std::min(tLd, tSt));
+    } else {
+      t1 = tLd + tSt;
+    }
+    const double chipW = static_cast<double>(gPhys) * wBytesCore;
+    auto evalWave = [&](int64_t ga) {
+      return oneWaveRoofline(params, StageMode::SIMD, t1, ga, rBytesCore,
+                             wBytesCore, false, isCold, chipW, rEff,
+                             maxOpBytesCore);
+    };
+    out.waveWindowCycles = evalWave(gAct);
+    out.totalCycles =
+        (gPhys <= pCores)
+            ? out.waveWindowCycles
+            : (static_cast<double>(fullWaves) * evalWave(pCores) +
+               (remCores > 0 ? evalWave(remCores) : 0.0));
+    return out;
+  }
+
+  // SIMT straight-line
+  const auto &m = params.simt;
+  double tLd = 0.0;
+  if (!loads.empty()) {
+    const auto *mainL = &loads.front();
+    double sumBlockB = 0.0;
+    for (const auto &l : loads) {
+      sumBlockB += static_cast<double>(l.blockBytes);
+      if (l.blockBytes > mainL->blockBytes)
+        mainL = &l;
+    }
+    const double bMain =
+        static_cast<double>(mainL->blockBytes) * static_cast<double>(factor);
+    const double iMain = std::max(1.0, bMain / (128.0 * rEff));
+    const double t1L =
+        simtSingle(params, SimtOpKind::Load, rEff, iMain, isCold,
+                   isDynMaskKind(mainL->maskKind), dtypeNameFromOp(*mainL),
+                   mainL->isStride2D);
+    const double nlEff =
+        sumBlockB / std::max(1.0, static_cast<double>(mainL->blockBytes));
+    int64_t nSmall = 0;
+    for (const auto &l : loads)
+      if (static_cast<double>(l.blockBytes) <
+          0.25 * static_cast<double>(mainL->blockBytes))
+        ++nSmall;
+    if (nlEff <= 1.05) {
+      tLd = t1L + static_cast<double>(nSmall) * 20.0;
+    } else {
+      double alpha = m.loadAlphaLowI;
+      if (rEff >= 64.0 && iMain >= 4.0)
+        alpha = m.loadAlphaW64Spill;
+      else if (iMain >= 8.0 && rEff <= 8.0 && nlEff >= 3.0)
+        alpha = m.loadAlphaHighINl4;
+      else if (iMain >= 8.0)
+        alpha = m.loadAlphaHighI;
+      tLd = t1L * (1.0 + alpha * (nlEff - 1.0)) +
+            static_cast<double>(nSmall) * 20.0;
+    }
+  }
+
+  double tSt = 0.0;
+  if (!stores.empty()) {
+    llvm::SmallVector<ContiguousOpDesc, 8> sSorted(stores.begin(),
+                                                   stores.end());
+    std::stable_sort(sSorted.begin(), sSorted.end(),
+                     [](const ContiguousOpDesc &a, const ContiguousOpDesc &b) {
+                       return a.blockBytes > b.blockBytes;
+                     });
+    const auto &s0 = sSorted.front();
+    const double b0 =
+        static_cast<double>(s0.blockBytes) * static_cast<double>(factor);
+    const double i0 = std::max(1.0, b0 / (128.0 * rEff));
+    tSt = simtSingle(params, SimtOpKind::StoreComp, rEff, i0, isCold,
+                     isDynMaskKind(s0.maskKind), dtypeNameFromOp(s0),
+                     s0.isStride2D);
+    int64_t nsBig = 1;
+    for (size_t idx = 1; idx < sSorted.size(); ++idx) {
+      const auto &si = sSorted[idx];
+      const double bi =
+          static_cast<double>(si.blockBytes) * static_cast<double>(factor);
+      if (bi < 0.25 * b0) {
+        tSt += 25.0;
+      } else {
+        ++nsBig;
+        const double ii = std::max(1.0, bi / (128.0 * rEff));
+        tSt += simtSingle(params, SimtOpKind::StoreSus, rEff, ii, isCold,
+                          isDynMaskKind(si.maskKind), dtypeNameFromOp(si),
+                          si.isStride2D) *
+               m.storeSusScale;
+      }
+    }
+    if (rEff >= 64.0 && i0 >= 4.0 && nsBig >= 2)
+      tSt *=
+          (1.0 + m.w64MultiStoreSpillPerOp * static_cast<double>(nsBig - 1));
+  }
+
+  bool dep = false;
+  for (const auto &s : stores)
+    dep |= s.depOnLoad;
+  if (!loads.empty() && !stores.empty()) {
+    const double iRef = std::max(1.0, maxOpBytesCore / (128.0 * rEff));
+    if (rEff >= 64.0 && iRef >= 4.0 && !dep)
+      t1 = (tLd + tSt) * m.w64IndepSpillMult;
+    else if (dep)
+      t1 = tLd + tSt * m.depStoreWeight;
+    else
+      t1 = std::max(tLd, tSt) + m.indepOverlapLeak * std::min(tLd, tSt);
+  } else {
+    t1 = tLd + tSt;
+  }
+
+  const double chipW = static_cast<double>(gPhys) * wBytesCore;
+  auto evalWave = [&](int64_t ga) {
+    return oneWaveRoofline(params, StageMode::SIMT, t1, ga, rBytesCore,
+                           wBytesCore, false, isCold, chipW, rEff,
+                           maxOpBytesCore);
+  };
+  out.waveWindowCycles = evalWave(gAct);
+  out.totalCycles =
+      (gPhys <= pCores)
+          ? out.waveWindowCycles
+          : (static_cast<double>(fullWaves) * evalWave(pCores) +
+             (remCores > 0 ? evalWave(remCores) : 0.0));
+  return out;
+}

@@ -10,6 +10,7 @@
 #include "AscendModel/Analysis/SimtRegisterPressureAnalysis.h"
 #include "AscendModel/Analysis/StagePartitioner.h"
 #include "AscendModel/Profile/MicrobenchmarkProfile.h"
+#include "AscendModel/RouteModel/Models/ContiguousMemoryCostModel.h"
 #include "AscendModel/RouteModel/Models/IndirectGatherMemoryCostModel.h"
 #include "AscendModel/RouteModel/StageCostModels.h"
 #include "ascend/include/Utils/SuperBlockFactor.h"
@@ -2479,6 +2480,15 @@ loadCandidateProfileUncached(llvm::StringRef pathRef,
              root->get("simd_indirect_store_model")) {
     reader.setError("fitted indirect models require indirect_memory_profile");
   }
+  if (auto reference = root->getString("contiguous_memory_profile")) {
+    std::string resolved = resolveProfileReference(path, *reference);
+    auto parameters = ContiguousMemoryParameters::load(resolved);
+    if (!parameters)
+      return parameters.takeError();
+    hardware.contiguousMemoryParameters = std::move(*parameters);
+    if (dependencies)
+      dependencies->push_back(resolved);
+  }
   if (root->get("simt_indirect_load_model")) {
     hardware.simtIndirectLoadModel =
         reader.string(*root, "simt_indirect_load_model", "profile");
@@ -3873,6 +3883,8 @@ static llvm::Expected<StageCostModelSummary> evaluateStageModel(
   if (hardwareProfile.simd.dotPhysicalResourceTarget != options.actualTarget)
     hardwareProfile.simd.dotPhysicalResourceFormula.reset();
   hardwareProfile.baseSimtWarpCount = std::max<int64_t>(1, numWarps);
+  hardwareProfile.logicalProgramCountHint = logicalProgramCountHint;
+  hardwareProfile.physicalCoreCountHint = physicalCoreCountHint;
   hardwareProfile.maximumSimtEstimationFactor =
       partitionerOptions.maximumSuperblockFactor;
   hardwareProfile.cvAivSubblocks =
@@ -3997,7 +4009,8 @@ static llvm::Expected<StageCostModelSummary> evaluateStageModel(
       applyTarget(plan);
     refreshBestAllSimt();
   }
-  if (simtStaticLoopDirectMemoryOwner &&
+  if (!hardwareProfile.contiguousMemoryParameters &&
+      simtStaticLoopDirectMemoryOwner &&
       simtStaticLoopDirectMemoryIterations > 0 &&
       simtStaticLoopDirectMemoryLoadCount > 0) {
     const double elapsedTarget =
@@ -4369,10 +4382,13 @@ completeCandidateCosts(const SimdSimtCostReport &report,
   scores.allSimtOnly +=
       routeFixedSystemCycles(profile, kAllSimtOnly, report.stageModel.allSimt,
                              kernelArgumentCount, routeHasGlobalLoad);
-  if (auto adjustment = tinyStraightLineSimtMemoryAdjustment(
-          report.stageModel, report.stageModel.allSimt,
-          profile.kernelTiming.tinyStraightLineSimtMemoryCompletion))
-    scores.allSimtOnly = std::max(0.0, scores.allSimtOnly + *adjustment);
+  if (!report.stageModel.allSimt.diagnostic<bool>(
+          "contiguous_memory_v2_applied")) {
+    if (auto adjustment = tinyStraightLineSimtMemoryAdjustment(
+            report.stageModel, report.stageModel.allSimt,
+            profile.kernelTiming.tinyStraightLineSimtMemoryCompletion))
+      scores.allSimtOnly = std::max(0.0, scores.allSimtOnly + *adjustment);
+  }
   if (auto adjustment = simtNonAffineRank1MemoryAdjustment(
           report.stageModel, report.stageModel.allSimt,
           report.sourceLogicalProgramCountHint > 0

@@ -1697,11 +1697,60 @@ static bool valueDependsOnLoadWithExactMask(Value value, Value mask) {
   return valueDependsOnLoadWithExactMask(value, mask, visited);
 }
 
+static uint64_t computeBasePointerId(Value ptr) {
+  llvm::SmallPtrSet<const void *, 32> visited;
+  Value current = ptr;
+  for (unsigned depth = 0; depth < 32 && current; ++depth) {
+    if (!visited.insert(current.getAsOpaquePointer()).second)
+      break;
+    if (auto arg = dyn_cast<BlockArgument>(current)) {
+      Operation *parent = arg.getOwner() ? arg.getOwner()->getParentOp() : nullptr;
+      if (parent && parent->getName().getStringRef() == "scf.for") {
+        // scf.for block args: [iv, iter_arg0, ...]; init_args start at operand 3.
+        const unsigned idx = arg.getArgNumber();
+        if (idx >= 1 && 2 + idx < parent->getNumOperands()) {
+          current = parent->getOperand(2 + idx);
+          continue;
+        }
+      }
+      if (parent && parent->getName().getStringRef() == "tt.func")
+        return static_cast<uint64_t>(arg.getArgNumber() + 1);
+      return 0x10000ULL ^
+             static_cast<uint64_t>(
+                 reinterpret_cast<uintptr_t>(current.getAsOpaquePointer()));
+    }
+    Operation *def = current.getDefiningOp();
+    if (!def || def->getNumOperands() == 0)
+      break;
+    const llvm::StringRef name = def->getName().getStringRef();
+    if (name == "tt.addptr" || name == "tt.splat" || name == "tt.broadcast" ||
+        name == "tt.advance" || name == "tt.make_tensor_ptr" ||
+        name == "tt.bitcast" || name == "tt.expand_dims" ||
+        name == "tt.reshape" || name == "tt.trans" ||
+        name == "unrealized_conversion_cast") {
+      current = def->getOperand(0);
+      continue;
+    }
+    break;
+  }
+  return current
+             ? (0x20000ULL ^
+                static_cast<uint64_t>(
+                    reinterpret_cast<uintptr_t>(current.getAsOpaquePointer())))
+             : 0;
+}
+
 static StageMemoryAccess describeMemoryAccess(Operation *operation,
                                               Value pointer, Type valueType,
                                               bool store) {
   StageMemoryAccess access;
   access.store = store;
+  access.basePointerId = computeBasePointerId(pointer);
+  Type elemTy = valueType;
+  if (auto shaped = dyn_cast<ShapedType>(valueType))
+    elemTy = shaped.getElementType();
+  access.isFloatElement = isa<FloatType>(elemTy);
+  access.isBf16Element = elemTy.isBF16();
   access.addressDependsOnLoadedIndex =
       operation->getName().getStringRef() == "tt.gather" ||
       isLoadedIndexDependentMemoryOp(operation);
@@ -1758,11 +1807,20 @@ static StageMemoryAccess describeMemoryAccess(Operation *operation,
       mask && *mask < operation->getNumOperands() &&
       isPredicateType(operation->getOperand(*mask).getType())) {
     Value maskValue = operation->getOperand(*mask);
-    if (auto ratio = staticPredicateTrueRatio(maskValue))
+    if (auto ratio = staticPredicateTrueRatio(maskValue)) {
       access.activeElementRatio = std::clamp(*ratio, 0.0, 1.0);
+      access.isDynamicMask = false;
+    } else {
+      access.isDynamicMask = true;
+    }
+    if (!store && operation->getName().getStringRef() == "tt.load" &&
+        operation->getNumOperands() > *mask + 1)
+      access.hasMaskOther = true;
     access.maskedStoreHasMatchingLoadDependency =
         store && operation->getNumOperands() > 1 &&
         valueDependsOnLoadWithExactMask(operation->getOperand(1), maskValue);
+  } else if (access.masked) {
+    access.isDynamicMask = true;
   }
   return access;
 }
