@@ -389,6 +389,9 @@ def make_ttir(mod, metadata, opt):
     if opt.enable_graph_optimize:
         ascend.passes.ttir.add_graph_optimize(pm, **_graph_optimize_kwargs(opt))
     pm.run(mod, 'make_ttir')
+    if os.environ.get("Q4_CLASSIFY_OUT"):
+        from .ttir_classify import classify_and_write
+        classify_and_write(str(mod), metadata, opt)
     if opt.debug:
         dump_manager = get_dump_manager(metadata["hash"])
         print(f"Dumping intermediate results to {dump_manager.cache_dir}")
