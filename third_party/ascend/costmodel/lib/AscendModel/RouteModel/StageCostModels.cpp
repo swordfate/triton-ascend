@@ -3149,11 +3149,18 @@ static double estimateStageBase(const LogicalStage &stage,
                           count * (r.scalar + r.scanCompletionCycles + scanCrit),
                       count * r.issue);
     }
-    if (stage.features.hasLoop && stage.features.hasReduction) {
-      // Loop red_delta(W, I) is already inside contiguousMemoryTotal; do not
-      // let the uncalibrated analytical reduction fallback override it.
-      const double nonRedExec = count * (r.scalar + r.compute + r.predicate);
-      return r.setup + std::max(memTotal + nonRedExec, count * r.issue);
+    if (stage.features.hasLoop && stage.iterationCount > 1 &&
+        stage.costModelKind != StageCostModelKind::PrefixScan &&
+        !stage.features.hasDot) {
+      // In memory-dominated SIMT loops, lightweight elementwise ALU (acc += x)
+      // and loop red_delta(W, I) overlap with or are already included inside
+      // contiguousMemoryTotal; only let non-memory compute dominate if heavier.
+      const double compTotal =
+          stage.features.hasReduction
+              ? count * (r.scalar + r.compute + r.predicate + r.atomic)
+              : count * (r.scalar + r.compute + r.predicate + r.reduction +
+                         r.shuffle + r.dot + r.atomic);
+      return r.setup + std::max({memTotal, compTotal, count * r.issue});
     }
     const double compTotal =
         count * (r.scalar + r.compute + r.predicate + r.reduction + r.shuffle +
@@ -3338,10 +3345,15 @@ static double estimateStage(const LogicalStage &stage,
   base.divergence = 0.0;
   base.synchronization = 0.0;
   base.spill = 0.0;
+  const double extraSpill =
+      (r.contiguousMemoryClaimed && r.contiguousMemoryTotal > 0.0 &&
+       mode == StageMode::SIMT)
+          ? 0.0
+          : r.spill;
   return estimateStageBase(stage, profile, mode, base) +
          iterations(stage) *
              (r.operationCompletion + r.privateStackCombinedFloor +
-              controlBody(r) + r.spill);
+              controlBody(r) + extraSpill);
 }
 
 static bool modeSupportsPrefixScan(const LogicalStage &stage,

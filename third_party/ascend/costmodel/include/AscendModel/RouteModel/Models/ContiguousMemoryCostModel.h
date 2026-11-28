@@ -115,10 +115,11 @@ public:
     double bwRwGbs = 1506.3;
     double bwL2WriteGbs = 3400.0;
     double bwEff4k = 0.42;
+    double bwEff4kMultiWave = 0.56;
     double bwEff16k = 0.88;
     double singleShotBwEff = 1.0;
     double topoStepG4Large = 1.352;
-    double smoothP = 2.8;
+    double smoothP = 6.0;
   };
 
   struct SuperblockParams {
@@ -181,7 +182,8 @@ public:
                                      int64_t superblockFactor,
                                      int64_t iterations, bool isLoop,
                                      bool hasReduction, bool isCold,
-                                     bool productionAutoBlockify = true);
+                                     bool productionAutoBlockify = true,
+                                     bool multiWaveHint = false);
 };
 
 } // namespace mlir::ascend

@@ -660,8 +660,23 @@ bool StageMemoryAccess::isFlatContiguous() const {
 }
 
 bool StageMemoryAccess::isRuntimeRowContiguous() const {
-  return effectiveRank() >= 2 && hasUnitInnerStride() && !isFlatContiguous() &&
-         !hasStaticLayout() && rowBytes() >= 32;
+  if (effectiveRank() < 2 || hasStaticLayout() || shape.empty() ||
+      strides.size() != shape.size() || elementBits <= 0 ||
+      elementBits % 8 != 0)
+    return false;
+  const int64_t elemBytes = elementBits / 8;
+  bool foundUnitRow = false;
+  for (size_t axis = 0; axis < shape.size(); ++axis) {
+    if (shape[axis] <= 0)
+      return false;
+    if (shape[axis] > 1 && strides[axis]) {
+      if (*strides[axis] <= 0)
+        return false;
+      if (*strides[axis] == 1 && shape[axis] * elemBytes >= 32)
+        foundUnitRow = true;
+    }
+  }
+  return foundUnitRow;
 }
 
 bool StageMemoryAccess::isValid() const {
@@ -3876,8 +3891,8 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
       const double nonContigWave =
           std::max(0.0, fullBody - sel->contiguousMemoryStageCycles);
       double newStage = 0.0;
-      if (impl.mode == StageMode::SIMD && st.model != "rowwise_reduction" &&
-          st.model != "prefix_scan") {
+      if (st.model != "rowwise_reduction" && st.model != "prefix_scan" &&
+          !st.features.hasDot) {
         newStage = handoff +
                    std::max(eval.totalCycles, reps * nonContigWave);
       } else {
@@ -3973,7 +3988,8 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
       auto eval = ContiguousMemoryCostModel::evaluateStageOps(
           cParams, impl.mode, runOps, evalPrograms, pCores, baseWarps, stFactor,
           evalIters, evalIsLoop, /*hasReduction=*/false, isCold,
-          /*productionAutoBlockify=*/true);
+          /*productionAutoBlockify=*/true,
+          /*multiWaveHint=*/(gLogical >= 2 * pCores));
 
       plan.logicalStageCycles[firstIdx] += eval.totalCycles;
       plan.totalCycles = std::max(
@@ -4025,12 +4041,20 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
         if (!sel || plan.logicalStageCycles[idx] <= 1.0e-12)
           continue;
         if (st.model == "auto_blockify_dispatch" &&
-            sel->resources.setup > 0.0 && sel->resources.compute <= 1.0e-12 &&
+            sel->resources.setup > 0.0 && sel->resources.compute <= 20.0 &&
             sel->resources.load <= 1.0e-12 && sel->resources.store <= 1.0e-12) {
-          const double deduct =
-              std::min(plan.logicalStageCycles[idx], sel->resources.setup);
+          const double deduct = std::min(
+              plan.logicalStageCycles[idx],
+              sel->resources.setup + sel->resources.issue);
           plan.logicalStageCycles[idx] =
               std::max(0.0, plan.logicalStageCycles[idx] - deduct);
+          plan.totalCycles = std::max(0.0, plan.totalCycles - deduct);
+        } else if (st.model == "auto_blockify_loop" &&
+                   plan.logicalStageCycles[idx] <= 10.0 &&
+                   sel->resources.load <= 1.0e-12 &&
+                   sel->resources.store <= 1.0e-12) {
+          const double deduct = plan.logicalStageCycles[idx];
+          plan.logicalStageCycles[idx] = 0.0;
           plan.totalCycles = std::max(0.0, plan.totalCycles - deduct);
         } else if ((st.model == "vector_issue" ||
                     st.model == "index_generation") &&

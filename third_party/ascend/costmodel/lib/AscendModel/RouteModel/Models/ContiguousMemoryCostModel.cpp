@@ -254,17 +254,18 @@ static double lookupDtypeMult(
     return 1.0;
   const double lw = std::log2(std::max(1.0, w));
   const double li = std::log2(std::max(1.0, iv));
-  double bestDist = std::numeric_limits<double>::infinity();
-  double bestMult = 1.0;
+  double num = 0.0, den = 0.0;
   for (const auto &e : it->second) {
-    const double d = std::abs(lw - std::log2(static_cast<double>(e.w))) +
-                     std::abs(li - std::log2(static_cast<double>(e.i)));
-    if (d < bestDist) {
-      bestDist = d;
-      bestMult = e.mult;
-    }
+    const double dw = lw - std::log2(static_cast<double>(e.w));
+    const double di = li - std::log2(static_cast<double>(e.i));
+    const double d2 = dw * dw + di * di;
+    if (d2 < 1.0e-9)
+      return e.mult;
+    const double wt = 1.0 / d2;
+    num += wt * e.mult;
+    den += wt;
   }
-  return bestMult;
+  return den > 0.0 ? (num / den) : 1.0;
 }
 
 static double lookupStride2DMult(
@@ -299,7 +300,10 @@ static double simtSingle(const ContiguousMemoryParameters &p, SimtOpKind kind,
   if (stride2d) {
     const auto &s2 = (kind == SimtOpKind::Load) ? p.simt.stride2dLoad
                                                 : p.simt.stride2dStore;
-    val *= lookupStride2DMult(s2, w, iv);
+    double m2d = lookupStride2DMult(s2, w, iv);
+    if (kind != SimtOpKind::Load)
+      m2d = std::max(1.0, m2d);
+    val *= m2d;
   }
   return val;
 }
@@ -469,14 +473,16 @@ loopABG1(const ContiguousMemoryParameters &p, StageMode mode, bool isStoreOnly,
   }
 
   // (e) Large I (>8) or R=64 I>=8 register spill penalty
+  // Live vectors per thread: address/offset (1) + loaded values (nl) + acc (1
+  // if carry/red) = (nl + 1 + (hasStore ? 0 : 1)) * I.
   const double capRegs = 1024.0 / std::max(1.0, w);
   const double estRegs =
-      10.0 + (std::max(1.0, nl) + (hasStore ? 0.0 : 1.0)) * iv +
+      10.0 + (std::max(1.0, nl) + 1.0 + (hasStore ? 0.0 : 1.0)) * iv +
       (hasDyn ? 4.0 : 0.0);
   if ((iv > 8.0 || (w >= 64.0 && iv >= 8.0 && !hasStore && !hasRed)) &&
       estRegs > capRegs) {
     const double spillMult =
-        1.0 + 0.55 * std::min(2.0, (estRegs - capRegs) / capRegs);
+        1.0 + 0.80 * std::min(2.5, (estRegs - capRegs) / capRegs);
     bLd *= spillMult;
   }
 
@@ -502,7 +508,9 @@ loopABG1(const ContiguousMemoryParameters &p, StageMode mode, bool isStoreOnly,
       bSt1 = wSus * tSus;
       aSt1 = 0.35 * tComp;
     }
-    const double b = bLd + bSt1 + std::max(0.0, effNs - 1.0) * tSus;
+    const double extraSt =
+        std::max(0.0, effNs - 1.0) * (samePtrStore ? tComp : tSus);
+    const double b = bLd + bSt1 + extraSt;
     const double a = aLd + aSt1;
     return {a, b};
   }
@@ -514,7 +522,8 @@ static double oneWaveRoofline(const ContiguousMemoryParameters &p,
                               double readBytesPerCore,
                               double writeBytesPerCore, bool isLoop,
                               bool isCold, double totalWriteBytesChip,
-                              double wEff, double opBytes) {
+                              double wEff, double opBytes,
+                              bool multiWave = false) {
   if (ga <= 1)
     return tG1PerIter;
   const auto &rf = (mode == StageMode::SIMD) ? p.rooflineSimd : p.rooflineSimt;
@@ -535,15 +544,17 @@ static double oneWaveRoofline(const ContiguousMemoryParameters &p,
   if (mode == StageMode::SIMT && wEff > 0.0 && opBytes > 0.0)
     simtI = std::max(1.0, opBytes / (128.0 * wEff));
 
+  constexpr double kMiB = 1024.0 * 1024.0;
   double bw = rf.bwReadGbs;
   if (isPureWrite) {
     double bwW = rf.bwWriteGbs;
     if (mode == StageMode::SIMT && simtI > 0.0) {
-      bwW = interp1D({2.0, 4.0, 8.0}, {1300.0, 850.0, 580.0}, simtI);
-      bwW = std::clamp(bwW, 580.0, 1300.0);
+      bwW = interp1D({2.0, 4.0, 8.0}, {1450.0, 640.0, 620.0}, simtI);
+      bwW = std::clamp(bwW, 620.0, 1450.0);
     }
-    bw = interp1D({4.0 * 1024.0 * 1024.0, 16.0 * 1024.0 * 1024.0},
-                  {rf.bwL2WriteGbs, bwW}, chipW);
+    const double rampLo = (mode == StageMode::SIMT) ? (2.0 * kMiB) : (4.0 * kMiB);
+    const double rampHi = (mode == StageMode::SIMT) ? (8.0 * kMiB) : (16.0 * kMiB);
+    bw = interp1D({rampLo, rampHi}, {rf.bwL2WriteGbs, bwW}, chipW);
     bw = std::clamp(bw, bwW, rf.bwL2WriteGbs);
   } else if (readBytesPerCore > 0.0 && writeBytesPerCore > 0.0) {
     bw = rf.bwRwGbs;
@@ -560,22 +571,32 @@ static double oneWaveRoofline(const ContiguousMemoryParameters &p,
   }
 
   if (mode == StageMode::SIMD && !isPureWrite) {
+    const double eff4k = multiWave ? rf.bwEff4kMultiWave : rf.bwEff4k;
     const double szEff = std::min(
         1.0, interp1D({4096.0, 16384.0, 32768.0},
-                      {rf.bwEff4k, rf.bwEff16k, 1.0}, totB));
+                      {eff4k, rf.bwEff16k, 1.0}, totB));
     bw *= szEff;
   }
   if (!isLoop && !isPureWrite)
     bw *= rf.singleShotBwEff;
 
   double effTotB = totB;
-  const double fourMB = 4.0 * 1024.0 * 1024.0;
-  if (!isLoop && readBytesPerCore > 0.0 && writeBytesPerCore > 0.0 &&
-      chipW <= fourMB) {
-    const double l2Frac = std::clamp((fourMB - chipW) / fourMB, 0.0, 1.0);
-    const double wScale =
-        (1.0 - l2Frac) + l2Frac * (bw / std::max(1.0, rf.bwL2WriteGbs));
-    effTotB = readBytesPerCore + writeBytesPerCore * wScale;
+  if (!isLoop && readBytesPerCore > 0.0 && writeBytesPerCore > 0.0) {
+    const double l2Lo = (mode == StageMode::SIMD) ? (4.0 * kMiB) : (2.0 * kMiB);
+    const double l2Hi =
+        (mode == StageMode::SIMD) ? (16.0 * kMiB) : (10.0 * kMiB);
+    const double l2Bw =
+        (mode == StageMode::SIMD) ? rf.bwL2WriteGbs : 1400.0;
+    if (chipW <= l2Hi) {
+      const double l2Frac =
+          (chipW <= l2Lo)
+              ? 1.0
+              : std::clamp((l2Hi - chipW) / std::max(1.0, l2Hi - l2Lo), 0.0,
+                           1.0);
+      const double wScale =
+          (1.0 - l2Frac) + l2Frac * (bw / std::max(1.0, l2Bw));
+      effTotB = readBytesPerCore + writeBytesPerCore * wScale;
+    }
   }
   const double tBw = (static_cast<double>(ga) * effTotB) / std::max(1.0, bw);
   const double pExp = rf.smoothP;
@@ -825,6 +846,8 @@ ContiguousMemoryParameters::load(llvm::StringRef path) {
     dst.bwRwGbs = getNumOr(obj, "bw_rw_gbs", dst.bwRwGbs);
     dst.bwL2WriteGbs = getNumOr(obj, "bw_l2_write_gbs", dst.bwL2WriteGbs);
     dst.bwEff4k = getNumOr(obj, "bw_eff_4k", dst.bwEff4k);
+    dst.bwEff4kMultiWave =
+        getNumOr(obj, "bw_eff_4k_multiwave", dst.bwEff4kMultiWave);
     dst.bwEff16k = getNumOr(obj, "bw_eff_16k", dst.bwEff16k);
     dst.singleShotBwEff =
         getNumOr(obj, "single_shot_bw_eff", dst.singleShotBwEff);
@@ -855,12 +878,18 @@ bool ContiguousMemoryCostModel::isStageEligible(
     return false;
   if (existingResources.rowwiseReductionGroupBody > 0.0 ||
       existingResources.multiResultReductionGroupBody > 0.0 ||
-      existingResources.irregularMaskedTileFloor > 0.0 ||
-      existingResources.irregularPhysicalMaterialization > 0.0 ||
-      existingResources.irregularTailMaterialization > 0.0 ||
       existingResources.gridStridePrefixScanBody > 0.0)
     return false;
-  if (stage.costModelKind == StageCostModelKind::RowwiseReduction &&
+  const bool hasRank2PlusAccess = llvm::any_of(
+      stage.workload.memoryAccesses,
+      [](const StageMemoryAccess &a) { return a.effectiveRank() >= 2; });
+  if (hasRank2PlusAccess &&
+      (existingResources.irregularMaskedTileFloor > 0.0 ||
+       existingResources.irregularPhysicalMaterialization > 0.0 ||
+       existingResources.irregularTailMaterialization > 0.0))
+    return false;
+  if (hasRank2PlusAccess &&
+      stage.costModelKind == StageCostModelKind::RowwiseReduction &&
       stage.features.hasLoop)
     return false;
   if (stage.costModelKind == StageCostModelKind::PrefixScan)
@@ -946,7 +975,7 @@ ContiguousMemoryCostModel::evaluateStageOps(
     llvm::ArrayRef<ContiguousOpDesc> rawOps, int64_t logicalPrograms,
     int64_t physicalCores, int64_t baseWarps, int64_t superblockFactor,
     int64_t iterations, bool isLoop, bool hasReduction, bool isCold,
-    bool productionAutoBlockify) {
+    bool productionAutoBlockify, bool multiWaveHint) {
   EvalResult out;
   if (rawOps.empty())
     return out;
@@ -980,6 +1009,7 @@ ContiguousMemoryCostModel::evaluateStageOps(
   const int64_t fullWaves = gPhys / pCores;
   const int64_t remCores = gPhys % pCores;
   const int64_t kIters = std::max<int64_t>(1, iterations);
+  const bool isMultiWave = multiWaveHint || (gPhys >= 2 * pCores);
 
   double rBytesCore = 0.0, wBytesCore = 0.0, maxOpBytesCore = 0.0;
   for (const auto &l : loads) {
@@ -1098,9 +1128,11 @@ ContiguousMemoryCostModel::evaluateStageOps(
 
       auto evalLoopWave = [&](int64_t ga) {
         const double bW = oneWaveRoofline(params, mode, b1, ga, rB, wB, true,
-                                          isCold, chipW, rEff, bCore);
+                                          isCold, chipW, rEff, bCore,
+                                          isMultiWave);
         const double aW = oneWaveRoofline(params, mode, a1, ga, rB, wB, false,
-                                          isCold, chipW, rEff, bCore);
+                                          isCold, chipW, rEff, bCore,
+                                          isMultiWave);
         return aW + bW * static_cast<double>(kIters);
       };
 
@@ -1138,9 +1170,11 @@ ContiguousMemoryCostModel::evaluateStageOps(
 
     auto evalLoopWave = [&](int64_t ga) {
       const double bW = oneWaveRoofline(params, mode, b1, ga, rB, wB, true,
-                                        isCold, chipW, rEff, bCore);
+                                        isCold, chipW, rEff, bCore,
+                                        isMultiWave);
       const double aW = oneWaveRoofline(params, mode, a1, ga, rB, wB, false,
-                                        isCold, chipW, rEff, bCore);
+                                        isCold, chipW, rEff, bCore,
+                                        isMultiWave);
       return aW + bW * static_cast<double>(kIters);
     };
 
@@ -1221,7 +1255,7 @@ ContiguousMemoryCostModel::evaluateStageOps(
     auto evalWave = [&](int64_t ga) {
       return oneWaveRoofline(params, StageMode::SIMD, t1, ga, rBytesCore,
                              wBytesCore, false, isCold, chipW, rEff,
-                             maxOpBytesCore);
+                             maxOpBytesCore, isMultiWave);
     };
     out.waveWindowCycles = evalWave(gAct);
     out.totalCycles =
@@ -1234,28 +1268,33 @@ ContiguousMemoryCostModel::evaluateStageOps(
 
   // SIMT straight-line
   const auto &m = params.simt;
+  auto simtEffBytes = [](const ContiguousOpDesc &op) -> double {
+    // Statically known partial mask (StatPart) executes only active lanes.
+    return (op.maskKind == ContiguousMaskKind::StatPart)
+               ? static_cast<double>(op.bytes)
+               : static_cast<double>(op.blockBytes);
+  };
   double tLd = 0.0;
   if (!loads.empty()) {
     const auto *mainL = &loads.front();
     double sumBlockB = 0.0;
     for (const auto &l : loads) {
-      sumBlockB += static_cast<double>(l.blockBytes);
-      if (l.blockBytes > mainL->blockBytes)
+      const double lb = simtEffBytes(l);
+      sumBlockB += lb;
+      if (lb > simtEffBytes(*mainL))
         mainL = &l;
     }
-    const double bMain =
-        static_cast<double>(mainL->blockBytes) * static_cast<double>(factor);
+    const double mainLB = simtEffBytes(*mainL);
+    const double bMain = mainLB * static_cast<double>(factor);
     const double iMain = std::max(1.0, bMain / (128.0 * rEff));
     const double t1L =
         simtSingle(params, SimtOpKind::Load, rEff, iMain, isCold,
                    isDynMaskKind(mainL->maskKind), dtypeNameFromOp(*mainL),
                    mainL->isStride2D);
-    const double nlEff =
-        sumBlockB / std::max(1.0, static_cast<double>(mainL->blockBytes));
+    const double nlEff = sumBlockB / std::max(1.0, mainLB);
     int64_t nSmall = 0;
     for (const auto &l : loads)
-      if (static_cast<double>(l.blockBytes) <
-          0.25 * static_cast<double>(mainL->blockBytes))
+      if (simtEffBytes(l) < 0.25 * mainLB)
         ++nSmall;
     if (nlEff <= 1.05) {
       tLd = t1L + static_cast<double>(nSmall) * 20.0;
@@ -1277,12 +1316,11 @@ ContiguousMemoryCostModel::evaluateStageOps(
     llvm::SmallVector<ContiguousOpDesc, 8> sSorted(stores.begin(),
                                                    stores.end());
     std::stable_sort(sSorted.begin(), sSorted.end(),
-                     [](const ContiguousOpDesc &a, const ContiguousOpDesc &b) {
-                       return a.blockBytes > b.blockBytes;
+                     [&](const ContiguousOpDesc &a, const ContiguousOpDesc &b) {
+                       return simtEffBytes(a) > simtEffBytes(b);
                      });
     const auto &s0 = sSorted.front();
-    const double b0 =
-        static_cast<double>(s0.blockBytes) * static_cast<double>(factor);
+    const double b0 = simtEffBytes(s0) * static_cast<double>(factor);
     const double i0 = std::max(1.0, b0 / (128.0 * rEff));
     tSt = simtSingle(params, SimtOpKind::StoreComp, rEff, i0, isCold,
                      isDynMaskKind(s0.maskKind), dtypeNameFromOp(s0),
@@ -1290,8 +1328,7 @@ ContiguousMemoryCostModel::evaluateStageOps(
     int64_t nsBig = 1;
     for (size_t idx = 1; idx < sSorted.size(); ++idx) {
       const auto &si = sSorted[idx];
-      const double bi =
-          static_cast<double>(si.blockBytes) * static_cast<double>(factor);
+      const double bi = simtEffBytes(si) * static_cast<double>(factor);
       if (bi < 0.25 * b0) {
         tSt += 25.0;
       } else {
@@ -1327,7 +1364,7 @@ ContiguousMemoryCostModel::evaluateStageOps(
   auto evalWave = [&](int64_t ga) {
     return oneWaveRoofline(params, StageMode::SIMT, t1, ga, rBytesCore,
                            wBytesCore, false, isCold, chipW, rEff,
-                           maxOpBytesCore);
+                           maxOpBytesCore, isMultiWave);
   };
   out.waveWindowCycles = evalWave(gAct);
   out.totalCycles =
