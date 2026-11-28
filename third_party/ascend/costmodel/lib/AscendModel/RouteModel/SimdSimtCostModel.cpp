@@ -4363,7 +4363,7 @@ static double routeFixedSystemCycles(const CandidateProfile &profile,
                                      bool routeHasGlobalLoad) {
   double cycles = profile.kernelTiming.boundarySystemCycles(
       route, plan.routeSuperblockFactor, plan.runtimePhysicalProgramCount);
-  if (plan.diagnostic<bool>("contiguous_memory_v2_applied")) {
+  if (plan.diagnostic<bool>("contiguous_memory_v2_owns_boundary")) {
     // ContiguousMemoryCostModel already includes full cold GM load fill
     // latency, so do not double-charge global_load_boundary_residual; floor at
     // the measured P=1 empty launch overhead (780 ns).

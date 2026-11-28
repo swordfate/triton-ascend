@@ -3956,12 +3956,16 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
 
       const bool gridStrideBody =
           firstStage.features.insideGridStrideLoopBody && reps > 1;
+      const bool autoBlockifyMultiWaveLoop =
+          !gridStrideBody && firstStage.features.insideAutoBlockifyV1Loop &&
+          reps >= 4 && impl.mode == StageMode::SIMD;
+      const bool treatAsWaveLoop = gridStrideBody || autoBlockifyMultiWaveLoop;
       const int64_t evalPrograms =
-          gridStrideBody
+          treatAsWaveLoop
               ? std::max<int64_t>(1, plan.runtimePhysicalProgramCount * stFactor)
               : gLogical;
-      const int64_t evalIters = gridStrideBody ? reps : 1;
-      const bool evalIsLoop = gridStrideBody;
+      const int64_t evalIters = treatAsWaveLoop ? reps : 1;
+      const bool evalIsLoop = treatAsWaveLoop;
       const bool isCold = ContiguousMemoryCostModel::inferIsCold(
           kernelWsInt, evalIsLoop, evalIters,
           /*hasPointerInduction=*/true);
@@ -4047,8 +4051,15 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
           plan.totalCycles = std::max(0.0, plan.totalCycles - deduct);
         }
       }
+      const bool hasSpecializedNonContigStage =
+          llvm::any_of(costTable.stages, [](const LogicalStageCost &st) {
+            return st.features.hasIndirectMemory || st.features.hasDot ||
+                   st.features.hasPrefixScan || st.features.hasAtomicMemory;
+          });
       setDiagnostics(plan,
                      {{"contiguous_memory_v2_applied", true},
+                      {"contiguous_memory_v2_owns_boundary",
+                       !hasSpecializedNonContigStage},
                       {"contiguous_memory_v2_runs", contigRuns},
                       {"contiguous_memory_v2_total_system_cycles",
                        contigTotalCycles}});

@@ -335,7 +335,7 @@ loopABG1(const ContiguousMemoryParameters &p, StageMode mode, bool isStoreOnly,
     const double tLdSingle = simdSingle(p, false, totLdBytes, isCold);
     const double tStSingle = simdSingle(p, true, bytesPerOp, isCold);
     const bool dbOn =
-        !hasRed && !(hasDyn && hasOther) &&
+        !hasRed && !(isDynPart && hasOther) &&
         (!productionAutoBlockify ||
          totLdBytes <= static_cast<double>(lp.ubDoubleBufferCutoffBytes));
 
@@ -345,7 +345,7 @@ loopABG1(const ContiguousMemoryParameters &p, StageMode mode, bool isStoreOnly,
       const double tRed = interp1D(rt, bytesPerOp);
       bLd = tLdSingle + std::max(0.0, effNl - 1.0) * lp.deltaLoadNs + tRed;
       aLd = isCold ? lp.redACold : lp.redAHot;
-    } else if (hasDyn && hasOther) {
+    } else if (isDynPart && hasOther) {
       bLd = simdSingle(p, false, totLdBytes, isCold,
                        ContiguousMaskKind::DynPart, totLdBytes, true);
       aLd = 30.0;
@@ -856,7 +856,14 @@ bool ContiguousMemoryCostModel::isStageEligible(
   if (existingResources.rowwiseReductionGroupBody > 0.0 ||
       existingResources.multiResultReductionGroupBody > 0.0 ||
       existingResources.irregularMaskedTileFloor > 0.0 ||
+      existingResources.irregularPhysicalMaterialization > 0.0 ||
+      existingResources.irregularTailMaterialization > 0.0 ||
       existingResources.gridStridePrefixScanBody > 0.0)
+    return false;
+  if (stage.costModelKind == StageCostModelKind::RowwiseReduction &&
+      stage.features.hasLoop)
+    return false;
+  if (stage.costModelKind == StageCostModelKind::PrefixScan)
     return false;
   return true;
 }
