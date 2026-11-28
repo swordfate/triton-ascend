@@ -7,6 +7,7 @@
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/Error.h"
 
+#include <array>
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -47,10 +48,67 @@ public:
     double w64I4 = 1.27;
   };
 
+  struct SimdSingleParam {
+    double tSmallNs = 254.0;
+    double t0Ns = 397.06;
+    double bwGbs = 161.3;
+  };
+
+  struct LinearCurveParam {
+    double b0Ns = 0.0;
+    double bwGbs = 100.0;
+  };
+
+  struct SimtSingleParam {
+    // [cold=0, hot=1]
+    // loadNone: [c0, c_lw, c_li, c_wilo, c_wihi, c_spillN]
+    std::array<double, 6> loadNone[2] = {
+        {278.4648, 42.7167, 58.1576, 2.4311, 4.3273, 42.1524},
+        {152.119, 12.907, 10.3316, 2.965, 5.3867, -12.5074}};
+    // loadDynDelta: [d_i8, d_w_im1, d_spillD, d_w32_i2]
+    std::array<double, 4> loadDynDelta[2] = {
+        {77.6004, 0.617, 17.4792, 128.917},
+        {27.5122, 0.1825, 22.5868, 129.7243}};
+    // storeSusNone (shared cold+hot): [base, rate_lo, rate_hi]
+    std::array<double, 3> storeSusNone = {27.18, 1.776, 3.689};
+    // storeSusDyn[cold/hot]: [b0, b_im1, rate_i1, rate_i2, rate_i4]
+    std::array<double, 5> storeSusDyn[2] = {
+        {28.617, 5.289, 1.952, 3.177, 7.008},
+        {28.818, 5.129, 1.787, 2.434, 4.995}};
+    // storeCompNone[cold/hot]: [c0, c_lw, c_li, c_wilo, c_wihi]
+    std::array<double, 5> storeCompNone[2] = {
+        {84.1371, 58.977, 64.4727, 1.0202, 5.1542},
+        {112.9132, 32.0334, 0.311, 1.6216, 4.9754}};
+    // storeCompDyn[cold/hot]: [c0, c_lw, c_li, c_wilo, c_wihi, c_i2step]
+    std::array<double, 6> storeCompDyn[2] = {
+        {103.2132, 44.7654, 26.9856, 2.6082, 6.0335, 174.6964},
+        {119.136, 23.3529, -35.2351, 2.1087, 6.4315, 145.4865}};
+  };
+
+  struct SimtDtypeParam {
+    double fp16Load = 0.92;
+    double f16StoreB0 = 0.92;
+    double f16StoreSlopeW = 0.0125;
+  };
+
+  struct SimtStride2DParam {
+    double loadI2 = 1.05;
+    double loadB0 = 1.85;
+    double loadSlopeLog2W = -0.10;
+  };
+
+  struct SimtRedDeltaParam {
+    double floorNs = 142.0;
+    double slopeWNs = 11.7;
+  };
+
   struct SimdParams {
     Curve1D loadCold, loadHot;
     Curve1D storeCold, storeHot;
     Curve1D maskFillOverhead;
+    SimdSingleParam loadParamCold, loadParamHot;
+    SimdSingleParam storeParamCold, storeParamHot;
+    LinearCurveParam maskFillParam{37.78, 454.5};
 
     double deltaLoadNs = 30.5;
     double deltaStoreDiffNs = 12.0;
@@ -64,9 +122,12 @@ public:
     double prod64kCarryCold = 1159.8, prod64kCarryHot = 831.0;
     double prod64kStoreDepCold = 967.6;
     Curve1D storeOnlyCurveCold, storeOnlyCurveHot;
-    double storeOnlyACold = 178.0, storeOnlyAHot = 180.5;
+    LinearCurveParam storeOnlyParamCold{185.46, 178.6};
+    LinearCurveParam storeOnlyParamHot{79.87, 181.8};
+    double storeOnlyACold = 179.2, storeOnlyAHot = 179.2;
     double storeDep64kAddWeightCold = 0.97, storeDep64kAddWeightHot = 0.37;
     Curve1D redOverheadCold, redOverheadHot;
+    LinearCurveParam redOverheadParam{109.5, 73.0};
     double redACold = 106.3, redAHot = 84.2;
   };
 
@@ -77,11 +138,14 @@ public:
     Grid2D load[2][2];
     Grid2D storeComp[2][2];
     Grid2D storeSus[2][2];
+    SimtSingleParam singleParam;
 
     std::map<std::string, std::vector<DtypeMultEntry>> dtypeMultLoad;
     std::map<std::string, std::vector<DtypeMultEntry>> dtypeMultStore;
+    SimtDtypeParam dtypeParam;
     Stride2DMult stride2dLoad;
     Stride2DMult stride2dStore;
+    SimtStride2DParam stride2dParam;
 
     double loadAlphaLowI = 0.13;
     double loadAlphaHighI = 0.39;
@@ -97,6 +161,10 @@ public:
     std::vector<double> etaI;
     Grid2D etaCarry[2];
     Grid2D redDelta[2];
+    // [cold=0, hot=1]: [c0, c_lw, c_li]
+    std::array<double, 3> etaCarryParam[2] = {
+        {1.0438, -0.0808, -0.0407}, {0.7792, -0.0476, -0.0084}};
+    SimtRedDeltaParam redDeltaParam;
     double aCarryScale = 1.15;
     double redANs = 120.0;
     double dynMaskBBoost = 1.12;
@@ -132,6 +200,7 @@ public:
   std::string version;
   std::string hardware;
   std::string contentSha256;
+  bool useWParametric = false;
   SimdParams simd;
   SimtParams simt;
   RooflineModeParams rooflineSimd;
