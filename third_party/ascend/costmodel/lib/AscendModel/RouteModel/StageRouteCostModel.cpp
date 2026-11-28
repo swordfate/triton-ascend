@@ -3925,13 +3925,19 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
              st.model == "auto_blockify_dispatch";
     };
 
+    const bool hasSpecializedNonContigStage =
+        llvm::any_of(costTable.stages, [](const LogicalStageCost &st) {
+          return st.features.hasIndirectMemory || st.features.hasDot ||
+                 st.features.hasPrefixScan || st.features.hasAtomicMemory;
+        });
+
     auto isStraightLineContig = [&](size_t idx) {
       const LogicalStageCost &st = costTable.stages[idx];
       const StageImplementationCost *sel =
           findImplementationCost(st, plan.implementations[idx]);
       return sel && sel->resources.contiguousMemoryClaimed &&
-             !sel->contiguousOps.empty() && !st.features.hasLoop &&
-             st.iterationCount == 1 && plan.logicalStageCycles[idx] > 1.0e-12;
+             !sel->contiguousOps.empty() && st.iterationCount == 1 &&
+             plan.logicalStageCycles[idx] > 1.0e-12;
     };
 
     llvm::SmallVector<size_t, 16> runIndices;
@@ -3981,9 +3987,17 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
               : gLogical;
       const int64_t evalIters = treatAsWaveLoop ? reps : 1;
       const bool evalIsLoop = treatAsWaveLoop;
-      const bool isCold = ContiguousMemoryCostModel::inferIsCold(
-          kernelWsInt, evalIsLoop, evalIters,
-          /*hasPointerInduction=*/true);
+      int64_t runTotalBytes = 0;
+      for (const auto &op : runOps)
+        runTotalBytes += op.bytes;
+      const bool tinyHelperInSpecializedKernel =
+          hasSpecializedNonContigStage && !evalIsLoop && runTotalBytes <= 4096;
+      const bool isCold =
+          tinyHelperInSpecializedKernel
+              ? false
+              : ContiguousMemoryCostModel::inferIsCold(
+                    kernelWsInt, evalIsLoop, evalIters,
+                    /*hasPointerInduction=*/true);
 
       auto eval = ContiguousMemoryCostModel::evaluateStageOps(
           cParams, impl.mode, runOps, evalPrograms, pCores, baseWarps, stFactor,
@@ -4075,11 +4089,6 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
           plan.totalCycles = std::max(0.0, plan.totalCycles - deduct);
         }
       }
-      const bool hasSpecializedNonContigStage =
-          llvm::any_of(costTable.stages, [](const LogicalStageCost &st) {
-            return st.features.hasIndirectMemory || st.features.hasDot ||
-                   st.features.hasPrefixScan || st.features.hasAtomicMemory;
-          });
       setDiagnostics(plan,
                      {{"contiguous_memory_v2_applied", true},
                       {"contiguous_memory_v2_owns_boundary",

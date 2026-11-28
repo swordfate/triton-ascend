@@ -582,11 +582,11 @@ static double oneWaveRoofline(const ContiguousMemoryParameters &p,
 
   double effTotB = totB;
   if (!isLoop && readBytesPerCore > 0.0 && writeBytesPerCore > 0.0) {
-    const double l2Lo = (mode == StageMode::SIMD) ? (4.0 * kMiB) : (2.0 * kMiB);
+    const double l2Lo = (mode == StageMode::SIMD) ? (4.0 * kMiB) : 0.0;
     const double l2Hi =
-        (mode == StageMode::SIMD) ? (16.0 * kMiB) : (10.0 * kMiB);
+        (mode == StageMode::SIMD) ? (16.0 * kMiB) : (8.0 * kMiB);
     const double l2Bw =
-        (mode == StageMode::SIMD) ? rf.bwL2WriteGbs : 1400.0;
+        (mode == StageMode::SIMD) ? rf.bwL2WriteGbs : 1050.0;
     if (chipW <= l2Hi) {
       const double l2Frac =
           (chipW <= l2Lo)
@@ -943,7 +943,10 @@ ContiguousMemoryCostModel::describeOp(const StageMemoryAccess &access) {
   desc.isBf16 = access.isBf16Element;
   desc.hasMaskOther = access.hasMaskOther;
   desc.basePointerId = access.basePointerId;
-  desc.isStride2D = access.isRuntimeRowContiguous();
+  desc.isStride2D =
+      access.isRuntimeRowContiguous() ||
+      (access.effectiveRank() >= 2 && access.rowCount() >= 8 &&
+       access.rowBytes() >= 64);
   desc.depOnLoad = access.store ? access.storeDependsOnLoad : false;
   desc.count = access.count;
 
