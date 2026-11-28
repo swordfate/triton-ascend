@@ -4011,6 +4011,42 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
     flushStraightLineRun();
 
     if (contigRuns > 0) {
+      // ContiguousMemoryCostModel already includes SIMT/SIMD kernel-body
+      // dispatch setup and flat contiguous address-generation issue; remove
+      // double-counted dispatch setup and pure zero-compute address-only stages.
+      for (size_t idx = 0; idx < costTable.stages.size(); ++idx) {
+        const LogicalStageCost &st = costTable.stages[idx];
+        const StageImplementationCost *sel =
+            findImplementationCost(st, plan.implementations[idx]);
+        if (!sel || plan.logicalStageCycles[idx] <= 1.0e-12)
+          continue;
+        if (st.model == "auto_blockify_dispatch" &&
+            sel->resources.setup > 0.0 && sel->resources.compute <= 1.0e-12 &&
+            sel->resources.load <= 1.0e-12 && sel->resources.store <= 1.0e-12) {
+          const double deduct =
+              std::min(plan.logicalStageCycles[idx], sel->resources.setup);
+          plan.logicalStageCycles[idx] =
+              std::max(0.0, plan.logicalStageCycles[idx] - deduct);
+          plan.totalCycles = std::max(0.0, plan.totalCycles - deduct);
+        } else if ((st.model == "vector_issue" ||
+                    st.model == "index_generation") &&
+                   !st.features.hasLoop && !st.features.hasDot &&
+                   !st.features.hasReduction && !st.features.hasPrefixScan &&
+                   !st.features.hasAtomicMemory &&
+                   !st.features.hasIndirectMemory &&
+                   sel->resources.compute <= 1.0e-12 &&
+                   sel->resources.predicate <= 1.0e-12 &&
+                   sel->resources.reduction <= 1.0e-12 &&
+                   sel->resources.shuffle <= 1.0e-12 &&
+                   sel->resources.dot <= 1.0e-12 &&
+                   sel->resources.scanCompletionCycles <= 1.0e-12 &&
+                   sel->resources.load <= 1.0e-12 &&
+                   sel->resources.store <= 1.0e-12) {
+          const double deduct = plan.logicalStageCycles[idx];
+          plan.logicalStageCycles[idx] = 0.0;
+          plan.totalCycles = std::max(0.0, plan.totalCycles - deduct);
+        }
+      }
       setDiagnostics(plan,
                      {{"contiguous_memory_v2_applied", true},
                       {"contiguous_memory_v2_runs", contigRuns},

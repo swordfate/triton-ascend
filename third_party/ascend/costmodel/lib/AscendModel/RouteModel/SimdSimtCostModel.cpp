@@ -4363,8 +4363,14 @@ static double routeFixedSystemCycles(const CandidateProfile &profile,
                                      bool routeHasGlobalLoad) {
   double cycles = profile.kernelTiming.boundarySystemCycles(
       route, plan.routeSuperblockFactor, plan.runtimePhysicalProgramCount);
-  if (routeHasGlobalLoad)
+  if (plan.diagnostic<bool>("contiguous_memory_v2_applied")) {
+    // ContiguousMemoryCostModel already includes full cold GM load fill
+    // latency, so do not double-charge global_load_boundary_residual; floor at
+    // the measured P=1 empty launch overhead (780 ns).
+    cycles = std::max(cycles, 780.0);
+  } else if (routeHasGlobalLoad) {
     cycles += profile.kernelTiming.globalLoadBoundarySystemCycles(route);
+  }
   cycles += profile.kernelTiming.runtimeArgumentSetupSystemCycles(
       route, kernelArgumentCount);
   return cycles;
@@ -4462,19 +4468,21 @@ populateSelectedRouteElapsedPrediction(SimdSimtCostReport &report,
       routeFixedSystemCycles(profile, prediction.candidate, *plan,
                              kernelArgumentCount, routeHasGlobalLoad);
   if (report.decision == SimdSimtCandidateKind::AllSIMTOnly) {
-    if (auto adjustment = tinyStraightLineSimtMemoryAdjustment(
-            report.stageModel, *plan,
-            profile.kernelTiming.tinyStraightLineSimtMemoryCompletion)) {
-      prediction.reason = "tiny_straight_line_simt_memory_completion";
-      prediction.calibrationName =
-          "tiny_straight_line_simt_memory_completion_v1";
-      prediction.formula =
-          "(generic_route_elapsed_system_cycles + "
-          "tiny_straight_line_simt_memory_signed_residual_system_cycles) / "
-          "system_counter_frequency_mhz";
-      prediction.evidence =
-          profile.kernelTiming.tinyStraightLineSimtMemoryCompletion.evidence;
-      prediction.fixedSystemCycles += *adjustment;
+    if (!plan->diagnostic<bool>("contiguous_memory_v2_applied")) {
+      if (auto adjustment = tinyStraightLineSimtMemoryAdjustment(
+              report.stageModel, *plan,
+              profile.kernelTiming.tinyStraightLineSimtMemoryCompletion)) {
+        prediction.reason = "tiny_straight_line_simt_memory_completion";
+        prediction.calibrationName =
+            "tiny_straight_line_simt_memory_completion_v1";
+        prediction.formula =
+            "(generic_route_elapsed_system_cycles + "
+            "tiny_straight_line_simt_memory_signed_residual_system_cycles) / "
+            "system_counter_frequency_mhz";
+        prediction.evidence =
+            profile.kernelTiming.tinyStraightLineSimtMemoryCompletion.evidence;
+        prediction.fixedSystemCycles += *adjustment;
+      }
     }
     if (auto adjustment = simtNonAffineRank1MemoryAdjustment(
             report.stageModel, *plan,

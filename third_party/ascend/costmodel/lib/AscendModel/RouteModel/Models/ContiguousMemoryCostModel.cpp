@@ -335,7 +335,7 @@ loopABG1(const ContiguousMemoryParameters &p, StageMode mode, bool isStoreOnly,
     const double tLdSingle = simdSingle(p, false, totLdBytes, isCold);
     const double tStSingle = simdSingle(p, true, bytesPerOp, isCold);
     const bool dbOn =
-        !hasRed && !(isDynPart && hasOther) &&
+        !hasRed && !(hasDyn && hasOther) &&
         (!productionAutoBlockify ||
          totLdBytes <= static_cast<double>(lp.ubDoubleBufferCutoffBytes));
 
@@ -345,7 +345,7 @@ loopABG1(const ContiguousMemoryParameters &p, StageMode mode, bool isStoreOnly,
       const double tRed = interp1D(rt, bytesPerOp);
       bLd = tLdSingle + std::max(0.0, effNl - 1.0) * lp.deltaLoadNs + tRed;
       aLd = isCold ? lp.redACold : lp.redAHot;
-    } else if (isDynPart && hasOther) {
+    } else if (hasDyn && hasOther) {
       bLd = simdSingle(p, false, totLdBytes, isCold,
                        ContiguousMaskKind::DynPart, totLdBytes, true);
       aLd = 30.0;
@@ -908,7 +908,7 @@ ContiguousMemoryCostModel::describeOp(const StageMemoryAccess &access) {
   desc.hasMaskOther = access.hasMaskOther;
   desc.basePointerId = access.basePointerId;
   desc.isStride2D = access.isRuntimeRowContiguous();
-  desc.depOnLoad = access.store;
+  desc.depOnLoad = access.store ? access.storeDependsOnLoad : false;
   desc.count = access.count;
 
   if (!access.masked) {
@@ -1032,15 +1032,17 @@ ContiguousMemoryCostModel::evaluateStageOps(
         if (l.bytes > mainL->bytes)
           mainL = &l;
         hasDyn |= isDynMaskKind(l.maskKind);
-        if (l.maskKind == ContiguousMaskKind::DynPart) {
-          dynPart = true;
+        if (isDynMaskKind(l.maskKind))
           hasOther |= l.hasMaskOther;
-        }
+        if (l.maskKind == ContiguousMaskKind::DynPart)
+          dynPart = true;
         s2d |= l.isStride2D;
       }
+      bool anyStoreDep = false;
       for (const auto &s : stores) {
         sumS += static_cast<double>(s.bytes);
         hasDyn |= isDynMaskKind(s.maskKind);
+        anyStoreDep |= s.depOnLoad;
       }
       mainBytes = static_cast<double>(mainL->bytes);
       nlEff = std::max(1.0, sumL / std::max(1.0, mainBytes));
@@ -1049,6 +1051,67 @@ ContiguousMemoryCostModel::evaluateStageOps(
       mainMask = hasDyn ? (dynPart ? ContiguousMaskKind::DynPart
                                    : ContiguousMaskKind::DynAllTrue)
                         : mainL->maskKind;
+
+      const double bCore = mainBytes * static_cast<double>(factor);
+      const bool hasStore = !stores.empty();
+      double a1 = 0.0, b1 = 0.0;
+      if (hasStore && !anyStoreDep && !hasReduction) {
+        // Independent load + store loop (store does not depend on load).
+        const auto abLd = loopABG1(params, mode, false, false, bCore, rEff,
+                                   isCold, nlEff, 0.0, false, dtype, s2d,
+                                   mainMask, productionAutoBlockify, false,
+                                   hasDyn, dynPart, hasOther);
+        const auto abSt = loopABG1(params, mode, true, false, bCore, rEff,
+                                   isCold, 0.0, nsEff, sameP, dtype, s2d,
+                                   mainMask, productionAutoBlockify, false,
+                                   hasDyn, dynPart, hasOther);
+        if (mode == StageMode::SIMT && rEff >= 64.0) {
+          b1 = (abLd.second + abSt.second) * 0.90;
+          a1 = abLd.first + abSt.first * 0.50;
+        } else {
+          const double leak = (mode == StageMode::SIMD) ? 0.15 : 0.30;
+          b1 = std::max(abLd.second, abSt.second) +
+               leak * std::min(abLd.second, abSt.second);
+          a1 = std::max(abLd.first, abSt.first) +
+               0.30 * std::min(abLd.first, abSt.first);
+        }
+      } else {
+        const auto ab = loopABG1(params, mode, false, hasStore, bCore, rEff,
+                                 isCold, nlEff, nsEff, sameP, dtype, s2d,
+                                 mainMask, productionAutoBlockify, hasReduction,
+                                 hasDyn, dynPart, hasOther);
+        a1 = ab.first;
+        b1 = ab.second;
+      }
+
+      const double rB = std::max(1.0, nlEff) * bCore;
+      const double wB = hasStore ? std::max(1.0, nsEff) * bCore : 0.0;
+      const double chipW =
+          static_cast<double>(gPhys) * static_cast<double>(kIters) * wB;
+
+      auto evalLoopWave = [&](int64_t ga) {
+        const double bW = oneWaveRoofline(params, mode, b1, ga, rB, wB, true,
+                                          isCold, chipW, rEff, bCore);
+        const double aW = oneWaveRoofline(params, mode, a1, ga, rB, wB, false,
+                                          isCold, chipW, rEff, bCore);
+        return aW + bW * static_cast<double>(kIters);
+      };
+
+      double winNs = evalLoopWave(gAct);
+      double totNs =
+          (gPhys <= pCores)
+              ? winNs
+              : (static_cast<double>(fullWaves) * evalLoopWave(pCores) +
+                 (remCores > 0 ? evalLoopWave(remCores) : 0.0));
+      if (mode == StageMode::SIMT && factor > 1) {
+        const double mult = sbLoopMult(params, factor, bCore, isCold, false,
+                                       productionAutoBlockify);
+        winNs *= mult;
+        totNs *= mult;
+      }
+      out.waveWindowCycles = winNs;
+      out.totalCycles = totNs;
+      return out;
     }
 
     const double bCore = mainBytes * static_cast<double>(factor);

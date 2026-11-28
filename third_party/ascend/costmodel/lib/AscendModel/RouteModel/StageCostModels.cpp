@@ -3150,11 +3150,10 @@ static double estimateStageBase(const LogicalStage &stage,
                       count * r.issue);
     }
     if (stage.features.hasLoop && stage.features.hasReduction) {
-      // Loop red_delta(W, I) is already inside contiguousMemoryTotal.
+      // Loop red_delta(W, I) is already inside contiguousMemoryTotal; do not
+      // let the uncalibrated analytical reduction fallback override it.
       const double nonRedExec = count * (r.scalar + r.compute + r.predicate);
-      const double redExec = count * (r.reduction + r.shuffle);
-      return r.setup +
-             std::max({memTotal + nonRedExec, redExec, count * r.issue});
+      return r.setup + std::max(memTotal + nonRedExec, count * r.issue);
     }
     const double compTotal =
         count * (r.scalar + r.compute + r.predicate + r.reduction + r.shuffle +

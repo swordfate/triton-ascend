@@ -1697,6 +1697,50 @@ static bool valueDependsOnLoadWithExactMask(Value value, Value mask) {
   return valueDependsOnLoadWithExactMask(value, mask, visited);
 }
 
+static bool valueDependsOnAnyLoad(Value value,
+                                  llvm::SmallPtrSetImpl<Operation *> &visited,
+                                  unsigned depth = 0) {
+  if (depth >= 32 || !value)
+    return false;
+  if (auto arg = dyn_cast<BlockArgument>(value)) {
+    Operation *parent = arg.getOwner() ? arg.getOwner()->getParentOp() : nullptr;
+    if (parent && parent->getName().getStringRef() == "scf.for") {
+      const unsigned idx = arg.getArgNumber();
+      if (idx >= 1) {
+        // Check yield operand feeding this loop-carried iter_arg.
+        Block &body = parent->getRegion(0).front();
+        Operation *term = body.getTerminator();
+        if (term && idx - 1 < term->getNumOperands() &&
+            visited.insert(term).second) {
+          if (valueDependsOnAnyLoad(term->getOperand(idx - 1), visited,
+                                    depth + 1))
+            return true;
+        }
+        if (2 + idx < parent->getNumOperands())
+          return valueDependsOnAnyLoad(parent->getOperand(2 + idx), visited,
+                                       depth + 1);
+      }
+    }
+    return false;
+  }
+  Operation *def = value.getDefiningOp();
+  if (!def || !visited.insert(def).second)
+    return false;
+  const llvm::StringRef name = def->getName().getStringRef();
+  if (name == "tt.load" || name == "tt.gather")
+    return true;
+  if (name == "tt.store" || name.starts_with("tt.atomic"))
+    return false;
+  return llvm::any_of(def->getOperands(), [&](Value operand) {
+    return valueDependsOnAnyLoad(operand, visited, depth + 1);
+  });
+}
+
+static bool valueDependsOnAnyLoad(Value value) {
+  llvm::SmallPtrSet<Operation *, 32> visited;
+  return valueDependsOnAnyLoad(value, visited);
+}
+
 static uint64_t computeBasePointerId(Value ptr) {
   llvm::SmallPtrSet<const void *, 32> visited;
   Value current = ptr;
@@ -1746,6 +1790,10 @@ static StageMemoryAccess describeMemoryAccess(Operation *operation,
   StageMemoryAccess access;
   access.store = store;
   access.basePointerId = computeBasePointerId(pointer);
+  if (store && operation->getNumOperands() > 1)
+    access.storeDependsOnLoad = valueDependsOnAnyLoad(operation->getOperand(1));
+  else
+    access.storeDependsOnLoad = false;
   Type elemTy = valueType;
   if (auto shaped = dyn_cast<ShapedType>(valueType))
     elemTy = shaped.getElementType();

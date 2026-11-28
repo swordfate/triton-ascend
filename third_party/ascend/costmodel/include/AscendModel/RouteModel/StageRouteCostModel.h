@@ -250,6 +250,8 @@ struct StageMemoryAccess {
   bool hasMaskOther = false;
   /// True when the memory mask is dynamic (not statically proven).
   bool isDynamicMask = false;
+  /// True when a store's stored value depends on any memory load.
+  bool storeDependsOnLoad = true;
   /// Element type classification for SIMT dtype multipliers.
   bool isFloatElement = true;
   bool isBf16Element = false;
