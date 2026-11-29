@@ -252,7 +252,7 @@ class ContigF1CostModel:
                 if op == "load":
                     m2d = s2p["load_i2"] if iv <= 2.0 else max(1.25, s2p["load_b0"] + s2p["load_slope_log2w"] * math.log2(w))
                     if iv > 8.0:
-                        m2d *= (1.0 + 0.045 * (iv - 8.0))
+                        m2d *= (1.0 + 0.045 * min(8.0, iv - 8.0))
                     val *= m2d
                 else:
                     val *= max(1.0, s2p.get("store_mult", 1.40))
@@ -443,7 +443,7 @@ class ContigF1CostModel:
                     b_st = t_st_single
 
                 if has_red:
-                    b = (b_ld + 0.15 * b_st) * lp.get("red_store_scale", 0.88)
+                    b = (b_ld + 0.15 * b_st) * (lp.get("red_store_scale", 0.88) if residency == "cold" else 1.0)
                     a = a_ld + 0.50 * t_st_single
                 elif same_ptr_store and eff_ns >= 2:
                     b = max(b_ld, b_st) if tot_ld_bytes < 65536 else (b_ld + b_st * lp["store_dep_64k_add_weight"][residency])

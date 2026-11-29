@@ -493,7 +493,7 @@ static double simtSingle(const ContiguousMemoryParameters &p, SimtOpKind kind,
                 : std::max(1.25,
                            s2p.loadB0 + s2p.loadSlopeLog2W * std::log2(wClamped));
         if (iClamped > 8.0)
-          m2d *= (1.0 + 0.045 * (iClamped - 8.0));
+          m2d *= (1.0 + 0.045 * std::min(8.0, iClamped - 8.0));
         val *= m2d;
       } else {
         val *= std::max(1.0, s2p.storeMult);
@@ -591,7 +591,7 @@ loopABG1(const ContiguousMemoryParameters &p, StageMode mode, bool isStoreOnly,
           isCold ? lp.storeDep64kAddWeightCold : lp.storeDep64kAddWeightHot;
       double a = 0.0, b = 0.0;
       if (hasRed) {
-        b = (bLd + 0.15 * bSt) * lp.redStoreScale;
+        b = (bLd + 0.15 * bSt) * (isCold ? lp.redStoreScale : 1.0);
         a = aLd + 0.50 * tStSingle;
       } else if (samePtrStore && effNs >= 2.0 - 1e-9) {
         b = (totLdBytes < 65536.0) ? std::max(bLd, bSt)
@@ -1347,8 +1347,8 @@ ContiguousMemoryCostModel::describeOp(const StageMemoryAccess &access) {
   desc.basePointerId = access.basePointerId;
   desc.isStride2D =
       access.isRuntimeRowContiguous() ||
-      (access.effectiveRank() >= 2 && access.rowCount() >= 8 &&
-       access.rowBytes() >= 64);
+      (!access.isFlatContiguous() && access.effectiveRank() >= 2 &&
+       access.rowCount() >= 8 && access.rowBytes() >= 64);
   desc.depOnLoad = access.store ? access.storeDependsOnLoad : false;
   desc.count = access.count;
 
