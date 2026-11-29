@@ -1,0 +1,39 @@
+START 2026-11-27 12:51:00 card=2 script=s00_basics/s00_smoke.py args=--out-dir /root/work/ldst_runs/chain_20261127_1250/s00_smoke
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== s00_smoke == host=c00946898 device=0 time=2026-11-27 12:51:15 residency=cold n_launch=30 quick=False passes=4 dry_run=False
+[WARNING] AutoBlockify disabled for kernel 's00_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/load/g1                                 ppmax=       414.5 ns  pmed=       414.5 ns  ticks=    414.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+[WARNING] AutoBlockify disabled for kernel 's00_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/store/g1                                ppmax=       226.0 ns  pmed=       226.0 ns  ticks=    226.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+[2026-11-27 12:51:31] [WARNING] [432733] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 12:51:31] [WARNING] [432733] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 12:51:32] [WARNING] [432733] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 12:51:33] [INFO] [432926] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_joamq1k8/c00946898_432733_20261127125132002_ascend_pt
+|/-\|[2026-11-27 12:51:37] [INFO] [432935] profiler.py: CANN profiling data parsed in a total time of 0:00:04.180385
+[2026-11-27 12:51:38] [INFO] [432926] profiler.py: All profiling data parsed in a total time of 0:00:04.948528
+[2026-11-27 12:51:43] [WARNING] [432733] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 12:51:43] [WARNING] [432733] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 12:51:43] [WARNING] [432733] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 12:51:44] [INFO] [433234] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_eq4uju6r/c00946898_432733_20261127125143288_ascend_pt
+|/-[2026-11-27 12:51:46] [INFO] [433243] profiler.py: CANN profiling data parsed in a total time of 0:00:02.112334
+\[2026-11-27 12:51:48] [INFO] [433234] profiler.py: All profiling data parsed in a total time of 0:00:03.887174
+  [rate g=1] load: med=1658.9 min=1658.9 max=1658.9 win/prof=0.886 | store: med=1645.0 win/prof=0.962
+  simt/load/g1                                 ppmax=       619.4 ns  pmed=       619.4 ns  ticks=   1027.5  rate=1659  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+  simt/store/g1                                ppmax=       612.2 ns  pmed=       612.2 ns  ticks=   1015.5  rate=1659  {'stack_bytes': 0, 'used_regs': 24, 'op': 'store', 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+
+== 检查项 ==
+  simd/load/g1       ppmax=    414.5 ns  launch间 ticks: min=389.0 q25=400.0 med=414.5 q75=425.0 max=457.0  噪声地板(IQR/中位)=  6.0%  极端值(max-min)/中位=16%
+  simd/store/g1      ppmax=    226.0 ns  launch间 ticks: min=208.0 q25=224.0 med=226.0 q75=234.0 max=264.0  噪声地板(IQR/中位)=  4.4%  极端值(max-min)/中位=25%
+  simt/load/g1       ppmax=    619.4 ns  launch间 ticks: min=981.0 q25=1016.0 med=1027.5 q75=1044.0 max=1215.0  噪声地板(IQR/中位)=  2.7%  极端值(max-min)/中位=23%
+  simt/store/g1      ppmax=    612.2 ns  launch间 ticks: min=927.0 q25=984.0 med=1015.5 q75=1039.0 max=1187.0  噪声地板(IQR/中位)=  5.4%  极端值(max-min)/中位=26%
+  load 标频与 store 标频的中位差：0.8%（g=1）
+
+== s00_smoke done: ok=4 error=0 -> /root/work/ldst_runs/chain_20261127_1250/s00_smoke/results/s00_smoke_20261127_125156.jsonl
+
+全部检查通过。各实验判据用的噪声地板 = 上面各变体'噪声地板(IQR/中位)'的最大值（阈值取它的 2 倍与 5% 中较大者）。
+END 2026-11-27 12:52:00 RC=0

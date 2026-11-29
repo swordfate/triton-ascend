@@ -1,0 +1,403 @@
+START 2026-11-27 10:36:50 card=2 script=s06_multi_access/s06_multi_access.py args=--out-dir /root/work/ldst_runs/chain_20261127_1016/s06_multi_access
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== s06 == host=c00946898 device=0 time=2026-11-27 10:36:55 residency=cold n_launch=10 quick=False passes=2 dry_run=False
+变体 96 个（每个一组 constexpr，各编译一次）；测量 2 遍
+[2026-11-27 10:37:02] [WARNING] [337113] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:37:02] [WARNING] [337113] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:37:02] [WARNING] [337113] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:37:03] [INFO] [337217] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_8ed7kypx/c00946898_337113_20261127103702475_ascend_pt
+|/-\[2026-11-27 10:37:07] [INFO] [337226] profiler.py: CANN profiling data parsed in a total time of 0:00:03.330061
+|[2026-11-27 10:37:08] [INFO] [337217] profiler.py: All profiling data parsed in a total time of 0:00:04.607628
+  [rate pass=0] load: med=1655.6 min=1655.6 max=1655.6 win/prof=0.893
+[2026-11-27 10:37:13] [WARNING] [337113] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:37:13] [WARNING] [337113] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:37:13] [WARNING] [337113] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:37:14] [INFO] [337532] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_h_124z1p/c00946898_337113_20261127103713465_ascend_pt
+|/-\|[2026-11-27 10:37:18] [INFO] [337541] profiler.py: CANN profiling data parsed in a total time of 0:00:04.121677
+[2026-11-27 10:37:19] [INFO] [337532] profiler.py: All profiling data parsed in a total time of 0:00:04.861973
+  [rate pass=0] store: med=1649.2 min=1649.2 max=1649.2 win/prof=0.956
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L0S1                              ppmax=       201.5 ns  pmed=       201.5 ns  ticks=    201.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L0S2                              ppmax=       210.5 ns  pmed=       210.5 ns  ticks=    210.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L0S3                              ppmax=       214.0 ns  pmed=       214.0 ns  ticks=    214.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L0S4                              ppmax=       223.5 ns  pmed=       223.5 ns  ticks=    223.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L1S0                              ppmax=       380.0 ns  pmed=       380.0 ns  ticks=    380.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L1S1                              ppmax=       614.0 ns  pmed=       614.0 ns  ticks=    614.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L1S2                              ppmax=       619.0 ns  pmed=       619.0 ns  ticks=    619.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L1S3                              ppmax=       648.5 ns  pmed=       648.5 ns  ticks=    648.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L1S4                              ppmax=      1400.0 ns  pmed=      1400.0 ns  ticks=   1400.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L2S0                              ppmax=       427.5 ns  pmed=       427.5 ns  ticks=    427.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L2S1                              ppmax=       670.5 ns  pmed=       670.5 ns  ticks=    670.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L2S2                              ppmax=      1443.5 ns  pmed=      1443.5 ns  ticks=   1443.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L2S3                              ppmax=       682.0 ns  pmed=       682.0 ns  ticks=    682.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L2S4                              ppmax=       702.5 ns  pmed=       702.5 ns  ticks=    702.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L3S0                              ppmax=       466.0 ns  pmed=       466.0 ns  ticks=    466.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L3S1                              ppmax=       668.5 ns  pmed=       668.5 ns  ticks=    668.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L3S2                              ppmax=       688.0 ns  pmed=       688.0 ns  ticks=    688.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L3S3                              ppmax=       696.5 ns  pmed=       696.5 ns  ticks=    696.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L3S4                              ppmax=       694.5 ns  pmed=       694.5 ns  ticks=    694.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L4S0                              ppmax=       468.5 ns  pmed=       468.5 ns  ticks=    468.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L4S1                              ppmax=       662.5 ns  pmed=       662.5 ns  ticks=    662.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L4S2                              ppmax=       684.0 ns  pmed=       684.0 ns  ticks=    684.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L4S3                              ppmax=       701.0 ns  pmed=       701.0 ns  ticks=    701.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/1024B/L4S4                              ppmax=       704.5 ns  pmed=       704.5 ns  ticks=    704.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L0S1                              ppmax=       220.5 ns  pmed=       220.5 ns  ticks=    220.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L0S2                              ppmax=       236.0 ns  pmed=       236.0 ns  ticks=    236.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L0S3                              ppmax=       231.5 ns  pmed=       231.5 ns  ticks=    231.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L0S4                              ppmax=       250.5 ns  pmed=       250.5 ns  ticks=    250.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L1S0                              ppmax=       425.0 ns  pmed=       425.0 ns  ticks=    425.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L1S1                              ppmax=       663.5 ns  pmed=       663.5 ns  ticks=    663.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L1S2                              ppmax=       707.0 ns  pmed=       707.0 ns  ticks=    707.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L1S3                              ppmax=       699.5 ns  pmed=       699.5 ns  ticks=    699.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L1S4                              ppmax=       751.0 ns  pmed=       751.0 ns  ticks=    751.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L2S0                              ppmax=       448.0 ns  pmed=       448.0 ns  ticks=    448.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L2S1                              ppmax=       678.0 ns  pmed=       678.0 ns  ticks=    678.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L2S2                              ppmax=       716.5 ns  pmed=       716.5 ns  ticks=    716.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L2S3                              ppmax=       731.5 ns  pmed=       731.5 ns  ticks=    731.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L2S4                              ppmax=       765.0 ns  pmed=       765.0 ns  ticks=    765.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L3S0                              ppmax=       509.5 ns  pmed=       509.5 ns  ticks=    509.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L3S1                              ppmax=      2306.0 ns  pmed=      2306.0 ns  ticks=   2306.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L3S2                              ppmax=       770.0 ns  pmed=       770.0 ns  ticks=    770.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L3S3                              ppmax=       760.5 ns  pmed=       760.5 ns  ticks=    760.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L3S4                              ppmax=       776.0 ns  pmed=       776.0 ns  ticks=    776.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L4S0                              ppmax=       530.5 ns  pmed=       530.5 ns  ticks=    530.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L4S1                              ppmax=       786.0 ns  pmed=       786.0 ns  ticks=    786.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L4S2                              ppmax=       790.5 ns  pmed=       790.5 ns  ticks=    790.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L4S3                              ppmax=       821.5 ns  pmed=       821.5 ns  ticks=    821.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+[WARNING] AutoBlockify disabled for kernel 's06_multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/4096B/L4S4                              ppmax=       822.0 ns  pmed=       822.0 ns  ticks=    822.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simt/1024B/L0S1                              ppmax=       274.5 ns  pmed=       274.5 ns  ticks=    454.5  rate=1656  {'stack_bytes': 0, 'used_regs': 15, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L0S2                              ppmax=       282.1 ns  pmed=       282.1 ns  ticks=    467.0  rate=1656  {'stack_bytes': 0, 'used_regs': 17, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L0S3                              ppmax=       281.5 ns  pmed=       281.5 ns  ticks=    466.0  rate=1656  {'stack_bytes': 0, 'used_regs': 20, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L0S4                              ppmax=       297.5 ns  pmed=       297.5 ns  ticks=    492.5  rate=1656  {'stack_bytes': 0, 'used_regs': 24, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L1S0                              ppmax=       472.3 ns  pmed=       472.3 ns  ticks=    782.0  rate=1656  {'stack_bytes': 0, 'used_regs': 16, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L1S1                              ppmax=       429.1 ns  pmed=       429.1 ns  ticks=    710.5  rate=1656  {'stack_bytes': 0, 'used_regs': 14, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L1S2                              ppmax=       338.5 ns  pmed=       338.5 ns  ticks=    560.5  rate=1656  {'stack_bytes': 0, 'used_regs': 18, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L1S3                              ppmax=       407.1 ns  pmed=       407.1 ns  ticks=    674.0  rate=1656  {'stack_bytes': 0, 'used_regs': 22, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L1S4                              ppmax=       355.8 ns  pmed=       355.8 ns  ticks=    589.0  rate=1656  {'stack_bytes': 0, 'used_regs': 26, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L2S0                              ppmax=       501.3 ns  pmed=       501.3 ns  ticks=    830.0  rate=1656  {'stack_bytes': 0, 'used_regs': 18, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L2S1                              ppmax=       281.2 ns  pmed=       281.2 ns  ticks=    465.5  rate=1656  {'stack_bytes': 0, 'used_regs': 15, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L2S2                              ppmax=       266.1 ns  pmed=       266.1 ns  ticks=    440.5  rate=1656  {'stack_bytes': 0, 'used_regs': 18, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L2S3                              ppmax=       276.6 ns  pmed=       276.6 ns  ticks=    458.0  rate=1656  {'stack_bytes': 0, 'used_regs': 22, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L2S4                              ppmax=       285.1 ns  pmed=       285.1 ns  ticks=    472.0  rate=1656  {'stack_bytes': 0, 'used_regs': 26, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L3S0                              ppmax=       501.3 ns  pmed=       501.3 ns  ticks=    830.0  rate=1656  {'stack_bytes': 0, 'used_regs': 19, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L3S1                              ppmax=       269.7 ns  pmed=       269.7 ns  ticks=    446.5  rate=1656  {'stack_bytes': 0, 'used_regs': 17, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L3S2                              ppmax=       268.2 ns  pmed=       268.2 ns  ticks=    444.0  rate=1656  {'stack_bytes': 0, 'used_regs': 19, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L3S3                              ppmax=       287.5 ns  pmed=       287.5 ns  ticks=    476.0  rate=1656  {'stack_bytes': 0, 'used_regs': 22, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L3S4                              ppmax=       283.9 ns  pmed=       283.9 ns  ticks=    470.0  rate=1656  {'stack_bytes': 0, 'used_regs': 26, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L4S0                              ppmax=       520.7 ns  pmed=       520.7 ns  ticks=    862.0  rate=1656  {'stack_bytes': 0, 'used_regs': 21, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L4S1                              ppmax=       272.7 ns  pmed=       272.7 ns  ticks=    451.5  rate=1656  {'stack_bytes': 0, 'used_regs': 19, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L4S2                              ppmax=       276.0 ns  pmed=       276.0 ns  ticks=    457.0  rate=1656  {'stack_bytes': 0, 'used_regs': 21, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L4S3                              ppmax=       297.2 ns  pmed=       297.2 ns  ticks=    492.0  rate=1656  {'stack_bytes': 0, 'used_regs': 23, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L4S4                              ppmax=       300.8 ns  pmed=       300.8 ns  ticks=    498.0  rate=1656  {'stack_bytes': 0, 'used_regs': 26, 'bytes': 1024, 'elements': 256}
+  simt/4096B/L0S1                              ppmax=       584.7 ns  pmed=       584.7 ns  ticks=    968.0  rate=1656  {'stack_bytes': 0, 'used_regs': 15, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L0S2                              ppmax=       517.0 ns  pmed=       517.0 ns  ticks=    856.0  rate=1656  {'stack_bytes': 0, 'used_regs': 17, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L0S3                              ppmax=       576.8 ns  pmed=       576.8 ns  ticks=    955.0  rate=1656  {'stack_bytes': 0, 'used_regs': 20, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L0S4                              ppmax=       614.3 ns  pmed=       614.3 ns  ticks=   1017.0  rate=1656  {'stack_bytes': 0, 'used_regs': 24, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L1S0                              ppmax=       600.1 ns  pmed=       600.1 ns  ticks=    993.5  rate=1656  {'stack_bytes': 0, 'used_regs': 22, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L1S1                              ppmax=       529.7 ns  pmed=       529.7 ns  ticks=    877.0  rate=1656  {'stack_bytes': 0, 'used_regs': 18, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L1S2                              ppmax=       603.4 ns  pmed=       603.4 ns  ticks=    999.0  rate=1656  {'stack_bytes': 0, 'used_regs': 28, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L1S3                              ppmax=       636.6 ns  pmed=       636.6 ns  ticks=   1054.0  rate=1656  {'stack_bytes': 0, 'used_regs': 30, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L1S4                              ppmax=       630.3 ns  pmed=       630.3 ns  ticks=   1043.5  rate=1656  {'stack_bytes': 0, 'used_regs': 35, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L2S0                              ppmax=       710.6 ns  pmed=       710.6 ns  ticks=   1176.5  rate=1656  {'stack_bytes': 0, 'used_regs': 30, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L2S1                              ppmax=       465.1 ns  pmed=       465.1 ns  ticks=    770.0  rate=1656  {'stack_bytes': 0, 'used_regs': 23, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L2S2                              ppmax=       551.5 ns  pmed=       551.5 ns  ticks=    913.0  rate=1656  {'stack_bytes': 0, 'used_regs': 28, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L2S3                              ppmax=       598.9 ns  pmed=       598.9 ns  ticks=    991.5  rate=1656  {'stack_bytes': 0, 'used_regs': 30, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L2S4                              ppmax=       681.3 ns  pmed=       681.3 ns  ticks=   1128.0  rate=1656  {'stack_bytes': 0, 'used_regs': 34, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L3S0                              ppmax=      1153.1 ns  pmed=      1153.1 ns  ticks=   1909.0  rate=1656  {'stack_bytes': 0, 'used_regs': 37, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L3S1                              ppmax=       503.1 ns  pmed=       503.1 ns  ticks=    833.0  rate=1656  {'stack_bytes': 0, 'used_regs': 29, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L3S2                              ppmax=       565.4 ns  pmed=       565.4 ns  ticks=    936.0  rate=1656  {'stack_bytes': 0, 'used_regs': 32, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L3S3                              ppmax=       685.9 ns  pmed=       685.9 ns  ticks=   1135.5  rate=1656  {'stack_bytes': 0, 'used_regs': 31, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L3S4                              ppmax=       725.4 ns  pmed=       725.4 ns  ticks=   1201.0  rate=1656  {'stack_bytes': 0, 'used_regs': 37, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L4S0                              ppmax=      1244.0 ns  pmed=      1244.0 ns  ticks=   2059.5  rate=1656  {'stack_bytes': 0, 'used_regs': 45, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L4S1                              ppmax=       644.5 ns  pmed=       644.5 ns  ticks=   1067.0  rate=1656  {'stack_bytes': 0, 'used_regs': 35, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L4S2                              ppmax=       641.8 ns  pmed=       641.8 ns  ticks=   1062.5  rate=1656  {'stack_bytes': 0, 'used_regs': 36, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L4S3                              ppmax=       693.4 ns  pmed=       693.4 ns  ticks=   1148.0  rate=1656  {'stack_bytes': 0, 'used_regs': 36, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L4S4                              ppmax=       806.4 ns  pmed=       806.4 ns  ticks=   1335.0  rate=1656  {'stack_bytes': 0, 'used_regs': 36, 'bytes': 4096, 'elements': 1024}
+[2026-11-27 10:42:24] [WARNING] [337113] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:42:24] [WARNING] [337113] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:42:24] [WARNING] [337113] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:42:25] [INFO] [342068] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_dibtvin0/c00946898_337113_20261127104224402_ascend_pt
+|/-[2026-11-27 10:42:27] [INFO] [342077] profiler.py: CANN profiling data parsed in a total time of 0:00:02.093115
+\[2026-11-27 10:42:28] [INFO] [342068] profiler.py: All profiling data parsed in a total time of 0:00:03.192643
+  [rate pass=1] load: med=1652.5 min=1652.5 max=1652.5 win/prof=0.895
+[2026-11-27 10:42:29] [WARNING] [337113] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:42:29] [WARNING] [337113] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:42:29] [WARNING] [337113] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:42:33] [INFO] [342331] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_m92lnidd/c00946898_337113_20261127104229240_ascend_pt
+|/-[2026-11-27 10:42:35] [INFO] [342340] profiler.py: CANN profiling data parsed in a total time of 0:00:02.024998
+[2026-11-27 10:42:36] [INFO] [342331] profiler.py: All profiling data parsed in a total time of 0:00:03.052889
+  [rate pass=1] store: med=1649.8 min=1649.8 max=1649.8 win/prof=0.956
+  simd/1024B/L0S1                              ppmax=       204.5 ns  pmed=       204.5 ns  ticks=    204.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L0S2                              ppmax=       209.5 ns  pmed=       209.5 ns  ticks=    209.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L0S3                              ppmax=       213.0 ns  pmed=       213.0 ns  ticks=    213.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L0S4                              ppmax=       224.5 ns  pmed=       224.5 ns  ticks=    224.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L1S0                              ppmax=       412.0 ns  pmed=       412.0 ns  ticks=    412.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L1S1                              ppmax=       660.0 ns  pmed=       660.0 ns  ticks=    660.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L1S2                              ppmax=       650.0 ns  pmed=       650.0 ns  ticks=    650.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L1S3                              ppmax=       667.0 ns  pmed=       667.0 ns  ticks=    667.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L1S4                              ppmax=       693.0 ns  pmed=       693.0 ns  ticks=    693.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L2S0                              ppmax=       460.0 ns  pmed=       460.0 ns  ticks=    460.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L2S1                              ppmax=       661.5 ns  pmed=       661.5 ns  ticks=    661.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L2S2                              ppmax=       693.0 ns  pmed=       693.0 ns  ticks=    693.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L2S3                              ppmax=       686.5 ns  pmed=       686.5 ns  ticks=    686.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L2S4                              ppmax=       707.5 ns  pmed=       707.5 ns  ticks=    707.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L3S0                              ppmax=       461.0 ns  pmed=       461.0 ns  ticks=    461.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L3S1                              ppmax=       660.5 ns  pmed=       660.5 ns  ticks=    660.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L3S2                              ppmax=       684.5 ns  pmed=       684.5 ns  ticks=    684.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L3S3                              ppmax=       690.0 ns  pmed=       690.0 ns  ticks=    690.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L3S4                              ppmax=       697.5 ns  pmed=       697.5 ns  ticks=    697.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L4S0                              ppmax=       468.5 ns  pmed=       468.5 ns  ticks=    468.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L4S1                              ppmax=       677.5 ns  pmed=       677.5 ns  ticks=    677.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L4S2                              ppmax=       705.0 ns  pmed=       705.0 ns  ticks=    705.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L4S3                              ppmax=       693.5 ns  pmed=       693.5 ns  ticks=    693.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/1024B/L4S4                              ppmax=       726.0 ns  pmed=       726.0 ns  ticks=    726.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256}
+  simd/4096B/L0S1                              ppmax=       226.0 ns  pmed=       226.0 ns  ticks=    226.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L0S2                              ppmax=       239.0 ns  pmed=       239.0 ns  ticks=    239.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L0S3                              ppmax=       235.5 ns  pmed=       235.5 ns  ticks=    235.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L0S4                              ppmax=       247.0 ns  pmed=       247.0 ns  ticks=    247.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L1S0                              ppmax=       414.0 ns  pmed=       414.0 ns  ticks=    414.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L1S1                              ppmax=       698.5 ns  pmed=       698.5 ns  ticks=    698.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L1S2                              ppmax=       702.0 ns  pmed=       702.0 ns  ticks=    702.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L1S3                              ppmax=       740.5 ns  pmed=       740.5 ns  ticks=    740.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L1S4                              ppmax=       735.0 ns  pmed=       735.0 ns  ticks=    735.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L2S0                              ppmax=       477.5 ns  pmed=       477.5 ns  ticks=    477.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L2S1                              ppmax=       713.5 ns  pmed=       713.5 ns  ticks=    713.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L2S2                              ppmax=       747.5 ns  pmed=       747.5 ns  ticks=    747.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L2S3                              ppmax=       761.0 ns  pmed=       761.0 ns  ticks=    761.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L2S4                              ppmax=       807.0 ns  pmed=       807.0 ns  ticks=    807.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L3S0                              ppmax=       540.5 ns  pmed=       540.5 ns  ticks=    540.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L3S1                              ppmax=       768.0 ns  pmed=       768.0 ns  ticks=    768.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L3S2                              ppmax=       790.5 ns  pmed=       790.5 ns  ticks=    790.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L3S3                              ppmax=       802.5 ns  pmed=       802.5 ns  ticks=    802.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L3S4                              ppmax=       806.0 ns  pmed=       806.0 ns  ticks=    806.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L4S0                              ppmax=       568.5 ns  pmed=       568.5 ns  ticks=    568.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L4S1                              ppmax=       778.0 ns  pmed=       778.0 ns  ticks=    778.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L4S2                              ppmax=       802.0 ns  pmed=       802.0 ns  ticks=    802.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L4S3                              ppmax=       826.5 ns  pmed=       826.5 ns  ticks=    826.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simd/4096B/L4S4                              ppmax=       857.0 ns  pmed=       857.0 ns  ticks=    857.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024}
+  simt/1024B/L0S1                              ppmax=       269.6 ns  pmed=       269.6 ns  ticks=    445.5  rate=1653  {'stack_bytes': 0, 'used_regs': 15, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L0S2                              ppmax=       283.2 ns  pmed=       283.2 ns  ticks=    468.0  rate=1653  {'stack_bytes': 0, 'used_regs': 17, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L0S3                              ppmax=       292.3 ns  pmed=       292.3 ns  ticks=    483.0  rate=1653  {'stack_bytes': 0, 'used_regs': 20, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L0S4                              ppmax=       294.1 ns  pmed=       294.1 ns  ticks=    486.0  rate=1653  {'stack_bytes': 0, 'used_regs': 24, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L1S0                              ppmax=       466.3 ns  pmed=       466.3 ns  ticks=    770.5  rate=1653  {'stack_bytes': 0, 'used_regs': 16, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L1S1                              ppmax=       308.6 ns  pmed=       308.6 ns  ticks=    510.0  rate=1653  {'stack_bytes': 0, 'used_regs': 14, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L1S2                              ppmax=       312.9 ns  pmed=       312.9 ns  ticks=    517.0  rate=1653  {'stack_bytes': 0, 'used_regs': 18, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L1S3                              ppmax=       302.0 ns  pmed=       302.0 ns  ticks=    499.0  rate=1653  {'stack_bytes': 0, 'used_regs': 22, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L1S4                              ppmax=       278.1 ns  pmed=       278.1 ns  ticks=    459.5  rate=1653  {'stack_bytes': 0, 'used_regs': 26, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L2S0                              ppmax=       494.4 ns  pmed=       494.4 ns  ticks=    817.0  rate=1653  {'stack_bytes': 0, 'used_regs': 18, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L2S1                              ppmax=       270.5 ns  pmed=       270.5 ns  ticks=    447.0  rate=1653  {'stack_bytes': 0, 'used_regs': 15, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L2S2                              ppmax=       279.3 ns  pmed=       279.3 ns  ticks=    461.5  rate=1653  {'stack_bytes': 0, 'used_regs': 18, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L2S3                              ppmax=       302.6 ns  pmed=       302.6 ns  ticks=    500.0  rate=1653  {'stack_bytes': 0, 'used_regs': 22, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L2S4                              ppmax=       292.9 ns  pmed=       292.9 ns  ticks=    484.0  rate=1653  {'stack_bytes': 0, 'used_regs': 26, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L3S0                              ppmax=       515.0 ns  pmed=       515.0 ns  ticks=    851.0  rate=1653  {'stack_bytes': 0, 'used_regs': 19, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L3S1                              ppmax=       276.8 ns  pmed=       276.8 ns  ticks=    457.5  rate=1653  {'stack_bytes': 0, 'used_regs': 17, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L3S2                              ppmax=       277.5 ns  pmed=       277.5 ns  ticks=    458.5  rate=1653  {'stack_bytes': 0, 'used_regs': 19, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L3S3                              ppmax=       292.3 ns  pmed=       292.3 ns  ticks=    483.0  rate=1653  {'stack_bytes': 0, 'used_regs': 22, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L3S4                              ppmax=       298.6 ns  pmed=       298.6 ns  ticks=    493.5  rate=1653  {'stack_bytes': 0, 'used_regs': 26, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L4S0                              ppmax=       537.7 ns  pmed=       537.7 ns  ticks=    888.5  rate=1653  {'stack_bytes': 0, 'used_regs': 21, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L4S1                              ppmax=       268.4 ns  pmed=       268.4 ns  ticks=    443.5  rate=1653  {'stack_bytes': 0, 'used_regs': 19, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L4S2                              ppmax=       281.1 ns  pmed=       281.1 ns  ticks=    464.5  rate=1653  {'stack_bytes': 0, 'used_regs': 21, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L4S3                              ppmax=       283.5 ns  pmed=       283.5 ns  ticks=    468.5  rate=1653  {'stack_bytes': 0, 'used_regs': 23, 'bytes': 1024, 'elements': 256}
+  simt/1024B/L4S4                              ppmax=       275.0 ns  pmed=       275.0 ns  ticks=    454.5  rate=1653  {'stack_bytes': 0, 'used_regs': 26, 'bytes': 1024, 'elements': 256}
+  simt/4096B/L0S1                              ppmax=       567.9 ns  pmed=       567.9 ns  ticks=    938.5  rate=1653  {'stack_bytes': 0, 'used_regs': 15, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L0S2                              ppmax=       526.8 ns  pmed=       526.8 ns  ticks=    870.5  rate=1653  {'stack_bytes': 0, 'used_regs': 17, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L0S3                              ppmax=       584.6 ns  pmed=       584.6 ns  ticks=    966.0  rate=1653  {'stack_bytes': 0, 'used_regs': 20, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L0S4                              ppmax=       638.1 ns  pmed=       638.1 ns  ticks=   1054.5  rate=1653  {'stack_bytes': 0, 'used_regs': 24, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L1S0                              ppmax=       616.9 ns  pmed=       616.9 ns  ticks=   1019.5  rate=1653  {'stack_bytes': 0, 'used_regs': 22, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L1S1                              ppmax=       492.3 ns  pmed=       492.3 ns  ticks=    813.5  rate=1653  {'stack_bytes': 0, 'used_regs': 18, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L1S2                              ppmax=       626.3 ns  pmed=       626.3 ns  ticks=   1035.0  rate=1653  {'stack_bytes': 0, 'used_regs': 28, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L1S3                              ppmax=       623.9 ns  pmed=       623.9 ns  ticks=   1031.0  rate=1653  {'stack_bytes': 0, 'used_regs': 30, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L1S4                              ppmax=       740.4 ns  pmed=       740.4 ns  ticks=   1223.5  rate=1653  {'stack_bytes': 0, 'used_regs': 35, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L2S0                              ppmax=       722.2 ns  pmed=       722.2 ns  ticks=   1193.5  rate=1653  {'stack_bytes': 0, 'used_regs': 30, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L2S1                              ppmax=       503.5 ns  pmed=       503.5 ns  ticks=    832.0  rate=1653  {'stack_bytes': 0, 'used_regs': 23, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L2S2                              ppmax=       531.6 ns  pmed=       531.6 ns  ticks=    878.5  rate=1653  {'stack_bytes': 0, 'used_regs': 28, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L2S3                              ppmax=       623.0 ns  pmed=       623.0 ns  ticks=   1029.5  rate=1653  {'stack_bytes': 0, 'used_regs': 30, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L2S4                              ppmax=       715.3 ns  pmed=       715.3 ns  ticks=   1182.0  rate=1653  {'stack_bytes': 0, 'used_regs': 34, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L3S0                              ppmax=      1181.5 ns  pmed=      1181.5 ns  ticks=   1952.5  rate=1653  {'stack_bytes': 0, 'used_regs': 37, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L3S1                              ppmax=       499.8 ns  pmed=       499.8 ns  ticks=    826.0  rate=1653  {'stack_bytes': 0, 'used_regs': 29, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L3S2                              ppmax=       556.7 ns  pmed=       556.7 ns  ticks=    920.0  rate=1653  {'stack_bytes': 0, 'used_regs': 32, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L3S3                              ppmax=       598.5 ns  pmed=       598.5 ns  ticks=    989.0  rate=1653  {'stack_bytes': 0, 'used_regs': 31, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L3S4                              ppmax=       721.6 ns  pmed=       721.6 ns  ticks=   1192.5  rate=1653  {'stack_bytes': 0, 'used_regs': 37, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L4S0                              ppmax=      1231.7 ns  pmed=      1231.7 ns  ticks=   2035.5  rate=1653  {'stack_bytes': 0, 'used_regs': 45, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L4S1                              ppmax=       611.8 ns  pmed=       611.8 ns  ticks=   1011.0  rate=1653  {'stack_bytes': 0, 'used_regs': 35, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L4S2                              ppmax=       663.2 ns  pmed=       663.2 ns  ticks=   1096.0  rate=1653  {'stack_bytes': 0, 'used_regs': 36, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L4S3                              ppmax=       754.3 ns  pmed=       754.3 ns  ticks=   1246.5  rate=1653  {'stack_bytes': 0, 'used_regs': 36, 'bytes': 4096, 'elements': 1024}
+  simt/4096B/L4S4                              ppmax=       766.1 ns  pmed=       766.1 ns  ticks=   1266.0  rate=1653  {'stack_bytes': 0, 'used_regs': 36, 'bytes': 4096, 'elements': 1024}
+
+== 组合规则（第 1 遍，grid=1，T = ppmax ns）==
+
+== simd 每条 1024B：L = T(1,0) = 412.0 ns，S = T(0,1) = 204.5 ns ==
+ nL nS  measured ns   nL*L+nS*S      err  max(nL*L,nS*S)      err  closer   regs  stack  spill
+  0  1        204.5       204.5     0.0%           204.5     0.0%  tie         -      -  
+  0  2        209.5       409.0   -48.8%           409.0   -48.8%  tie         -      -  
+  0  3        213.0       613.5   -65.3%           613.5   -65.3%  tie         -      -  
+  0  4        224.5       818.0   -72.6%           818.0   -72.6%  tie         -      -  
+  1  0        412.0       412.0     0.0%           412.0     0.0%  tie         -      -  
+  1  1        660.0       616.5     7.1%           412.0    60.2%  add         -      -  
+  1  2        650.0       821.0   -20.8%           412.0    57.8%  add         -      -  
+  1  3        667.0      1025.5   -35.0%           613.5     8.7%  max         -      -  
+  1  4        693.0      1230.0   -43.7%           818.0   -15.3%  max         -      -  
+  2  0        460.0       824.0   -44.2%           824.0   -44.2%  tie         -      -  
+  2  1        661.5      1028.5   -35.7%           824.0   -19.7%  max         -      -  
+  2  2        693.0      1233.0   -43.8%           824.0   -15.9%  max         -      -  
+  2  3        686.5      1437.5   -52.2%           824.0   -16.7%  max         -      -  
+  2  4        707.5      1642.0   -56.9%           824.0   -14.1%  max         -      -  
+  3  0        461.0      1236.0   -62.7%          1236.0   -62.7%  tie         -      -  
+  3  1        660.5      1440.5   -54.1%          1236.0   -46.6%  max         -      -  
+  3  2        684.5      1645.0   -58.4%          1236.0   -44.6%  max         -      -  
+  3  3        690.0      1849.5   -62.7%          1236.0   -44.2%  max         -      -  
+  3  4        697.5      2054.0   -66.0%          1236.0   -43.6%  max         -      -  
+  4  0        468.5      1648.0   -71.6%          1648.0   -71.6%  tie         -      -  
+  4  1        677.5      1852.5   -63.4%          1648.0   -58.9%  max         -      -  
+  4  2        705.0      2057.0   -65.7%          1648.0   -57.2%  max         -      -  
+  4  3        693.5      2261.5   -69.3%          1648.0   -57.9%  max         -      -  
+  4  4        726.0      2466.0   -70.6%          1648.0   -55.9%  max         -      -  
+
+== simd 每条 4096B：L = T(1,0) = 414.0 ns，S = T(0,1) = 226.0 ns ==
+ nL nS  measured ns   nL*L+nS*S      err  max(nL*L,nS*S)      err  closer   regs  stack  spill
+  0  1        226.0       226.0     0.0%           226.0     0.0%  tie         -      -  
+  0  2        239.0       452.0   -47.1%           452.0   -47.1%  tie         -      -  
+  0  3        235.5       678.0   -65.3%           678.0   -65.3%  tie         -      -  
+  0  4        247.0       904.0   -72.7%           904.0   -72.7%  tie         -      -  
+  1  0        414.0       414.0     0.0%           414.0     0.0%  tie         -      -  
+  1  1        698.5       640.0     9.1%           414.0    68.7%  add         -      -  
+  1  2        702.0       866.0   -18.9%           452.0    55.3%  add         -      -  
+  1  3        740.5      1092.0   -32.2%           678.0     9.2%  max         -      -  
+  1  4        735.0      1318.0   -44.2%           904.0   -18.7%  max         -      -  
+  2  0        477.5       828.0   -42.3%           828.0   -42.3%  tie         -      -  
+  2  1        713.5      1054.0   -32.3%           828.0   -13.8%  max         -      -  
+  2  2        747.5      1280.0   -41.6%           828.0    -9.7%  max         -      -  
+  2  3        761.0      1506.0   -49.5%           828.0    -8.1%  max         -      -  
+  2  4        807.0      1732.0   -53.4%           904.0   -10.7%  max         -      -  
+  3  0        540.5      1242.0   -56.5%          1242.0   -56.5%  tie         -      -  
+  3  1        768.0      1468.0   -47.7%          1242.0   -38.2%  max         -      -  
+  3  2        790.5      1694.0   -53.3%          1242.0   -36.4%  max         -      -  
+  3  3        802.5      1920.0   -58.2%          1242.0   -35.4%  max         -      -  
+  3  4        806.0      2146.0   -62.4%          1242.0   -35.1%  max         -      -  
+  4  0        568.5      1656.0   -65.7%          1656.0   -65.7%  tie         -      -  
+  4  1        778.0      1882.0   -58.7%          1656.0   -53.0%  max         -      -  
+  4  2        802.0      2108.0   -62.0%          1656.0   -51.6%  max         -      -  
+  4  3        826.5      2334.0   -64.6%          1656.0   -50.1%  max         -      -  
+  4  4        857.0      2560.0   -66.5%          1656.0   -48.2%  max         -      -  
+  [simd] 4 条 1024B load = 468.5 ns  对  1 条 4096B load = 414.0 ns  比值 1.132
+
+== simt 每条 1024B：L = T(1,0) = 466.3 ns，S = T(0,1) = 269.6 ns ==
+ nL nS  measured ns   nL*L+nS*S      err  max(nL*L,nS*S)      err  closer   regs  stack  spill
+  0  1        269.6       269.6     0.0%           269.6     0.0%  tie        15      0  
+  0  2        283.2       539.2   -47.5%           539.2   -47.5%  tie        17      0  
+  0  3        292.3       808.8   -63.9%           808.8   -63.9%  tie        20      0  
+  0  4        294.1      1078.3   -72.7%          1078.3   -72.7%  tie        24      0  
+  1  0        466.3       466.3     0.0%           466.3     0.0%  tie        16      0  
+  1  1        308.6       735.8   -58.1%           466.3   -33.8%  max        14      0  
+  1  2        312.9      1005.4   -68.9%           539.2   -42.0%  max        18      0  
+  1  3        302.0      1275.0   -76.3%           808.8   -62.7%  max        22      0  
+  1  4        278.1      1544.6   -82.0%          1078.3   -74.2%  max        26      0  
+  2  0        494.4       932.5   -47.0%           932.5   -47.0%  tie        18      0  
+  2  1        270.5      1202.1   -77.5%           932.5   -71.0%  max        15      0  
+  2  2        279.3      1471.7   -81.0%           932.5   -70.1%  max        18      0  
+  2  3        302.6      1741.3   -82.6%           932.5   -67.6%  max        22      0  
+  2  4        292.9      2010.8   -85.4%          1078.3   -72.8%  max        26      0  
+  3  0        515.0      1398.8   -63.2%          1398.8   -63.2%  tie        19      0  
+  3  1        276.8      1668.3   -83.4%          1398.8   -80.2%  max        17      0  
+  3  2        277.5      1937.9   -85.7%          1398.8   -80.2%  max        19      0  
+  3  3        292.3      2207.5   -86.8%          1398.8   -79.1%  max        22      0  
+  3  4        298.6      2477.1   -87.9%          1398.8   -78.7%  max        26      0  
+  4  0        537.7      1865.0   -71.2%          1865.0   -71.2%  tie        21      0  
+  4  1        268.4      2134.6   -87.4%          1865.0   -85.6%  max        19      0  
+  4  2        281.1      2404.2   -88.3%          1865.0   -84.9%  max        21      0  
+  4  3        283.5      2673.8   -89.4%          1865.0   -84.8%  max        23      0  
+  4  4        275.0      2943.4   -90.7%          1865.0   -85.3%  max        26      0  
+
+== simt 每条 4096B：L = T(1,0) = 616.9 ns，S = T(0,1) = 567.9 ns ==
+ nL nS  measured ns   nL*L+nS*S      err  max(nL*L,nS*S)      err  closer   regs  stack  spill
+  0  1        567.9       567.9     0.0%           567.9     0.0%  tie        15      0  
+  0  2        526.8      1135.8   -53.6%          1135.8   -53.6%  tie        17      0  
+  0  3        584.6      1703.7   -65.7%          1703.7   -65.7%  tie        20      0  
+  0  4        638.1      2271.7   -71.9%          2271.7   -71.9%  tie        24      0  
+  1  0        616.9       616.9     0.0%           616.9     0.0%  tie        22      0  
+  1  1        492.3      1184.8   -58.5%           616.9   -20.2%  max        18      0  
+  1  2        626.3      1752.8   -64.3%          1135.8   -44.9%  max        28      0  
+  1  3        623.9      2320.7   -73.1%          1703.7   -63.4%  max        30      0  
+  1  4        740.4      2888.6   -74.4%          2271.7   -67.4%  max        35      0  
+  2  0        722.2      1233.9   -41.5%          1233.9   -41.5%  tie        30      0  
+  2  1        503.5      1801.8   -72.1%          1233.9   -59.2%  max        23      0  
+  2  2        531.6      2369.7   -77.6%          1233.9   -56.9%  max        28      0  
+  2  3        623.0      2937.6   -78.8%          1703.7   -63.4%  max        30      0  
+  2  4        715.3      3505.5   -79.6%          2271.7   -68.5%  max        34      0  
+  3  0       1181.5      1850.8   -36.2%          1850.8   -36.2%  tie        37      0  
+  3  1        499.8      2418.7   -79.3%          1850.8   -73.0%  max        29      0  
+  3  2        556.7      2986.6   -81.4%          1850.8   -69.9%  max        32      0  
+  3  3        598.5      3554.5   -83.2%          1850.8   -67.7%  max        31      0  
+  3  4        721.6      4122.4   -82.5%          2271.7   -68.2%  max        37      0  
+  4  0       1231.7      2467.7   -50.1%          2467.7   -50.1%  tie        45      0  
+  4  1        611.8      3035.6   -79.8%          2467.7   -75.2%  max        35      0  
+  4  2        663.2      3603.5   -81.6%          2467.7   -73.1%  max        36      0  
+  4  3        754.3      4171.5   -81.9%          2467.7   -69.4%  max        36      0  
+  4  4        766.1      4739.4   -83.8%          2467.7   -69.0%  max        36      0  
+  [simt] 4 条 1024B load = 537.7 ns  对  1 条 4096B load = 616.9 ns  比值 0.872
+
+== 结论（只看混合组合 nL≥1 且 nS≥1）==
+simd 每条 1024B：最大相对误差 可加 70.6%，重叠 60.2% → 重叠模型更接近；可加模型误差 >= 5% → 全组合不能省，或者需要更细的组合规则
+simd 每条 4096B：最大相对误差 可加 66.5%，重叠 68.7% → 可加模型更接近；可加模型误差 >= 5% → 全组合不能省，或者需要更细的组合规则
+simt 每条 1024B：最大相对误差 可加 90.7%，重叠 85.6% → 重叠模型更接近；可加模型误差 >= 5% → 全组合不能省，或者需要更细的组合规则
+simt 每条 4096B：最大相对误差 可加 83.8%，重叠 75.2% → 重叠模型更接近；可加模型误差 >= 5% → 全组合不能省，或者需要更细的组合规则
+
+== 重复性：最后一遍对第 0 遍（含编译的那一遍）的 ppmax ns ==
+最大偏离 66.7%（simd/4096B/L3S1，比值 0.333）
+偏离超过 10%：编译间隔或频率漂移影响了含编译的那一遍；结论只看最后一遍。
+load 标频：第 0 遍前 1655.6，第 1 遍前 1652.5 tick/us，漂移 -0.2%
+
+== s06 done: ok=192 error=0 -> /root/work/ldst_runs/chain_20261127_1016/s06_multi_access/results/s06_20261127_104236.jsonl
+END 2026-11-27 10:42:40 RC=0

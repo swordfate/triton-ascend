@@ -1,0 +1,41 @@
+# diag_skeleton_ab_20261127_1107：逐格子表
+
+各遍的值取 ppmax ns（每程序窗口在各次 launch 上取中位，再在各程序上取最大）；中位 = 各遍（不含含编译的第 0 遍）的中位。simt 的格子用该遍自己的 rate 换算。
+
+| 格子（tag） | 标识字段 | 各遍 ns（从小到大）→ 中位 | 取自第几遍 | 逐 launch 的 p25 / 最小 | 私栈 / 寄存器 | 窗口内的操作 |
+|---|---|---|---|---|---|---|
+| `mode=simd bytes=1024 name=load/dyn-mask/new num_warps=0` | mode=simd bytes=1024 name=load/dyn-mask/new num_warps=0 | p1=382.5 → **382.5** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simd bytes=1024 name=load/dyn-mask/old(anchor) num_warps=0` | mode=simd bytes=1024 name=load/dyn-mask/old(anchor) num_warps=0 | p1=403.5 → **403.5** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simd bytes=1024 name=load/none num_warps=0` | mode=simd bytes=1024 name=load/none num_warps=0 | p1=413.0 → **413.0** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simd bytes=1024 name=store/new num_warps=0` | mode=simd bytes=1024 name=store/new num_warps=0 | p1=207.0 → **207.0** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store |
+| `mode=simd bytes=1024 name=store/old(anchor) num_warps=0` | mode=simd bytes=1024 name=store/old(anchor) num_warps=0 | p1=326.5 → **326.5** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.reduce,arith.maxnumf,tt.reduce.return,arith.cmpf,arith.extui,arith.addi,tt.splat,tt.addptr,tt.store |
+| `mode=simd bytes=4096 name=load/dyn-mask/new num_warps=0` | mode=simd bytes=4096 name=load/dyn-mask/new num_warps=0 | p1=418.5 → **418.5** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simd bytes=4096 name=load/dyn-mask/old(anchor) num_warps=0` | mode=simd bytes=4096 name=load/dyn-mask/old(anchor) num_warps=0 | p1=410.5 → **410.5** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simd bytes=4096 name=load/none num_warps=0` | mode=simd bytes=4096 name=load/none num_warps=0 | p1=402.0 → **402.0** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simd bytes=4096 name=store/new num_warps=0` | mode=simd bytes=4096 name=store/new num_warps=0 | p1=692.5 → **692.5** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store |
+| `mode=simd bytes=4096 name=store/old(anchor) num_warps=0` | mode=simd bytes=4096 name=store/old(anchor) num_warps=0 | p1=486.5 → **486.5** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.reduce,arith.maxnumf,tt.reduce.return,arith.cmpf,arith.extui,arith.addi,tt.splat,tt.addptr,tt.store |
+| `mode=simd bytes=16384 name=load/dyn-mask/new num_warps=0` | mode=simd bytes=16384 name=load/dyn-mask/new num_warps=0 | p1=508.5 → **508.5** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simd bytes=16384 name=load/dyn-mask/old(anchor) num_warps=0` | mode=simd bytes=16384 name=load/dyn-mask/old(anchor) num_warps=0 | p1=482.0 → **482.0** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simd bytes=16384 name=load/none num_warps=0` | mode=simd bytes=16384 name=load/none num_warps=0 | p1=473.0 → **473.0** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simd bytes=16384 name=store/new num_warps=0` | mode=simd bytes=16384 name=store/new num_warps=0 | p1=238.5 → **238.5** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store |
+| `mode=simd bytes=16384 name=store/old(anchor) num_warps=0` | mode=simd bytes=16384 name=store/old(anchor) num_warps=0 | p1=698.5 → **698.5** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.reduce,arith.maxnumf,tt.reduce.return,arith.cmpf,arith.extui,arith.addi,tt.splat,tt.addptr,tt.store |
+| `mode=simd bytes=65536 name=load/dyn-mask/new num_warps=0` | mode=simd bytes=65536 name=load/dyn-mask/new num_warps=0 | p1=754.0 → **754.0** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simd bytes=65536 name=load/dyn-mask/old(anchor) num_warps=0` | mode=simd bytes=65536 name=load/dyn-mask/old(anchor) num_warps=0 | p1=800.0 → **800.0** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simd bytes=65536 name=load/none num_warps=0` | mode=simd bytes=65536 name=load/none num_warps=0 | p1=833.0 → **833.0** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simd bytes=65536 name=store/new num_warps=0` | mode=simd bytes=65536 name=store/new num_warps=0 | p1=472.5 → **472.5** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store |
+| `mode=simd bytes=65536 name=store/old(anchor) num_warps=0` | mode=simd bytes=65536 name=store/old(anchor) num_warps=0 | p1=2184.5 → **2184.5** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.reduce,arith.maxnumf,tt.reduce.return,arith.cmpf,arith.extui,arith.addi,tt.splat,tt.addptr,tt.store |
+| `mode=simt bytes=1024 name=load/dyn-mask/new num_warps=4` | mode=simt bytes=1024 name=load/dyn-mask/new num_warps=4 | p1=462.3 → **462.3** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simt bytes=1024 name=load/dyn-mask/old(anchor) num_warps=4` | mode=simt bytes=1024 name=load/dyn-mask/old(anchor) num_warps=4 | p1=473.5 → **473.5** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simt bytes=1024 name=load/none num_warps=4` | mode=simt bytes=1024 name=load/none num_warps=4 | p1=478.4 → **478.4** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simt bytes=1024 name=store/new num_warps=4` | mode=simt bytes=1024 name=store/new num_warps=4 | p1=277.5 → **277.5** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store |
+| `mode=simt bytes=1024 name=store/old(anchor) num_warps=4` | mode=simt bytes=1024 name=store/old(anchor) num_warps=4 | p1=372.6 → **372.6** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.reduce,arith.maxnumf,tt.reduce.return,arith.cmpf,arith.extui,arith.addi,tt.splat,tt.addptr,tt.store |
+| `mode=simt bytes=4096 name=load/dyn-mask/new num_warps=4` | mode=simt bytes=4096 name=load/dyn-mask/new num_warps=4 | p1=1042.2 → **1042.2** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simt bytes=4096 name=load/dyn-mask/old(anchor) num_warps=4` | mode=simt bytes=4096 name=load/dyn-mask/old(anchor) num_warps=4 | p1=1034.0 → **1034.0** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simt bytes=4096 name=load/none num_warps=4` | mode=simt bytes=4096 name=load/none num_warps=4 | p1=622.7 → **622.7** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simt bytes=4096 name=store/new num_warps=4` | mode=simt bytes=4096 name=store/new num_warps=4 | p1=553.7 → **553.7** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store |
+| `mode=simt bytes=4096 name=store/old(anchor) num_warps=4` | mode=simt bytes=4096 name=store/old(anchor) num_warps=4 | p1=667.2 → **667.2** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.reduce,arith.maxnumf,tt.reduce.return,arith.cmpf,arith.extui,arith.addi,tt.splat,tt.addptr,tt.store |
+| `mode=simt bytes=16384 name=load/dyn-mask/new num_warps=16` | mode=simt bytes=16384 name=load/dyn-mask/new num_warps=16 | p1=1600.2 → **1600.2** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simt bytes=16384 name=load/dyn-mask/old(anchor) num_warps=16` | mode=simt bytes=16384 name=load/dyn-mask/old(anchor) num_warps=16 | p1=1599.6 → **1599.6** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simt bytes=16384 name=load/none num_warps=16` | mode=simt bytes=16384 name=load/none num_warps=16 | p1=1088.3 → **1088.3** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load |
+| `mode=simt bytes=16384 name=store/new num_warps=16` | mode=simt bytes=16384 name=store/new num_warps=16 | p1=730.8 → **730.8** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store |
+| `mode=simt bytes=16384 name=store/old(anchor) num_warps=16` | mode=simt bytes=16384 name=store/old(anchor) num_warps=16 | p1=1109.5 → **1109.5** | 第 1 遍 | - / - |  | tt.elementwise_inline_asm,tt.reduce,arith.maxnumf,tt.reduce.return,arith.cmpf,arith.extui,arith.addi,tt.splat,tt.addptr,tt.store |

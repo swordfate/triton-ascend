@@ -1,0 +1,464 @@
+START 2026-11-27 10:23:19 card=2 script=s02_mask/s02_mask.py args=--out-dir /root/work/ldst_runs/chain_20261127_1016/s02_mask
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== s02_mask == host=c00946898 device=0 time=2026-11-27 10:23:23 residency=cold n_launch=10 quick=False passes=2 dry_run=False
+configs=42 per pass and mode  distinct compiled variants=82 (+2 rate kernels per grid, base and num_warps; 3 distinct num_warps)  grids=[1]  passes=2
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b256_none                     ppmax=       371.0 ns  pmed=       371.0 ns  ticks=    371.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'none'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b256_dyn                      ppmax=       352.0 ns  pmed=       352.0 ns  ticks=    352.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'dyn'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b256_dyn_other                ppmax=       347.5 ns  pmed=       347.5 ns  ticks=    347.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'dyn_other'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b256_stat_full                ppmax=       344.0 ns  pmed=       344.0 ns  ticks=    344.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'stat_full'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b256_stat_part                ppmax=       256.5 ns  pmed=       256.5 ns  ticks=    256.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'stat_part'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b1024_none                    ppmax=       406.0 ns  pmed=       406.0 ns  ticks=    406.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'none'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b1024_dyn                     ppmax=       381.0 ns  pmed=       381.0 ns  ticks=    381.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'dyn'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b1024_dyn_other               ppmax=       379.0 ns  pmed=       379.0 ns  ticks=    379.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'dyn_other'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b1024_stat_full               ppmax=       377.5 ns  pmed=       377.5 ns  ticks=    377.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'stat_full'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b1024_stat_part               ppmax=       285.0 ns  pmed=       285.0 ns  ticks=    285.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'stat_part'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b4096_none                    ppmax=       399.5 ns  pmed=       399.5 ns  ticks=    399.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'none'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b4096_dyn                     ppmax=       398.0 ns  pmed=       398.0 ns  ticks=    398.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b4096_dyn_other               ppmax=       395.5 ns  pmed=       395.5 ns  ticks=    395.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn_other'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b4096_stat_full               ppmax=       396.0 ns  pmed=       396.0 ns  ticks=    396.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_full'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b4096_stat_part               ppmax=       444.0 ns  pmed=       444.0 ns  ticks=    444.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_part'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b16384_none                   ppmax=       484.0 ns  pmed=       484.0 ns  ticks=    484.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'none'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b16384_dyn                    ppmax=       490.0 ns  pmed=       490.0 ns  ticks=    490.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b16384_dyn_other              ppmax=       500.0 ns  pmed=       500.0 ns  ticks=    500.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn_other'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b16384_stat_full              ppmax=       494.0 ns  pmed=       494.0 ns  ticks=    494.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_full'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b16384_stat_part              ppmax=       487.5 ns  pmed=       487.5 ns  ticks=    487.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  X/simd/g1/load/b2048_none                    ppmax=       403.0 ns  pmed=       403.0 ns  ticks=    403.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 2048, 'elements': 512, 'mask': 'none'}
+  X/simd/g1/load/b4096_none                    ppmax=       407.0 ns  pmed=       407.0 ns  ticks=    407.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'none'}
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  X/simd/g1/load/b16384_stat_part4             ppmax=       475.0 ns  pmed=       475.0 ns  ticks=    475.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part4'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b256_none                    ppmax=       220.5 ns  pmed=       220.5 ns  ticks=    220.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'none'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b256_dyn                     ppmax=       273.5 ns  pmed=       273.5 ns  ticks=    273.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'dyn'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b256_stat_full               ppmax=       269.5 ns  pmed=       269.5 ns  ticks=    269.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'stat_full'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b256_stat_part               ppmax=       226.0 ns  pmed=       226.0 ns  ticks=    226.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'stat_part'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b1024_none                   ppmax=       315.0 ns  pmed=       315.0 ns  ticks=    315.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'none'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b1024_dyn                    ppmax=       296.5 ns  pmed=       296.5 ns  ticks=    296.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'dyn'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b1024_stat_full              ppmax=       308.0 ns  pmed=       308.0 ns  ticks=    308.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'stat_full'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b1024_stat_part              ppmax=       203.5 ns  pmed=       203.5 ns  ticks=    203.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'stat_part'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b4096_none                   ppmax=       416.5 ns  pmed=       416.5 ns  ticks=    416.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'none'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b4096_dyn                    ppmax=       397.0 ns  pmed=       397.0 ns  ticks=    397.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b4096_stat_full              ppmax=       409.5 ns  pmed=       409.5 ns  ticks=    409.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_full'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b4096_stat_part              ppmax=       401.0 ns  pmed=       401.0 ns  ticks=    401.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_part'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b16384_none                  ppmax=       691.5 ns  pmed=       691.5 ns  ticks=    691.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'none'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b16384_dyn                   ppmax=       666.0 ns  pmed=       666.0 ns  ticks=    666.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b16384_stat_full             ppmax=       672.0 ns  pmed=       672.0 ns  ticks=    672.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_full'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b16384_stat_part             ppmax=       657.5 ns  pmed=       657.5 ns  ticks=    657.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  X/simd/g1/store/b2048_none                   ppmax=       362.5 ns  pmed=       362.5 ns  ticks=    362.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 2048, 'elements': 512, 'mask': 'none'}
+  X/simd/g1/store/b4096_none                   ppmax=       417.0 ns  pmed=       417.0 ns  ticks=    417.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'none'}
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  X/simd/g1/store/b16384_stat_part4            ppmax=       652.0 ns  pmed=       652.0 ns  ticks=    652.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part4'}
+[2026-11-27 10:25:32] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:25:32] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:25:32] [WARNING] [319488] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:25:33] [INFO] [321378] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_xbsepu82/c00946898_319488_20261127102532542_ascend_pt
+|/-[2026-11-27 10:25:35] [INFO] [321387] profiler.py: CANN profiling data parsed in a total time of 0:00:02.123175
+\[2026-11-27 10:25:36] [INFO] [321378] profiler.py: All profiling data parsed in a total time of 0:00:03.132967
+[2026-11-27 10:25:40] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:25:40] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:25:40] [WARNING] [319488] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:25:41] [INFO] [321684] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_rke2c5hp/c00946898_319488_20261127102540818_ascend_pt
+|/-[2026-11-27 10:25:43] [INFO] [321693] profiler.py: CANN profiling data parsed in a total time of 0:00:02.028743
+[2026-11-27 10:25:44] [INFO] [321684] profiler.py: All profiling data parsed in a total time of 0:00:03.020856
+[2026-11-27 10:25:47] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:25:47] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:25:47] [WARNING] [319488] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:25:47] [INFO] [321983] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_0kotxhlz/c00946898_319488_20261127102547272_ascend_pt
+|/-[2026-11-27 10:25:50] [INFO] [321992] profiler.py: CANN profiling data parsed in a total time of 0:00:02.130526
+[2026-11-27 10:25:50] [INFO] [321983] profiler.py: All profiling data parsed in a total time of 0:00:03.031661
+[2026-11-27 10:25:53] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:25:53] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:25:53] [WARNING] [319488] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:25:54] [INFO] [322283] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_ejtazy78/c00946898_319488_20261127102553767_ascend_pt
+|/-[2026-11-27 10:25:57] [INFO] [322292] profiler.py: CANN profiling data parsed in a total time of 0:00:02.092149
+[2026-11-27 10:25:57] [INFO] [322283] profiler.py: All profiling data parsed in a total time of 0:00:03.090357
+[2026-11-27 10:26:00] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:26:00] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:26:00] [WARNING] [319488] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:26:00] [INFO] [322587] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_h4cfm5uj/c00946898_319488_20261127102600520_ascend_pt
+|/-[2026-11-27 10:26:03] [INFO] [322596] profiler.py: CANN profiling data parsed in a total time of 0:00:02.053378
+[2026-11-27 10:26:03] [INFO] [322587] profiler.py: All profiling data parsed in a total time of 0:00:03.046292
+[2026-11-27 10:26:06] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:26:06] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:26:06] [WARNING] [319488] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:26:07] [INFO] [322888] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_6_sn9w2w/c00946898_319488_20261127102606699_ascend_pt
+|/-[2026-11-27 10:26:09] [INFO] [322897] profiler.py: CANN profiling data parsed in a total time of 0:00:02.051854
+\[2026-11-27 10:26:10] [INFO] [322888] profiler.py: All profiling data parsed in a total time of 0:00:03.149910
+  M/simt/g1/load/b256_none                     ppmax=       336.4 ns  pmed=       336.4 ns  ticks=    561.0  rate=1668  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'none', 'I': 2}
+  M/simt/g1/load/b256_dyn                      ppmax=       296.8 ns  pmed=       296.8 ns  ticks=    495.0  rate=1668  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'dyn', 'I': 2}
+  M/simt/g1/load/b256_dyn_other                ppmax=       397.5 ns  pmed=       397.5 ns  ticks=    663.0  rate=1668  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'dyn_other', 'I': 2}
+  M/simt/g1/load/b256_stat_full                ppmax=       389.4 ns  pmed=       389.4 ns  ticks=    649.5  rate=1668  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'stat_full', 'I': 2}
+  M/simt/g1/load/b256_stat_part                ppmax=       396.9 ns  pmed=       396.9 ns  ticks=    662.0  rate=1668  {'stack_bytes': 0, 'used_regs': 16, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'stat_part', 'I': 2}
+  M/simt/g1/load/b1024_none                    ppmax=       473.4 ns  pmed=       473.4 ns  ticks=    786.0  rate=1660  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'none', 'I': 2}
+  M/simt/g1/load/b1024_dyn                     ppmax=       485.1 ns  pmed=       485.1 ns  ticks=    805.5  rate=1660  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'dyn', 'I': 2}
+  M/simt/g1/load/b1024_dyn_other               ppmax=       490.9 ns  pmed=       490.9 ns  ticks=    815.0  rate=1660  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'dyn_other', 'I': 2}
+  M/simt/g1/load/b1024_stat_full               ppmax=       484.2 ns  pmed=       484.2 ns  ticks=    804.0  rate=1660  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'stat_full', 'I': 2}
+  M/simt/g1/load/b1024_stat_part               ppmax=       467.7 ns  pmed=       467.7 ns  ticks=    776.5  rate=1660  {'stack_bytes': 0, 'used_regs': 16, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'stat_part', 'I': 2}
+  M/simt/g1/load/b4096_none                    ppmax=       611.3 ns  pmed=       611.3 ns  ticks=   1015.0  rate=1660  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'none', 'I': 8}
+  M/simt/g1/load/b4096_dyn                     ppmax=      1017.5 ns  pmed=      1017.5 ns  ticks=   1689.5  rate=1660  {'stack_bytes': 0, 'used_regs': 40, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn', 'I': 8}
+  M/simt/g1/load/b4096_dyn_other               ppmax=      1047.0 ns  pmed=      1047.0 ns  ticks=   1738.5  rate=1660  {'stack_bytes': 0, 'used_regs': 40, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn_other', 'I': 8}
+  M/simt/g1/load/b4096_stat_full               ppmax=       602.3 ns  pmed=       602.3 ns  ticks=   1000.0  rate=1660  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_full', 'I': 8}
+  M/simt/g1/load/b4096_stat_part               ppmax=       563.7 ns  pmed=       563.7 ns  ticks=    936.0  rate=1660  {'stack_bytes': 0, 'used_regs': 18, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_part', 'I': 8}
+  M/simt/g1/load/b16384_none                   ppmax=      1243.0 ns  pmed=      1243.0 ns  ticks=   2054.5  rate=1653  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'none', 'I': 8}
+  M/simt/g1/load/b16384_dyn                    ppmax=      1628.1 ns  pmed=      1628.1 ns  ticks=   2691.0  rate=1653  {'stack_bytes': 0, 'used_regs': 40, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn', 'I': 8}
+  M/simt/g1/load/b16384_dyn_other              ppmax=      1581.8 ns  pmed=      1581.8 ns  ticks=   2614.5  rate=1653  {'stack_bytes': 0, 'used_regs': 40, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn_other', 'I': 8}
+  M/simt/g1/load/b16384_stat_full              ppmax=      1246.4 ns  pmed=      1246.4 ns  ticks=   2060.0  rate=1653  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_full', 'I': 8}
+  M/simt/g1/load/b16384_stat_part              ppmax=       926.0 ns  pmed=       926.0 ns  ticks=   1530.5  rate=1653  {'stack_bytes': 0, 'used_regs': 18, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part', 'I': 8}
+  X/simt/g1/load/b2048_none                    ppmax=       522.2 ns  pmed=       522.2 ns  ticks=    867.0  rate=1660  {'stack_bytes': 0, 'used_regs': 16, 'op': 'load', 'bytes': 2048, 'elements': 512, 'mask': 'none', 'I': 4}
+  X/simt/g1/load/b4096_none                    ppmax=       579.9 ns  pmed=       579.9 ns  ticks=    958.5  rate=1653  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'none', 'I': 2}
+  X/simt/g1/load/b16384_stat_part4             ppmax=       744.5 ns  pmed=       744.5 ns  ticks=   1230.5  rate=1653  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part4', 'I': 8}
+  M/simt/g1/store/b256_none                    ppmax=       116.0 ns  pmed=       116.0 ns  ticks=    193.5  rate=1668  {'stack_bytes': 0, 'used_regs': 26, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'none', 'I': 2}
+  M/simt/g1/store/b256_dyn                     ppmax=       355.9 ns  pmed=       355.9 ns  ticks=    593.5  rate=1668  {'stack_bytes': 0, 'used_regs': 28, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'dyn', 'I': 2}
+  M/simt/g1/store/b256_stat_full               ppmax=       163.1 ns  pmed=       163.1 ns  ticks=    272.0  rate=1668  {'stack_bytes': 0, 'used_regs': 25, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'stat_full', 'I': 2}
+  M/simt/g1/store/b256_stat_part               ppmax=       151.1 ns  pmed=       151.1 ns  ticks=    252.0  rate=1668  {'stack_bytes': 0, 'used_regs': 24, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'stat_part', 'I': 2}
+  M/simt/g1/store/b1024_none                   ppmax=       366.5 ns  pmed=       366.5 ns  ticks=    608.5  rate=1660  {'stack_bytes': 0, 'used_regs': 28, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'none', 'I': 2}
+  M/simt/g1/store/b1024_dyn                    ppmax=       596.2 ns  pmed=       596.2 ns  ticks=    990.0  rate=1660  {'stack_bytes': 0, 'used_regs': 31, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'dyn', 'I': 2}
+  M/simt/g1/store/b1024_stat_full              ppmax=       360.8 ns  pmed=       360.8 ns  ticks=    599.0  rate=1660  {'stack_bytes': 0, 'used_regs': 28, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'stat_full', 'I': 2}
+  M/simt/g1/store/b1024_stat_part              ppmax=       348.7 ns  pmed=       348.7 ns  ticks=    579.0  rate=1660  {'stack_bytes': 0, 'used_regs': 28, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'stat_part', 'I': 2}
+  M/simt/g1/store/b4096_none                   ppmax=       683.9 ns  pmed=       683.9 ns  ticks=   1135.5  rate=1660  {'stack_bytes': 0, 'used_regs': 42, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'none', 'I': 8}
+  M/simt/g1/store/b4096_dyn                    ppmax=       655.3 ns  pmed=       655.3 ns  ticks=   1088.0  rate=1660  {'stack_bytes': 0, 'used_regs': 43, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn', 'I': 8}
+  M/simt/g1/store/b4096_stat_full              ppmax=       668.2 ns  pmed=       668.2 ns  ticks=   1109.5  rate=1660  {'stack_bytes': 0, 'used_regs': 42, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_full', 'I': 8}
+  M/simt/g1/store/b4096_stat_part              ppmax=       657.7 ns  pmed=       657.7 ns  ticks=   1092.0  rate=1660  {'stack_bytes': 0, 'used_regs': 36, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_part', 'I': 8}
+  M/simt/g1/store/b16384_none                  ppmax=      1081.2 ns  pmed=      1081.2 ns  ticks=   1787.0  rate=1653  {'stack_bytes': 0, 'used_regs': 38, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'none', 'I': 8}
+  M/simt/g1/store/b16384_dyn                   ppmax=      1475.4 ns  pmed=      1475.4 ns  ticks=   2438.5  rate=1653  {'stack_bytes': 0, 'used_regs': 43, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn', 'I': 8}
+  M/simt/g1/store/b16384_stat_full             ppmax=      1107.2 ns  pmed=      1107.2 ns  ticks=   1830.0  rate=1653  {'stack_bytes': 0, 'used_regs': 38, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_full', 'I': 8}
+  M/simt/g1/store/b16384_stat_part             ppmax=       752.0 ns  pmed=       752.0 ns  ticks=   1243.0  rate=1653  {'stack_bytes': 0, 'used_regs': 36, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part', 'I': 8}
+  X/simt/g1/store/b2048_none                   ppmax=       637.8 ns  pmed=       637.8 ns  ticks=   1059.0  rate=1660  {'stack_bytes': 0, 'used_regs': 32, 'op': 'store', 'bytes': 2048, 'elements': 512, 'mask': 'none', 'I': 4}
+  X/simt/g1/store/b4096_none                   ppmax=       522.1 ns  pmed=       522.1 ns  ticks=    863.0  rate=1653  {'stack_bytes': 0, 'used_regs': 28, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'none', 'I': 2}
+  X/simt/g1/store/b16384_stat_part4            ppmax=       772.6 ns  pmed=       772.6 ns  ticks=   1277.0  rate=1653  {'stack_bytes': 0, 'used_regs': 36, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part4', 'I': 8}
+  M/simd/g1/load/b256_none                     ppmax=       345.0 ns  pmed=       345.0 ns  ticks=    345.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'none'}
+  M/simd/g1/load/b256_dyn                      ppmax=       345.5 ns  pmed=       345.5 ns  ticks=    345.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'dyn'}
+  M/simd/g1/load/b256_dyn_other                ppmax=       227.0 ns  pmed=       227.0 ns  ticks=    227.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'dyn_other'}
+  M/simd/g1/load/b256_stat_full                ppmax=       220.5 ns  pmed=       220.5 ns  ticks=    220.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'stat_full'}
+  M/simd/g1/load/b256_stat_part                ppmax=       258.0 ns  pmed=       258.0 ns  ticks=    258.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'stat_part'}
+  M/simd/g1/load/b1024_none                    ppmax=       382.5 ns  pmed=       382.5 ns  ticks=    382.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'none'}
+  M/simd/g1/load/b1024_dyn                     ppmax=       378.5 ns  pmed=       378.5 ns  ticks=    378.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'dyn'}
+  M/simd/g1/load/b1024_dyn_other               ppmax=       381.5 ns  pmed=       381.5 ns  ticks=    381.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'dyn_other'}
+  M/simd/g1/load/b1024_stat_full               ppmax=       395.5 ns  pmed=       395.5 ns  ticks=    395.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'stat_full'}
+  M/simd/g1/load/b1024_stat_part               ppmax=       285.5 ns  pmed=       285.5 ns  ticks=    285.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'stat_part'}
+  M/simd/g1/load/b4096_none                    ppmax=       404.5 ns  pmed=       404.5 ns  ticks=    404.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'none'}
+  M/simd/g1/load/b4096_dyn                     ppmax=       417.5 ns  pmed=       417.5 ns  ticks=    417.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn'}
+  M/simd/g1/load/b4096_dyn_other               ppmax=       417.0 ns  pmed=       417.0 ns  ticks=    417.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn_other'}
+  M/simd/g1/load/b4096_stat_full               ppmax=       394.0 ns  pmed=       394.0 ns  ticks=    394.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_full'}
+  M/simd/g1/load/b4096_stat_part               ppmax=       426.5 ns  pmed=       426.5 ns  ticks=    426.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_part'}
+  M/simd/g1/load/b16384_none                   ppmax=       461.5 ns  pmed=       461.5 ns  ticks=    461.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'none'}
+  M/simd/g1/load/b16384_dyn                    ppmax=       487.0 ns  pmed=       487.0 ns  ticks=    487.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn'}
+  M/simd/g1/load/b16384_dyn_other              ppmax=       499.0 ns  pmed=       499.0 ns  ticks=    499.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn_other'}
+  M/simd/g1/load/b16384_stat_full              ppmax=       484.5 ns  pmed=       484.5 ns  ticks=    484.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_full'}
+  M/simd/g1/load/b16384_stat_part              ppmax=       506.0 ns  pmed=       506.0 ns  ticks=    506.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part'}
+  X/simd/g1/load/b2048_none                    ppmax=       379.5 ns  pmed=       379.5 ns  ticks=    379.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 2048, 'elements': 512, 'mask': 'none'}
+  X/simd/g1/load/b4096_none                    ppmax=       410.0 ns  pmed=       410.0 ns  ticks=    410.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'none'}
+  X/simd/g1/load/b16384_stat_part4             ppmax=       500.0 ns  pmed=       500.0 ns  ticks=    500.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part4'}
+  M/simd/g1/store/b256_none                    ppmax=       222.5 ns  pmed=       222.5 ns  ticks=    222.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'none'}
+  M/simd/g1/store/b256_dyn                     ppmax=       211.0 ns  pmed=       211.0 ns  ticks=    211.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'dyn'}
+  M/simd/g1/store/b256_stat_full               ppmax=       228.5 ns  pmed=       228.5 ns  ticks=    228.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'stat_full'}
+  M/simd/g1/store/b256_stat_part               ppmax=       221.5 ns  pmed=       221.5 ns  ticks=    221.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'stat_part'}
+  M/simd/g1/store/b1024_none                   ppmax=       312.5 ns  pmed=       312.5 ns  ticks=    312.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'none'}
+  M/simd/g1/store/b1024_dyn                    ppmax=       315.0 ns  pmed=       315.0 ns  ticks=    315.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'dyn'}
+  M/simd/g1/store/b1024_stat_full              ppmax=       337.5 ns  pmed=       337.5 ns  ticks=    337.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'stat_full'}
+  M/simd/g1/store/b1024_stat_part              ppmax=       207.5 ns  pmed=       207.5 ns  ticks=    207.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'stat_part'}
+  M/simd/g1/store/b4096_none                   ppmax=       411.5 ns  pmed=       411.5 ns  ticks=    411.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'none'}
+  M/simd/g1/store/b4096_dyn                    ppmax=       405.0 ns  pmed=       405.0 ns  ticks=    405.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn'}
+  M/simd/g1/store/b4096_stat_full              ppmax=       411.5 ns  pmed=       411.5 ns  ticks=    411.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_full'}
+  M/simd/g1/store/b4096_stat_part              ppmax=       404.0 ns  pmed=       404.0 ns  ticks=    404.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_part'}
+  M/simd/g1/store/b16384_none                  ppmax=       682.5 ns  pmed=       682.5 ns  ticks=    682.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'none'}
+  M/simd/g1/store/b16384_dyn                   ppmax=       664.0 ns  pmed=       664.0 ns  ticks=    664.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn'}
+  M/simd/g1/store/b16384_stat_full             ppmax=       674.5 ns  pmed=       674.5 ns  ticks=    674.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_full'}
+  M/simd/g1/store/b16384_stat_part             ppmax=       658.0 ns  pmed=       658.0 ns  ticks=    658.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part'}
+  X/simd/g1/store/b2048_none                   ppmax=       344.0 ns  pmed=       344.0 ns  ticks=    344.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 2048, 'elements': 512, 'mask': 'none'}
+  X/simd/g1/store/b4096_none                   ppmax=       422.5 ns  pmed=       422.5 ns  ticks=    422.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'none'}
+  X/simd/g1/store/b16384_stat_part4            ppmax=       655.5 ns  pmed=       655.5 ns  ticks=    655.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part4'}
+[2026-11-27 10:28:29] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:28:29] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:28:29] [WARNING] [319488] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:28:30] [INFO] [324943] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_uiltt061/c00946898_319488_20261127102829096_ascend_pt
+|/-[2026-11-27 10:28:32] [INFO] [324952] profiler.py: CANN profiling data parsed in a total time of 0:00:02.070927
+\[2026-11-27 10:28:33] [INFO] [324943] profiler.py: All profiling data parsed in a total time of 0:00:03.121090
+[2026-11-27 10:28:34] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:28:34] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:28:35] [WARNING] [319488] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:28:35] [INFO] [325299] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_39c4dsi8/c00946898_319488_20261127102834992_ascend_pt
+|/-[2026-11-27 10:28:37] [INFO] [325308] profiler.py: CANN profiling data parsed in a total time of 0:00:02.036938
+\[2026-11-27 10:28:38] [INFO] [325299] profiler.py: All profiling data parsed in a total time of 0:00:03.150063
+[2026-11-27 10:28:39] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:28:39] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:28:39] [WARNING] [319488] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:28:40] [INFO] [325562] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_nypz8kjl/c00946898_319488_20261127102839639_ascend_pt
+|/-[2026-11-27 10:28:43] [INFO] [325571] profiler.py: CANN profiling data parsed in a total time of 0:00:02.040521
+[2026-11-27 10:28:44] [INFO] [325562] profiler.py: All profiling data parsed in a total time of 0:00:03.194854
+[2026-11-27 10:28:44] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:28:44] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:28:44] [WARNING] [319488] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:28:44] [INFO] [325825] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_9zu0uff5/c00946898_319488_20261127102844147_ascend_pt
+|/-[2026-11-27 10:28:46] [INFO] [325834] profiler.py: CANN profiling data parsed in a total time of 0:00:02.040297
+\[2026-11-27 10:28:48] [INFO] [325825] profiler.py: All profiling data parsed in a total time of 0:00:03.234785
+[2026-11-27 10:28:48] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:28:48] [WARNING] [319488] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:28:48] [WARNING] [319488] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:28:49] [INFO] [326088] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_5qdwhmno/c00946898_319488_20261127102848885_ascend_pt
+|/-[2026-11-27 10:28:51] [INFO] [326097] profiler.py: CANN profiling data parsed in a total time of 0:00:02.085870
+\[2026-11-27 10:28:52] [INFO] [326088] profiler.py: All profiling data parsed in a total time of 0:00:03.176377
+[FAIL] calibrate_rate(store, grid=1, num_warps=16): RuntimeError: rate kernel did not write TIME (op=store, rounds=1)
+[FAIL] s02_mask/M/simt/g1/load/b256_none: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b256_dyn: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b256_dyn_other: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b256_stat_full: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b256_stat_part: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b1024_none: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b1024_dyn: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b1024_dyn_other: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b1024_stat_full: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b1024_stat_part: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b4096_none: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b4096_dyn: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b4096_dyn_other: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b4096_stat_full: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b4096_stat_part: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b16384_none: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b16384_dyn: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b16384_dyn_other: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b16384_stat_full: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/load/b16384_stat_part: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/X/simt/g1/load/b2048_none: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/X/simt/g1/load/b4096_none: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/X/simt/g1/load/b16384_stat_part4: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/store/b256_none: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/store/b256_dyn: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/store/b256_stat_full: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/store/b256_stat_part: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/store/b1024_none: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+[FAIL] s02_mask/M/simt/g1/store/b1024_dyn: RuntimeError <- RuntimeError: kernel did not write every TIME slot
+  M/simt/g1/store/b1024_stat_full              ppmax=       348.7 ns  pmed=       348.7 ns  ticks=    579.5  rate=1662  {'stack_bytes': 0, 'used_regs': 28, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'stat_full', 'I': 2}
+  M/simt/g1/store/b1024_stat_part              ppmax=       358.9 ns  pmed=       358.9 ns  ticks=    596.5  rate=1662  {'stack_bytes': 0, 'used_regs': 28, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'stat_part', 'I': 2}
+  M/simt/g1/store/b4096_none                   ppmax=       675.1 ns  pmed=       675.1 ns  ticks=   1122.0  rate=1662  {'stack_bytes': 0, 'used_regs': 42, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'none', 'I': 8}
+  M/simt/g1/store/b4096_dyn                    ppmax=       722.4 ns  pmed=       722.4 ns  ticks=   1200.5  rate=1662  {'stack_bytes': 0, 'used_regs': 43, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn', 'I': 8}
+  M/simt/g1/store/b4096_stat_full              ppmax=       660.1 ns  pmed=       660.1 ns  ticks=   1097.0  rate=1662  {'stack_bytes': 0, 'used_regs': 42, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_full', 'I': 8}
+  M/simt/g1/store/b4096_stat_part              ppmax=       636.3 ns  pmed=       636.3 ns  ticks=   1057.5  rate=1662  {'stack_bytes': 0, 'used_regs': 36, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_part', 'I': 8}
+  M/simt/g1/store/b16384_none                  ppmax=      1114.2 ns  pmed=      1114.2 ns  ticks=   1839.0  rate=1651  {'stack_bytes': 0, 'used_regs': 38, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'none', 'I': 8}
+  M/simt/g1/store/b16384_dyn                   ppmax=      1512.6 ns  pmed=      1512.6 ns  ticks=   2496.5  rate=1651  {'stack_bytes': 0, 'used_regs': 43, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn', 'I': 8}
+  M/simt/g1/store/b16384_stat_full             ppmax=      1101.5 ns  pmed=      1101.5 ns  ticks=   1818.0  rate=1651  {'stack_bytes': 0, 'used_regs': 38, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_full', 'I': 8}
+  M/simt/g1/store/b16384_stat_part             ppmax=       847.3 ns  pmed=       847.3 ns  ticks=   1398.5  rate=1651  {'stack_bytes': 0, 'used_regs': 36, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part', 'I': 8}
+  X/simt/g1/store/b2048_none                   ppmax=       631.8 ns  pmed=       631.8 ns  ticks=   1050.0  rate=1662  {'stack_bytes': 0, 'used_regs': 32, 'op': 'store', 'bytes': 2048, 'elements': 512, 'mask': 'none', 'I': 4}
+  X/simt/g1/store/b4096_none                   ppmax=       515.6 ns  pmed=       515.6 ns  ticks=    851.0  rate=1651  {'stack_bytes': 0, 'used_regs': 28, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'none', 'I': 2}
+  X/simt/g1/store/b16384_stat_part4            ppmax=       779.2 ns  pmed=       779.2 ns  ticks=   1286.0  rate=1651  {'stack_bytes': 0, 'used_regs': 36, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part4', 'I': 8}
+
+== rows by status: error=29  ok=139
+== rows with resource keyword hits: 119
+  M/simd/g1/load/b256_dyn: ['[BISHENG] SIMD VF Function properties for s02_load_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 1, MaskReg(PReg) number: 1']
+  M/simd/g1/load/b256_dyn_other: ['[BISHENG] SIMD VF Function properties for s02_load_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 1, MaskReg(PReg) number: 1']
+  M/simd/g1/load/b256_stat_part: ['[BISHENG] SIMD VF Function properties for s02_load_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 1, MaskReg(PReg) number: 1']
+  M/simd/g1/load/b1024_dyn: ['[BISHENG] SIMD VF Function properties for s02_load_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 1, MaskReg(PReg) number: 1']
+  M/simd/g1/load/b1024_dyn_other: ['[BISHENG] SIMD VF Function properties for s02_load_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 1, MaskReg(PReg) number: 1']
+  M/simd/g1/load/b1024_stat_part: ['[BISHENG] SIMD VF Function properties for s02_load_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 1, MaskReg(PReg) number: 1']
+== rows with stack_bytes > 0 (register spill): 0
+
+== rates of the last pass (CLOCK64 ticks per us; the conversion uses the load rate)
+  grid=1 num_warps=1 base=4 load: rate_med=1615.7 min=1615.7 max=1615.7 win/prof=0.848
+  grid=1 num_warps=1 base=4 store: rate_med=1657.7 min=1657.7 max=1657.7 win/prof=0.950
+  grid=1 num_warps=4 base=4 load: rate_med=1661.9 min=1661.9 max=1661.9 win/prof=0.889
+  grid=1 num_warps=4 base=4 store: rate_med=1650.8 min=1650.8 max=1650.8 win/prof=0.954
+  grid=1 num_warps=16 base=4 load: rate_med=1650.5 min=1650.5 max=1650.5 win/prof=0.894
+sanity: 55 ok rows in the last pass; simt rows are pure_simt with the clock patched, simd rows are not patched
+spill check: 0 of 13 simt ok rows spilled (stack_bytes = 0)
+
+[simd g=1 load] ppmax ticks by variant
+   bytes   W         none          dyn    dyn_other    stat_full    stat_part
+     256   -        345.0        345.5        227.0        220.5        258.0
+    1024   -        382.5        378.5        381.5        395.5        285.5
+    4096   -        410.0        417.5        417.0        394.0        426.5
+   16384   -        461.5        487.0        499.0        484.5        506.0
+
+[simd g=1 load] ppmax ns by variant
+   bytes   W         none          dyn    dyn_other    stat_full    stat_part
+     256   -        345.0        345.5        227.0        220.5        258.0
+    1024   -        382.5        378.5        381.5        395.5        285.5
+    4096   -        410.0        417.5        417.0        394.0        426.5
+   16384   -        461.5        487.0        499.0        484.5        506.0
+
+[simd g=1 load] (variant - none) / none in ppmax_ns, %
+   bytes   W    none/none     dyn/nonedyn_other/nonestat_full/nonestat_part/none
+     256   -      -100.00%       -99.86%      -134.20%      -136.09%      -125.22%
+    1024   -      -100.00%      -101.05%      -100.26%       -96.60%      -125.36%
+    4096   -      -100.00%       -98.17%       -98.29%      -103.90%       -95.98%
+   16384   -      -100.00%       -94.47%       -91.87%       -95.02%       -90.36%
+
+[simd g=1 load] bishengir stack_bytes / used_regs (SPILL = stack_bytes > 0)
+   bytes   W         none          dyn    dyn_other    stat_full    stat_part
+     256   -            -            -            -            -            -
+    1024   -            -            -            -            -            -
+    4096   -            -            -            -            -            -
+   16384   -            -            -            -            -            -
+
+[simd g=1 load] extra contrast, effective elements: masked / unmasked - 1 in ppmax_ns
+  p1: stat_part(1024, N_VALID=512), 4096 B  vs  none(512), 2048 B  ->      +12.38%
+       num_warps None / None   I (slots per thread) None / None   stack/reg            - |            -
+  p2: stat_part4(4096, N_VALID=1024), 16384 B  vs  none(1024), 4096 B  ->      +21.95%
+       num_warps None / None   I (slots per thread) None / None   stack/reg            - |            -
+
+[simd g=1 store] ppmax ticks by variant
+   bytes   W         none          dyn    stat_full    stat_part
+     256   -        222.5        211.0        228.5        221.5
+    1024   -        312.5        315.0        337.5        207.5
+    4096   -        422.5        405.0        411.5        404.0
+   16384   -        682.5        664.0        674.5        658.0
+
+[simd g=1 store] ppmax ns by variant
+   bytes   W         none          dyn    stat_full    stat_part
+     256   -        222.5        211.0        228.5        221.5
+    1024   -        312.5        315.0        337.5        207.5
+    4096   -        422.5        405.0        411.5        404.0
+   16384   -        682.5        664.0        674.5        658.0
+
+[simd g=1 store] (variant - none) / none in ppmax_ns, %
+   bytes   W    none/none     dyn/nonestat_full/nonestat_part/none
+     256   -      -100.00%      -105.17%       -97.30%      -100.45%
+    1024   -      -100.00%       -99.20%       -92.00%      -133.60%
+    4096   -      -100.00%      -104.14%      -102.60%      -104.38%
+   16384   -      -100.00%      -102.71%      -101.17%      -103.59%
+
+[simd g=1 store] bishengir stack_bytes / used_regs (SPILL = stack_bytes > 0)
+   bytes   W         none          dyn    stat_full    stat_part
+     256   -            -            -            -            -
+    1024   -            -            -            -            -
+    4096   -            -            -            -            -
+   16384   -            -            -            -            -
+
+[simd g=1 store] extra contrast, effective elements: masked / unmasked - 1 in ppmax_ns
+  p1: stat_part(1024, N_VALID=512), 4096 B  vs  none(512), 2048 B  ->      +17.44%
+       num_warps None / None   I (slots per thread) None / None   stack/reg            - |            -
+  p2: stat_part4(4096, N_VALID=1024), 16384 B  vs  none(1024), 4096 B  ->      +55.15%
+       num_warps None / None   I (slots per thread) None / None   stack/reg            - |            -
+
+[simt g=1 load base_warps=4] ppmax ticks by variant
+   bytes   W         none          dyn    dyn_other    stat_full    stat_part
+     256   1            -            -            -            -            -
+    1024   4            -            -            -            -            -
+    4096   4            -            -            -            -            -
+   16384  16            -            -            -            -            -
+
+[simt g=1 load base_warps=4] ppmax ns by variant
+   bytes   W         none          dyn    dyn_other    stat_full    stat_part
+     256   1            -            -            -            -            -
+    1024   4            -            -            -            -            -
+    4096   4            -            -            -            -            -
+   16384  16            -            -            -            -            -
+
+[simt g=1 load base_warps=4] (variant - none) / none in ppmax_ns, %
+   bytes   W    none/none     dyn/nonedyn_other/nonestat_full/nonestat_part/none
+     256   1            -            -            -            -            -
+    1024   4            -            -            -            -            -
+    4096   4            -            -            -            -            -
+   16384  16            -            -            -            -            -
+
+[simt g=1 load base_warps=4] bishengir stack_bytes / used_regs (SPILL = stack_bytes > 0)
+   bytes   W         none          dyn    dyn_other    stat_full    stat_part
+     256   1            -            -            -            -            -
+    1024   4            -            -            -            -            -
+    4096   4            -            -            -            -            -
+   16384  16            -            -            -            -            -
+
+[simt g=1 load base_warps=4] extra contrast, effective elements: masked / unmasked - 1 in ppmax_ns
+  p1: stat_part(1024, N_VALID=512), 4096 B  vs  none(512), 2048 B  ->           -
+       num_warps None / None   I (slots per thread) None / None   stack/reg            - |            -
+  p2: stat_part4(4096, N_VALID=1024), 16384 B  vs  none(1024), 4096 B  ->           -
+       num_warps None / None   I (slots per thread) None / None   stack/reg            - |            -
+
+[simt g=1 store base_warps=4] ppmax ticks by variant
+   bytes   W         none          dyn    stat_full    stat_part
+     256   1            -            -            -            -
+    1024   4            -            -        579.5        596.5
+    4096   4        851.0       1200.5       1097.0       1057.5
+   16384  16       1839.0       2496.5       1818.0       1398.5
+
+[simt g=1 store base_warps=4] ppmax ns by variant
+   bytes   W         none          dyn    stat_full    stat_part
+     256   1            -            -            -            -
+    1024   4            -            -        348.7        358.9
+    4096   4        515.6        722.4        660.1        636.3
+   16384  16       1114.2       1512.6       1101.5        847.3
+
+[simt g=1 store base_warps=4] (variant - none) / none in ppmax_ns, %
+   bytes   W    none/none     dyn/nonestat_full/nonestat_part/none
+     256   1            -            -            -            -
+    1024   4            -            -            -            -
+    4096   4      -100.00%       -59.90%       -71.98%       -76.59%
+   16384  16      -100.00%       -64.25%      -101.14%      -123.95%
+
+[simt g=1 store base_warps=4] bishengir stack_bytes / used_regs (SPILL = stack_bytes > 0)
+   bytes   W         none          dyn    stat_full    stat_part
+     256   1            -            -            -            -
+    1024   4            -            -         0/28         0/28
+    4096   4         0/28         0/43         0/42         0/36
+   16384  16         0/38         0/43         0/38         0/36
+
+[simt g=1 store base_warps=4] extra contrast, effective elements: masked / unmasked - 1 in ppmax_ns
+  p1: stat_part(1024, N_VALID=512), 4096 B  vs  none(512), 2048 B  ->       +0.71%
+       num_warps 4 / 4   I (slots per thread) 8 / 4   stack/reg         0/36 |         0/32
+  p2: stat_part4(4096, N_VALID=1024), 16384 B  vs  none(1024), 4096 B  ->      +51.12%
+       num_warps 16 / 16   I (slots per thread) 8 / 2   stack/reg         0/36 |         0/28
+
+== verdict (threshold 5%; a cell = grid x mode x base x op x bytes with none and dyn ok)
+dyn       NOT within threshold: 4 of 10 cells over (worst 40.10%)
+           grid=1 simd base=None load bytes=16384: +5.53%
+           grid=1 simd base=None store bytes=256: -5.17%
+           grid=1 simt base=4 store bytes=4096: +40.10%
+           grid=1 simt base=4 store bytes=16384: +35.75%
+dyn_other NOT within threshold: 2 of 4 cells over (worst 34.20%)
+           grid=1 simd base=None load bytes=256: -34.20%
+           grid=1 simd base=None load bytes=16384: +8.13%
+stat_full NOT within threshold: 3 of 10 cells over (worst 36.09%)
+           grid=1 simd base=None load bytes=256: -36.09%
+           grid=1 simd base=None store bytes=1024: +8.00%
+           grid=1 simt base=4 store bytes=4096: +28.02%
+stat_part NOT within threshold: 6 of 10 cells over (worst 33.60%)
+           grid=1 simd base=None load bytes=256: -25.22%
+           grid=1 simd base=None load bytes=1024: -25.36%
+           grid=1 simd base=None load bytes=16384: +9.64%
+           grid=1 simd base=None store bytes=1024: -33.60%
+           grid=1 simt base=4 store bytes=4096: +23.41%
+           grid=1 simt base=4 store bytes=16384: -23.95%
+DECISION: the dynamic all-true mask does NOT fold into no-mask
+
+== s02_mask done: ok=139 error=29 -> /root/work/ldst_runs/chain_20261127_1016/s02_mask/results/s02_mask_20261127_102853.jsonl
+END 2026-11-27 10:28:56 RC=0

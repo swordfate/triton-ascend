@@ -1,0 +1,76 @@
+# run_20261127_1019：逐格子表
+
+各遍的值取 ppmax ns（每程序窗口在各次 launch 上取中位，再在各程序上取最大）；中位 = 各遍（不含含编译的第 0 遍）的中位。simt 的格子用该遍自己的 rate 换算。
+
+| 格子（tag） | 标识字段 | 各遍 ns（从小到大）→ 中位 | 取自第几遍 | 逐 launch 的 p25 / 最小 | 私栈 / 寄存器 | 窗口内的操作 |
+|---|---|---|---|---|---|---|
+| `A/load/blk128_bf16_nv0` | mode=simd op=load dtype=bf16 bytes=256 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=128 elements=128 | p1=220.5 → **220.5** | 第 1 遍 | 215 / 208 |  | - |
+| `A/load/blk512_bf16_nv0` | mode=simd op=load dtype=bf16 bytes=1024 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=512 elements=512 | p1=372.0 → **372.0** | 第 1 遍 | 370 / 350 |  | - |
+| `A/load/blk2048_bf16_nv0` | mode=simd op=load dtype=bf16 bytes=4096 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=2048 elements=2048 | p1=432.5 → **432.5** | 第 1 遍 | 406 / 392 |  | - |
+| `A/load/blk8192_bf16_nv0` | mode=simd op=load dtype=bf16 bytes=16384 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=8192 elements=8192 | p1=459.0 → **459.0** | 第 1 遍 | 451 / 440 |  | - |
+| `A/load/blk32768_bf16_nv0` | mode=simd op=load dtype=bf16 bytes=65536 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=32768 elements=32768 | p1=778.5 → **778.5** | 第 1 遍 | 753 / 752 |  | - |
+| `A/load/blk128_fp16_nv0` | mode=simd op=load dtype=fp16 bytes=256 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=128 elements=128 | p1=351.5 → **351.5** | 第 1 遍 | 345 / 330 |  | - |
+| `A/load/blk512_fp16_nv0` | mode=simd op=load dtype=fp16 bytes=1024 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=512 elements=512 | p1=379.5 → **379.5** | 第 1 遍 | 373 / 363 |  | - |
+| `A/load/blk2048_fp16_nv0` | mode=simd op=load dtype=fp16 bytes=4096 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=2048 elements=2048 | p1=408.5 → **408.5** | 第 1 遍 | 398 / 378 |  | - |
+| `A/load/blk8192_fp16_nv0` | mode=simd op=load dtype=fp16 bytes=16384 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=8192 elements=8192 | p1=480.5 → **480.5** | 第 1 遍 | 465 / 451 |  | - |
+| `A/load/blk32768_fp16_nv0` | mode=simd op=load dtype=fp16 bytes=65536 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=32768 elements=32768 | p1=766.5 → **766.5** | 第 1 遍 | 753 / 737 |  | - |
+| `A/load/blk64_fp32_nv0` | mode=simd op=load dtype=fp32 bytes=256 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=64 elements=64 | p1=232.0 → **232.0** | 第 1 遍 | 224 / 224 |  | - |
+| `B/load/blk64_fp32_nv37` | mode=simd op=load dtype=fp32 bytes=256 group=B grid=1 num_warps=4 factor=1 n_valid=37 block=64 elements=64 | p1=384.5 → **384.5** | 第 1 遍 | 374 / 370 |  | - |
+| `Bref/load/blk64_fp32_nv0` | mode=simd op=load dtype=fp32 bytes=256 group=Bref grid=1 num_warps=4 factor=1 n_valid=0 block=64 elements=64 | p1=354.5 → **354.5** | 第 1 遍 | 345 / 333 |  | - |
+| `B/load/blk128_fp32_nv105` | mode=simd op=load dtype=fp32 bytes=512 group=B grid=1 num_warps=4 factor=1 n_valid=105 block=128 elements=128 | p1=289.0 → **289.0** | 第 1 遍 | 283 / 272 |  | - |
+| `Bref/load/blk128_fp32_nv0` | mode=simd op=load dtype=fp32 bytes=512 group=Bref grid=1 num_warps=4 factor=1 n_valid=0 block=128 elements=128 | p1=373.5 → **373.5** | 第 1 遍 | 366 / 351 |  | - |
+| `A/load/blk256_fp32_nv0` | mode=simd op=load dtype=fp32 bytes=1024 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=256 elements=256 | p1=376.5 → **376.5** | 第 1 遍 | 371 / 359 |  | - |
+| `A/load/blk1024_fp32_nv0` | mode=simd op=load dtype=fp32 bytes=4096 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=1024 elements=1024 | p1=393.0 → **393.0** | 第 1 遍 | 387 / 376 |  | - |
+| `B/load/blk1024_fp32_nv781` | mode=simd op=load dtype=fp32 bytes=4096 group=B grid=1 num_warps=4 factor=1 n_valid=781 block=1024 elements=1024 | p1=436.5 → **436.5** | 第 1 遍 | 422 / 414 |  | - |
+| `Bref/load/blk1024_fp32_nv0` | mode=simd op=load dtype=fp32 bytes=4096 group=Bref grid=1 num_warps=4 factor=1 n_valid=0 block=1024 elements=1024 | p1=394.5 → **394.5** | 第 1 遍 | 389 / 384 |  | - |
+| `A/load/blk4096_fp32_nv0` | mode=simd op=load dtype=fp32 bytes=16384 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=4096 elements=4096 | p1=468.5 → **468.5** | 第 1 遍 | 459 / 451 |  | - |
+| `B/load/blk8192_fp32_nv4625` | mode=simd op=load dtype=fp32 bytes=32768 group=B grid=1 num_warps=4 factor=1 n_valid=4625 block=8192 elements=8192 | p1=599.0 → **599.0** | 第 1 遍 | 597 / 578 |  | - |
+| `Bref/load/blk8192_fp32_nv0` | mode=simd op=load dtype=fp32 bytes=32768 group=Bref grid=1 num_warps=4 factor=1 n_valid=0 block=8192 elements=8192 | p1=583.5 → **583.5** | 第 1 遍 | 576 / 559 |  | - |
+| `A/load/blk16384_fp32_nv0` | mode=simd op=load dtype=fp32 bytes=65536 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=16384 elements=16384 | p1=755.5 → **755.5** | 第 1 遍 | 748 / 746 |  | - |
+| `B/load/blk16384_fp32_nv12000` | mode=simd op=load dtype=fp32 bytes=65536 group=B grid=1 num_warps=4 factor=1 n_valid=12000 block=16384 elements=16384 | p1=861.0 → **861.0** | 第 1 遍 | 854 / 830 |  | - |
+| `Bref/load/blk16384_fp32_nv0` | mode=simd op=load dtype=fp32 bytes=65536 group=Bref grid=1 num_warps=4 factor=1 n_valid=0 block=16384 elements=16384 | p1=809.5 → **809.5** | 第 1 遍 | 784 / 772 |  | - |
+| `A/load/blk256_int8_nv0` | mode=simd op=load dtype=int8 bytes=256 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=256 elements=256 | p1=228.0 → **228.0** | 第 1 遍 | 218 / 210 |  | - |
+| `A/load/blk1024_int8_nv0` | mode=simd op=load dtype=int8 bytes=1024 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=1024 elements=1024 | p1=370.0 → **370.0** | 第 1 遍 | 363 / 351 |  | - |
+| `A/load/blk4096_int8_nv0` | mode=simd op=load dtype=int8 bytes=4096 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=4096 elements=4096 | p1=394.5 → **394.5** | 第 1 遍 | 388 / 383 |  | - |
+| `A/load/blk16384_int8_nv0` | mode=simd op=load dtype=int8 bytes=16384 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=16384 elements=16384 | p1=481.5 → **481.5** | 第 1 遍 | 467 / 454 |  | - |
+| `A/load/blk65536_int8_nv0` | mode=simd op=load dtype=int8 bytes=65536 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=65536 elements=65536 | p1=750.0 → **750.0** | 第 1 遍 | 742 / 732 |  | - |
+| `A/load/blk32_int64_nv0` | mode=simd op=load dtype=int64 bytes=256 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=32 elements=32 | p1=347.5 → **347.5** | 第 1 遍 | 338 / 333 |  | - |
+| `A/load/blk128_int64_nv0` | mode=simd op=load dtype=int64 bytes=1024 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=128 elements=128 | p1=386.0 → **386.0** | 第 1 遍 | 366 / 362 |  | - |
+| `A/load/blk512_int64_nv0` | mode=simd op=load dtype=int64 bytes=4096 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=512 elements=512 | p1=395.5 → **395.5** | 第 1 遍 | 389 / 376 |  | - |
+| `A/load/blk2048_int64_nv0` | mode=simd op=load dtype=int64 bytes=16384 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=2048 elements=2048 | p1=463.0 → **463.0** | 第 1 遍 | 456 / 445 |  | - |
+| `A/load/blk8192_int64_nv0` | mode=simd op=load dtype=int64 bytes=65536 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=8192 elements=8192 | p1=743.5 → **743.5** | 第 1 遍 | 739 / 732 |  | - |
+| `A/store/blk128_bf16_nv0` | mode=simd op=store dtype=bf16 bytes=256 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=128 elements=128 | p1=240.0 → **240.0** | 第 1 遍 | 182 / 174 |  | - |
+| `A/store/blk512_bf16_nv0` | mode=simd op=store dtype=bf16 bytes=1024 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=512 elements=512 | p1=361.5 → **361.5** | 第 1 遍 | 355 / 345 |  | - |
+| `A/store/blk2048_bf16_nv0` | mode=simd op=store dtype=bf16 bytes=4096 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=2048 elements=2048 | p1=532.5 → **532.5** | 第 1 遍 | 524 / 515 |  | - |
+| `A/store/blk8192_bf16_nv0` | mode=simd op=store dtype=bf16 bytes=16384 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=8192 elements=8192 | p1=1221.5 → **1221.5** | 第 1 遍 | 1186 / 1174 |  | - |
+| `A/store/blk32768_bf16_nv0` | mode=simd op=store dtype=bf16 bytes=65536 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=32768 elements=32768 | p1=4080.0 → **4080.0** | 第 1 遍 | 3961 / 3954 |  | - |
+| `A/store/blk128_fp16_nv0` | mode=simd op=store dtype=fp16 bytes=256 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=128 elements=128 | p1=238.0 → **238.0** | 第 1 遍 | 181 / 174 |  | - |
+| `A/store/blk512_fp16_nv0` | mode=simd op=store dtype=fp16 bytes=1024 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=512 elements=512 | p1=362.0 → **362.0** | 第 1 遍 | 349 / 345 |  | - |
+| `A/store/blk2048_fp16_nv0` | mode=simd op=store dtype=fp16 bytes=4096 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=2048 elements=2048 | p1=530.0 → **530.0** | 第 1 遍 | 527 / 514 |  | - |
+| `A/store/blk8192_fp16_nv0` | mode=simd op=store dtype=fp16 bytes=16384 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=8192 elements=8192 | p1=1214.0 → **1214.0** | 第 1 遍 | 1181 / 1179 |  | - |
+| `A/store/blk32768_fp16_nv0` | mode=simd op=store dtype=fp16 bytes=65536 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=32768 elements=32768 | p1=4075.5 → **4075.5** | 第 1 遍 | 3950 / 3943 |  | - |
+| `A/store/blk64_fp32_nv0` | mode=simd op=store dtype=fp32 bytes=256 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=64 elements=64 | p1=226.5 → **226.5** | 第 1 遍 | 176 / 161 |  | - |
+| `B/store/blk64_fp32_nv37` | mode=simd op=store dtype=fp32 bytes=256 group=B grid=1 num_warps=4 factor=1 n_valid=37 block=64 elements=64 | p1=236.5 → **236.5** | 第 1 遍 | 178 / 171 |  | - |
+| `Bref/store/blk64_fp32_nv0` | mode=simd op=store dtype=fp32 bytes=256 group=Bref grid=1 num_warps=4 factor=1 n_valid=0 block=64 elements=64 | p1=275.0 → **275.0** | 第 1 遍 | 175 / 165 |  | - |
+| `B/store/blk128_fp32_nv105` | mode=simd op=store dtype=fp32 bytes=512 group=B grid=1 num_warps=4 factor=1 n_valid=105 block=128 elements=128 | p1=315.5 → **315.5** | 第 1 遍 | 206 / 194 |  | - |
+| `Bref/store/blk128_fp32_nv0` | mode=simd op=store dtype=fp32 bytes=512 group=Bref grid=1 num_warps=4 factor=1 n_valid=0 block=128 elements=128 | p1=242.5 → **242.5** | 第 1 遍 | 185 / 172 |  | - |
+| `A/store/blk256_fp32_nv0` | mode=simd op=store dtype=fp32 bytes=1024 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=256 elements=256 | p1=319.5 → **319.5** | 第 1 遍 | 317 / 310 |  | - |
+| `A/store/blk1024_fp32_nv0` | mode=simd op=store dtype=fp32 bytes=4096 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=1024 elements=1024 | p1=409.0 → **409.0** | 第 1 遍 | 399 / 396 |  | - |
+| `B/store/blk1024_fp32_nv781` | mode=simd op=store dtype=fp32 bytes=4096 group=B grid=1 num_warps=4 factor=1 n_valid=781 block=1024 elements=1024 | p1=427.5 → **427.5** | 第 1 遍 | 422 / 415 |  | - |
+| `Bref/store/blk1024_fp32_nv0` | mode=simd op=store dtype=fp32 bytes=4096 group=Bref grid=1 num_warps=4 factor=1 n_valid=0 block=1024 elements=1024 | p1=415.5 → **415.5** | 第 1 遍 | 405 / 395 |  | - |
+| `A/store/blk4096_fp32_nv0` | mode=simd op=store dtype=fp32 bytes=16384 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=4096 elements=4096 | p1=671.5 → **671.5** | 第 1 遍 | 664 / 663 |  | - |
+| `B/store/blk8192_fp32_nv4625` | mode=simd op=store dtype=fp32 bytes=32768 group=B grid=1 num_warps=4 factor=1 n_valid=4625 block=8192 elements=8192 | p1=1168.5 → **1168.5** | 第 1 遍 | 1155 / 1131 |  | - |
+| `Bref/store/blk8192_fp32_nv0` | mode=simd op=store dtype=fp32 bytes=32768 group=Bref grid=1 num_warps=4 factor=1 n_valid=0 block=8192 elements=8192 | p1=1223.5 → **1223.5** | 第 1 遍 | 1213 / 1194 |  | - |
+| `A/store/blk16384_fp32_nv0` | mode=simd op=store dtype=fp32 bytes=65536 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=16384 elements=16384 | p1=2199.5 → **2199.5** | 第 1 遍 | 2183 / 2169 |  | - |
+| `B/store/blk16384_fp32_nv12000` | mode=simd op=store dtype=fp32 bytes=65536 group=B grid=1 num_warps=4 factor=1 n_valid=12000 block=16384 elements=16384 | p1=2123.0 → **2123.0** | 第 1 遍 | 2105 / 2082 |  | - |
+| `Bref/store/blk16384_fp32_nv0` | mode=simd op=store dtype=fp32 bytes=65536 group=Bref grid=1 num_warps=4 factor=1 n_valid=0 block=16384 elements=16384 | p1=2186.0 → **2186.0** | 第 1 遍 | 2168 / 2154 |  | - |
+| `A/store/blk256_int8_nv0` | mode=simd op=store dtype=int8 bytes=256 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=256 elements=256 | p1=141.5 → **141.5** | 第 1 遍 | 79 / 72 |  | - |
+| `A/store/blk1024_int8_nv0` | mode=simd op=store dtype=int8 bytes=1024 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=1024 elements=1024 | p1=209.0 → **209.0** | 第 1 遍 | 202 / 194 |  | - |
+| `A/store/blk4096_int8_nv0` | mode=simd op=store dtype=int8 bytes=4096 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=4096 elements=4096 | p1=216.5 → **216.5** | 第 1 遍 | 207 / 197 |  | - |
+| `A/store/blk16384_int8_nv0` | mode=simd op=store dtype=int8 bytes=16384 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=16384 elements=16384 | p1=244.0 → **244.0** | 第 1 遍 | 238 / 236 |  | - |
+| `A/store/blk65536_int8_nv0` | mode=simd op=store dtype=int8 bytes=65536 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=65536 elements=65536 | p1=467.5 → **467.5** | 第 1 遍 | 461 / 451 |  | - |
+| `A/store/blk32_int64_nv0` | mode=simd op=store dtype=int64 bytes=256 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=32 elements=32 | p1=150.0 → **150.0** | 第 1 遍 | 95 / 77 |  | - |
+| `A/store/blk128_int64_nv0` | mode=simd op=store dtype=int64 bytes=1024 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=128 elements=128 | p1=214.0 → **214.0** | 第 1 遍 | 205 / 194 |  | - |
+| `A/store/blk512_int64_nv0` | mode=simd op=store dtype=int64 bytes=4096 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=512 elements=512 | p1=217.5 → **217.5** | 第 1 遍 | 210 / 207 |  | - |
+| `A/store/blk2048_int64_nv0` | mode=simd op=store dtype=int64 bytes=16384 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=2048 elements=2048 | p1=243.0 → **243.0** | 第 1 遍 | 237 / 233 |  | - |
+| `A/store/blk8192_int64_nv0` | mode=simd op=store dtype=int64 bytes=65536 group=A grid=1 num_warps=4 factor=1 n_valid=0 block=8192 elements=8192 | p1=474.5 → **474.5** | 第 1 遍 | 465 / 463 |  | - |

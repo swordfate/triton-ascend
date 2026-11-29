@@ -1,0 +1,29 @@
+{
+ "exp": "diag_mask_dma",
+ "run": "diag_mask_dma_20261127_1938",
+ "label": "reference",
+ "harness": "D",
+ "note": "S1 B 组 kernel 的 IR 对照：带静态 mask 的 load 仍是一条整块 memref.copy（经 subview 限制到有效长度），没有改走逐元素路径；非规整长度的读搬运有额外代价",
+ "host": null,
+ "card": 1,
+ "start": "2026-11-27 19:38:43",
+ "end": {
+  "time": "2026-11-27 19:39:07",
+  "rc": 0
+ },
+ "command": "common/diag_mask_dma.py --out-dir /root/work/ldst_runs/diag2_20261127/mask_dma",
+ "script": "common/diag_mask_dma.py",
+ "args": "--out-dir /root/work/ldst_runs/diag2_20261127/mask_dma",
+ "passes": null,
+ "result_time": null,
+ "n_launch": null,
+ "residency": null,
+ "status_counts": {},
+ "n_rows": 0,
+ "n_cells": 0,
+ "result_file": null,
+ "source_dir": "/root/work/ldst_runs/diag2_20261127/mask_dma",
+ "extra": [
+  "/root/work/ldst_runs/diag2_20261127/mask_dma:ir"
+ ]
+}

@@ -1,0 +1,51 @@
+START 2026-11-27 14:11:40 card=2 script=common/diag_dtype_pool.py args=--out-dir /root/work/ldst_runs/extra_20261127_1408/diag2
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== diag_dtype_pool == host=c00946898 device=0 time=2026-11-27 14:11:44 residency=cold n_launch=10 quick=False passes=4 dry_run=False
+[2026-11-27 14:11:50] [WARNING] [562146] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 14:11:50] [WARNING] [562146] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 14:11:50] [WARNING] [562146] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 14:11:51] [INFO] [562248] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_7bv1b17r/c00946898_562146_20261127141150232_ascend_pt
+|/-[2026-11-27 14:11:53] [INFO] [562257] profiler.py: CANN profiling data parsed in a total time of 0:00:02.266882
+[2026-11-27 14:11:54] [INFO] [562248] profiler.py: All profiling data parsed in a total time of 0:00:03.203360
+
+[fp16/bf16 simt load，每程序 4096B，num_warps=8；各组合 12 次的中位数，ns]
+   fp16  读 pool_fp16   中位   561.7   [最小   529.0，最大   737.9]
+   bf16  读 pool_fp16   中位   363.8   [最小   352.5，最大   373.2]
+   fp16  读 pool_bf16   中位   580.3   [最小   544.3，最大   586.4]
+   bf16  读 pool_bf16   中位   362.2   [最小   351.8，最大   372.6]
+   同一段内存：fp16/bf16 = 1.544（fp16 池）、1.602（bf16 池）；同一个 dtype 换池：fp16 0.968、bf16 1.004
+
+[fp16/bf16 simt load，每程序 16384B，num_warps=8；各组合 12 次的中位数，ns]
+   fp16  读 pool_fp16   中位   841.4   [最小   832.6，最大   937.0]
+   bf16  读 pool_fp16   中位   966.0   [最小   959.6，最大   968.8]
+   fp16  读 pool_bf16   中位   839.9   [最小   835.0，最大   877.2]
+   bf16  读 pool_bf16   中位   964.8   [最小   960.8，最大   969.4]
+   同一段内存：fp16/bf16 = 0.871（fp16 池）、0.871（bf16 池）；同一个 dtype 换池：fp16 1.002、bf16 1.001
+[2026-11-27 14:12:07] [WARNING] [562146] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 14:12:07] [WARNING] [562146] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 14:12:07] [WARNING] [562146] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 14:12:08] [INFO] [562707] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_jiw5kkhp/c00946898_562146_20261127141207489_ascend_pt
+|/-[2026-11-27 14:12:10] [INFO] [562716] profiler.py: CANN profiling data parsed in a total time of 0:00:02.153329
+[2026-11-27 14:12:10] [INFO] [562707] profiler.py: All profiling data parsed in a total time of 0:00:02.899458
+
+[fp16/bf16 simt load，每程序 4096B，num_warps=16；各组合 12 次的中位数，ns]
+   fp16  读 pool_fp16   中位   560.9   [最小   524.5，最大   668.2]
+   bf16  读 pool_fp16   中位   352.0   [最小   338.4，最大   360.2]
+   fp16  读 pool_bf16   中位   553.6   [最小   537.8，最大   591.8]
+   bf16  读 pool_bf16   中位   349.6   [最小   333.5，最大   359.0]
+   同一段内存：fp16/bf16 = 1.593（fp16 池）、1.584（bf16 池）；同一个 dtype 换池：fp16 1.013、bf16 1.007
+
+[fp16/bf16 simt load，每程序 16384B，num_warps=16；各组合 12 次的中位数，ns]
+   fp16  读 pool_fp16   中位   838.3   [最小   826.5，最大   935.0]
+   bf16  读 pool_fp16   中位   955.6   [最小   954.4，最大   956.8]
+   fp16  读 pool_bf16   中位   843.5   [最小   824.7，最大   935.0]
+   bf16  读 pool_bf16   中位   955.6   [最小   954.4，最大   956.2]
+   同一段内存：fp16/bf16 = 0.877（fp16 池）、0.883（bf16 池）；同一个 dtype 换池：fp16 0.994、bf16 1.000
+
+== diag_dtype_pool done: ok=16 error=0 -> /root/work/ldst_runs/extra_20261127_1408/diag2/results/diag_dtype_pool_20261127_141221.jsonl
+END 2026-11-27 14:12:24 RC=0

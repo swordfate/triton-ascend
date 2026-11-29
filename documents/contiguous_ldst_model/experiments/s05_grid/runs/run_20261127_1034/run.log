@@ -1,0 +1,391 @@
+START 2026-11-27 10:34:42 card=2 script=s05_grid/s05_grid.py args=--out-dir /root/work/ldst_runs/chain_20261127_1016/s05_grid
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== s05 == host=c00946898 device=0 time=2026-11-27 10:34:54 residency=cold n_launch=10 quick=False passes=2 dry_run=False
+变体 126 个；测量 2 遍
+[2026-11-27 10:35:00] [WARNING] [334410] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:35:00] [WARNING] [334410] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:35:00] [WARNING] [334410] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:35:01] [INFO] [334620] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_1byr357p/c00946898_334410_20261127103500516_ascend_pt
+|/-[2026-11-27 10:35:04] [INFO] [334629] profiler.py: CANN profiling data parsed in a total time of 0:00:02.103410
+\[2026-11-27 10:35:05] [INFO] [334620] profiler.py: All profiling data parsed in a total time of 0:00:04.262432
+  [rate pass=0] g=1 load: med=1644.4 min=1644.4 max=1644.4 win/prof=0.897
+[2026-11-27 10:35:09] [WARNING] [334410] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:35:09] [WARNING] [334410] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:35:09] [WARNING] [334410] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:35:09] [INFO] [334926] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_h48zhbo5/c00946898_334410_20261127103509389_ascend_pt
+|/-[2026-11-27 10:35:12] [INFO] [334935] profiler.py: CANN profiling data parsed in a total time of 0:00:02.223108
+\[2026-11-27 10:35:13] [INFO] [334926] profiler.py: All profiling data parsed in a total time of 0:00:03.221108
+  [rate pass=0] g=1 store: med=1650.3 min=1650.3 max=1650.3 win/prof=0.955
+[FAIL] rate load g2: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=load, rounds=1)
+[FAIL] rate store g2: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=store, rounds=1)
+[FAIL] rate load g4: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=load, rounds=1)
+[FAIL] rate store g4: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=store, rounds=1)
+[FAIL] rate load g8: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=load, rounds=1)
+[FAIL] rate store g8: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=store, rounds=1)
+[FAIL] rate load g16: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=load, rounds=1)
+[FAIL] rate store g16: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=store, rounds=1)
+[FAIL] rate load g28: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=load, rounds=1)
+[FAIL] rate store g28: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=store, rounds=1)
+[FAIL] rate load g56: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=load, rounds=1)
+[FAIL] rate store g56: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=store, rounds=1)
+[WARNING] AutoBlockify disabled for kernel 's05_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/load/1024B/g1                           ppmax=       391.0 ns  pmed=       391.0 ns  ticks=    391.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/load/1024B/g2                           ppmax=       379.5 ns  pmed=       377.5 ns  ticks=    379.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/load/1024B/g4                           ppmax=       390.5 ns  pmed=       381.5 ns  ticks=    390.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/load/1024B/g8                           ppmax=       392.5 ns  pmed=       386.0 ns  ticks=    392.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/load/1024B/g16                          ppmax=       397.5 ns  pmed=       389.2 ns  ticks=    397.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/load/1024B/g28                          ppmax=       396.0 ns  pmed=       383.2 ns  ticks=    396.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/load/1024B/g56                          ppmax=       396.5 ns  pmed=       382.0 ns  ticks=    396.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'I': None}
+[WARNING] AutoBlockify disabled for kernel 's05_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/store/1024B/g1                          ppmax=       314.0 ns  pmed=       314.0 ns  ticks=    314.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/store/1024B/g2                          ppmax=       324.0 ns  pmed=       322.5 ns  ticks=    324.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/store/1024B/g4                          ppmax=       326.0 ns  pmed=       319.5 ns  ticks=    326.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/store/1024B/g8                          ppmax=       333.0 ns  pmed=       324.0 ns  ticks=    333.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/store/1024B/g16                         ppmax=       336.0 ns  pmed=       326.5 ns  ticks=    336.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/store/1024B/g28                         ppmax=       335.5 ns  pmed=       322.8 ns  ticks=    335.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/store/1024B/g56                         ppmax=       328.0 ns  pmed=       321.0 ns  ticks=    328.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'I': None}
+[WARNING] AutoBlockify disabled for kernel 's05_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/load/4096B/g1                           ppmax=       405.5 ns  pmed=       405.5 ns  ticks=    405.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/load/4096B/g2                           ppmax=       405.0 ns  pmed=       403.8 ns  ticks=    405.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/load/4096B/g4                           ppmax=       409.0 ns  pmed=       399.8 ns  ticks=    409.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/load/4096B/g8                           ppmax=       408.0 ns  pmed=       399.8 ns  ticks=    408.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/load/4096B/g16                          ppmax=       406.0 ns  pmed=       396.8 ns  ticks=    406.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/load/4096B/g28                          ppmax=       410.0 ns  pmed=       402.5 ns  ticks=    410.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/load/4096B/g56                          ppmax=       441.0 ns  pmed=       405.5 ns  ticks=    441.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': None}
+[WARNING] AutoBlockify disabled for kernel 's05_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/store/4096B/g1                          ppmax=       410.0 ns  pmed=       410.0 ns  ticks=    410.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/store/4096B/g2                          ppmax=       410.0 ns  pmed=       409.8 ns  ticks=    410.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/store/4096B/g4                          ppmax=       421.0 ns  pmed=       416.5 ns  ticks=    421.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/store/4096B/g8                          ppmax=       419.0 ns  pmed=       412.5 ns  ticks=    419.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/store/4096B/g16                         ppmax=       416.5 ns  pmed=       413.0 ns  ticks=    416.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/store/4096B/g28                         ppmax=       419.0 ns  pmed=       408.2 ns  ticks=    419.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/store/4096B/g56                         ppmax=       416.0 ns  pmed=       410.2 ns  ticks=    416.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': None}
+[WARNING] AutoBlockify disabled for kernel 's05_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/load/16384B/g1                          ppmax=       473.0 ns  pmed=       473.0 ns  ticks=    473.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/load/16384B/g2                          ppmax=       464.0 ns  pmed=       456.5 ns  ticks=    464.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/load/16384B/g4                          ppmax=       545.5 ns  pmed=       527.8 ns  ticks=    545.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/load/16384B/g8                          ppmax=       575.0 ns  pmed=       545.2 ns  ticks=    575.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/load/16384B/g16                         ppmax=       570.0 ns  pmed=       530.5 ns  ticks=    570.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/load/16384B/g28                         ppmax=       580.5 ns  pmed=       543.5 ns  ticks=    580.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/load/16384B/g56                         ppmax=       629.5 ns  pmed=       553.0 ns  ticks=    629.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'I': None}
+[WARNING] AutoBlockify disabled for kernel 's05_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/store/16384B/g1                         ppmax=       691.0 ns  pmed=       691.0 ns  ticks=    691.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/store/16384B/g2                         ppmax=       688.5 ns  pmed=       680.8 ns  ticks=    688.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/store/16384B/g4                         ppmax=       720.5 ns  pmed=       711.8 ns  ticks=    720.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/store/16384B/g8                         ppmax=       713.5 ns  pmed=       707.2 ns  ticks=    713.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/store/16384B/g16                        ppmax=       731.0 ns  pmed=       705.5 ns  ticks=    731.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/store/16384B/g28                        ppmax=       728.5 ns  pmed=       705.2 ns  ticks=    728.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/store/16384B/g56                        ppmax=       753.5 ns  pmed=       702.5 ns  ticks=    753.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'I': None}
+[WARNING] AutoBlockify disabled for kernel 's05_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/load/65536B/g1                          ppmax=       770.0 ns  pmed=       770.0 ns  ticks=    770.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/load/65536B/g2                          ppmax=       841.5 ns  pmed=       823.5 ns  ticks=    841.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/load/65536B/g4                          ppmax=      1190.5 ns  pmed=      1178.5 ns  ticks=   1190.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/load/65536B/g8                          ppmax=      1262.5 ns  pmed=      1234.2 ns  ticks=   1262.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/load/65536B/g16                         ppmax=      1623.0 ns  pmed=      1426.5 ns  ticks=   1623.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/load/65536B/g28                         ppmax=      2182.5 ns  pmed=      2049.2 ns  ticks=   2182.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/load/65536B/g56                         ppmax=      3583.5 ns  pmed=      3265.8 ns  ticks=   3583.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536, 'elements': 16384, 'I': None}
+[WARNING] AutoBlockify disabled for kernel 's05_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/store/65536B/g1                         ppmax=      2186.0 ns  pmed=      2186.0 ns  ticks=   2186.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/store/65536B/g2                         ppmax=      2200.5 ns  pmed=      2195.8 ns  ticks=   2200.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/store/65536B/g4                         ppmax=      2514.5 ns  pmed=      2490.2 ns  ticks=   2514.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/store/65536B/g8                         ppmax=      2502.5 ns  pmed=      2486.2 ns  ticks=   2502.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/store/65536B/g16                        ppmax=      2531.0 ns  pmed=      2504.0 ns  ticks=   2531.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/store/65536B/g28                        ppmax=      2703.5 ns  pmed=      2543.8 ns  ticks=   2703.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/store/65536B/g56                        ppmax=      2990.5 ns  pmed=      2840.5 ns  ticks=   2990.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536, 'elements': 16384, 'I': None}
+[WARNING] AutoBlockify disabled for kernel 's05_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/load/131072B/g1                         ppmax=      1206.5 ns  pmed=      1206.5 ns  ticks=   1206.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/load/131072B/g2                         ppmax=      1247.5 ns  pmed=      1243.2 ns  ticks=   1247.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/load/131072B/g4                         ppmax=      2061.0 ns  pmed=      2004.5 ns  ticks=   2061.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/load/131072B/g8                         ppmax=      2262.5 ns  pmed=      2203.5 ns  ticks=   2262.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/load/131072B/g16                        ppmax=      3159.5 ns  pmed=      3021.8 ns  ticks=   3159.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/load/131072B/g28                        ppmax=      4384.0 ns  pmed=      4209.0 ns  ticks=   4384.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/load/131072B/g56                        ppmax=      6955.5 ns  pmed=      6566.5 ns  ticks=   6955.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072, 'elements': 32768, 'I': None}
+[WARNING] AutoBlockify disabled for kernel 's05_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/store/131072B/g1                        ppmax=      4123.5 ns  pmed=      4123.5 ns  ticks=   4123.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/store/131072B/g2                        ppmax=      4191.0 ns  pmed=      4174.2 ns  ticks=   4191.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/store/131072B/g4                        ppmax=      4822.5 ns  pmed=      4793.2 ns  ticks=   4822.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/store/131072B/g8                        ppmax=      4853.5 ns  pmed=      4801.8 ns  ticks=   4853.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/store/131072B/g16                       ppmax=      4859.0 ns  pmed=      4805.5 ns  ticks=   4859.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/store/131072B/g28                       ppmax=      5185.0 ns  pmed=      4915.2 ns  ticks=   5185.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/store/131072B/g56                       ppmax=      6944.0 ns  pmed=      6559.5 ns  ticks=   6944.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simt/W4/load/1024B/g1                        ppmax=       476.5 ns  pmed=       476.5 ns  ticks=    783.5  rate=1644  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 1024, 'elements': 256, 'I': 2}
+  simt/W4/store/1024B/g1                       ppmax=       349.1 ns  pmed=       349.1 ns  ticks=    574.0  rate=1644  {'stack_bytes': 0, 'used_regs': 28, 'op': 'store', 'bytes': 1024, 'elements': 256, 'I': 2}
+  simt/W4/load/4096B/g1                        ppmax=       617.8 ns  pmed=       617.8 ns  ticks=   1016.0  rate=1644  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': 8}
+  simt/W4/store/4096B/g1                       ppmax=       297.4 ns  pmed=       297.4 ns  ticks=    489.0  rate=1644  {'stack_bytes': 0, 'used_regs': 42, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': 8}
+  simt/W16/load/4096B/g1                       ppmax=       598.1 ns  pmed=       598.1 ns  ticks=    983.5  rate=1644  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': 2}
+  simt/W16/store/4096B/g1                      ppmax=       529.7 ns  pmed=       529.7 ns  ticks=    871.0  rate=1644  {'stack_bytes': 0, 'used_regs': 28, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': 2}
+  simt/W16/load/16384B/g1                      ppmax=      1079.4 ns  pmed=      1079.4 ns  ticks=   1775.0  rate=1644  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'I': 8}
+  simt/W16/store/16384B/g1                     ppmax=      1098.9 ns  pmed=      1098.9 ns  ticks=   1807.0  rate=1644  {'stack_bytes': 0, 'used_regs': 38, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'I': 8}
+[2026-11-27 10:36:37] [WARNING] [334410] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:36:37] [WARNING] [334410] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:36:37] [WARNING] [334410] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:36:37] [INFO] [336532] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_t338i9h6/c00946898_334410_20261127103637222_ascend_pt
+|/-[2026-11-27 10:36:39] [INFO] [336541] profiler.py: CANN profiling data parsed in a total time of 0:00:02.019765
+\[2026-11-27 10:36:40] [INFO] [336532] profiler.py: All profiling data parsed in a total time of 0:00:03.111998
+  [rate pass=1] g=1 load: med=1652.2 min=1652.2 max=1652.2 win/prof=0.894
+[2026-11-27 10:36:41] [WARNING] [334410] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:36:41] [WARNING] [334410] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:36:42] [WARNING] [334410] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:36:42] [INFO] [336795] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_s2tuvxiu/c00946898_334410_20261127103641970_ascend_pt
+|/-[2026-11-27 10:36:44] [INFO] [336804] profiler.py: CANN profiling data parsed in a total time of 0:00:02.032342
+\[2026-11-27 10:36:45] [INFO] [336795] profiler.py: All profiling data parsed in a total time of 0:00:03.093313
+  [rate pass=1] g=1 store: med=1653.0 min=1653.0 max=1653.0 win/prof=0.954
+[FAIL] rate load g2: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=load, rounds=1)
+[FAIL] rate store g2: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=store, rounds=1)
+[FAIL] rate load g4: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=load, rounds=1)
+[FAIL] rate store g4: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=store, rounds=1)
+[FAIL] rate load g8: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=load, rounds=1)
+[FAIL] rate store g8: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=store, rounds=1)
+[FAIL] rate load g16: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=load, rounds=1)
+[FAIL] rate store g16: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=store, rounds=1)
+[FAIL] rate load g28: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=load, rounds=1)
+[FAIL] rate store g28: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=store, rounds=1)
+[FAIL] rate load g56: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=load, rounds=1)
+[FAIL] rate store g56: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=store, rounds=1)
+  simd/load/1024B/g1                           ppmax=       406.0 ns  pmed=       406.0 ns  ticks=    406.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/load/1024B/g2                           ppmax=       390.0 ns  pmed=       386.0 ns  ticks=    390.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/load/1024B/g4                           ppmax=       382.5 ns  pmed=       381.8 ns  ticks=    382.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/load/1024B/g8                           ppmax=       392.5 ns  pmed=       373.2 ns  ticks=    392.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/load/1024B/g16                          ppmax=       409.0 ns  pmed=       382.8 ns  ticks=    409.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/load/1024B/g28                          ppmax=       395.5 ns  pmed=       386.0 ns  ticks=    395.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/load/1024B/g56                          ppmax=       416.5 ns  pmed=       384.8 ns  ticks=    416.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/store/1024B/g1                          ppmax=       318.0 ns  pmed=       318.0 ns  ticks=    318.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/store/1024B/g2                          ppmax=       326.5 ns  pmed=       324.5 ns  ticks=    326.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/store/1024B/g4                          ppmax=       334.5 ns  pmed=       319.8 ns  ticks=    334.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/store/1024B/g8                          ppmax=       338.5 ns  pmed=       319.2 ns  ticks=    338.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/store/1024B/g16                         ppmax=       334.0 ns  pmed=       323.5 ns  ticks=    334.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/store/1024B/g28                         ppmax=       337.0 ns  pmed=       326.0 ns  ticks=    337.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/store/1024B/g56                         ppmax=       344.5 ns  pmed=       326.8 ns  ticks=    344.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'I': None}
+  simd/load/4096B/g1                           ppmax=       400.5 ns  pmed=       400.5 ns  ticks=    400.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/load/4096B/g2                           ppmax=       407.0 ns  pmed=       406.2 ns  ticks=    407.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/load/4096B/g4                           ppmax=       426.5 ns  pmed=       413.8 ns  ticks=    426.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/load/4096B/g8                           ppmax=       415.0 ns  pmed=       405.8 ns  ticks=    415.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/load/4096B/g16                          ppmax=       436.0 ns  pmed=       416.0 ns  ticks=    436.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/load/4096B/g28                          ppmax=       430.0 ns  pmed=       413.5 ns  ticks=    430.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/load/4096B/g56                          ppmax=       450.0 ns  pmed=       414.5 ns  ticks=    450.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/store/4096B/g1                          ppmax=       406.5 ns  pmed=       406.5 ns  ticks=    406.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/store/4096B/g2                          ppmax=       412.0 ns  pmed=       410.5 ns  ticks=    412.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/store/4096B/g4                          ppmax=       423.5 ns  pmed=       416.5 ns  ticks=    423.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/store/4096B/g8                          ppmax=       429.5 ns  pmed=       423.5 ns  ticks=    429.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/store/4096B/g16                         ppmax=       420.5 ns  pmed=       410.8 ns  ticks=    420.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/store/4096B/g28                         ppmax=       426.0 ns  pmed=       413.8 ns  ticks=    426.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/store/4096B/g56                         ppmax=       432.0 ns  pmed=       415.5 ns  ticks=    432.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': None}
+  simd/load/16384B/g1                          ppmax=       468.0 ns  pmed=       468.0 ns  ticks=    468.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/load/16384B/g2                          ppmax=       498.5 ns  pmed=       482.5 ns  ticks=    498.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/load/16384B/g4                          ppmax=       534.5 ns  pmed=       524.2 ns  ticks=    534.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/load/16384B/g8                          ppmax=       552.5 ns  pmed=       537.0 ns  ticks=    552.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/load/16384B/g16                         ppmax=       588.0 ns  pmed=       565.0 ns  ticks=    588.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/load/16384B/g28                         ppmax=       596.0 ns  pmed=       538.8 ns  ticks=    596.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/load/16384B/g56                         ppmax=       690.0 ns  pmed=       580.8 ns  ticks=    690.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/store/16384B/g1                         ppmax=       673.5 ns  pmed=       673.5 ns  ticks=    673.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/store/16384B/g2                         ppmax=       675.0 ns  pmed=       673.8 ns  ticks=    675.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/store/16384B/g4                         ppmax=       710.0 ns  pmed=       698.5 ns  ticks=    710.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/store/16384B/g8                         ppmax=       727.0 ns  pmed=       699.2 ns  ticks=    727.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/store/16384B/g16                        ppmax=       719.5 ns  pmed=       705.5 ns  ticks=    719.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/store/16384B/g28                        ppmax=       738.0 ns  pmed=       711.5 ns  ticks=    738.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/store/16384B/g56                        ppmax=       750.0 ns  pmed=       710.2 ns  ticks=    750.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'I': None}
+  simd/load/65536B/g1                          ppmax=       764.5 ns  pmed=       764.5 ns  ticks=    764.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/load/65536B/g2                          ppmax=       782.5 ns  pmed=       776.5 ns  ticks=    782.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/load/65536B/g4                          ppmax=      1216.5 ns  pmed=      1194.0 ns  ticks=   1216.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/load/65536B/g8                          ppmax=      1258.5 ns  pmed=      1240.5 ns  ticks=   1258.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/load/65536B/g16                         ppmax=      1675.0 ns  pmed=      1624.2 ns  ticks=   1675.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/load/65536B/g28                         ppmax=      2397.0 ns  pmed=      2261.2 ns  ticks=   2397.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/load/65536B/g56                         ppmax=      3793.5 ns  pmed=      3297.0 ns  ticks=   3793.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/store/65536B/g1                         ppmax=      2206.5 ns  pmed=      2206.5 ns  ticks=   2206.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/store/65536B/g2                         ppmax=      2186.0 ns  pmed=      2185.8 ns  ticks=   2186.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/store/65536B/g4                         ppmax=      2503.0 ns  pmed=      2484.0 ns  ticks=   2503.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/store/65536B/g8                         ppmax=      2523.5 ns  pmed=      2503.8 ns  ticks=   2523.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/store/65536B/g16                        ppmax=      2531.0 ns  pmed=      2513.2 ns  ticks=   2531.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/store/65536B/g28                        ppmax=      2639.5 ns  pmed=      2556.2 ns  ticks=   2639.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/store/65536B/g56                        ppmax=      3095.0 ns  pmed=      2930.5 ns  ticks=   3095.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536, 'elements': 16384, 'I': None}
+  simd/load/131072B/g1                         ppmax=      1215.0 ns  pmed=      1215.0 ns  ticks=   1215.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/load/131072B/g2                         ppmax=      1269.0 ns  pmed=      1268.5 ns  ticks=   1269.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/load/131072B/g4                         ppmax=      2062.5 ns  pmed=      2026.2 ns  ticks=   2062.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/load/131072B/g8                         ppmax=      2361.0 ns  pmed=      2317.5 ns  ticks=   2361.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/load/131072B/g16                        ppmax=      3428.5 ns  pmed=      3316.2 ns  ticks=   3428.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/load/131072B/g28                        ppmax=      4303.0 ns  pmed=      4126.2 ns  ticks=   4303.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/load/131072B/g56                        ppmax=      7439.5 ns  pmed=      7016.8 ns  ticks=   7439.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/store/131072B/g1                        ppmax=      4145.5 ns  pmed=      4145.5 ns  ticks=   4145.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/store/131072B/g2                        ppmax=      4172.5 ns  pmed=      4158.5 ns  ticks=   4172.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/store/131072B/g4                        ppmax=      4834.5 ns  pmed=      4803.2 ns  ticks=   4834.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/store/131072B/g8                        ppmax=      4842.0 ns  pmed=      4820.5 ns  ticks=   4842.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/store/131072B/g16                       ppmax=      4852.5 ns  pmed=      4817.8 ns  ticks=   4852.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/store/131072B/g28                       ppmax=      5153.5 ns  pmed=      4853.5 ns  ticks=   5153.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simd/store/131072B/g56                       ppmax=      7016.0 ns  pmed=      6709.0 ns  ticks=   7016.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072, 'elements': 32768, 'I': None}
+  simt/W4/load/1024B/g1                        ppmax=       480.0 ns  pmed=       480.0 ns  ticks=    793.0  rate=1652  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 1024, 'elements': 256, 'I': 2}
+  simt/W4/store/1024B/g1                       ppmax=       365.3 ns  pmed=       365.3 ns  ticks=    603.5  rate=1652  {'stack_bytes': 0, 'used_regs': 28, 'op': 'store', 'bytes': 1024, 'elements': 256, 'I': 2}
+  simt/W4/load/4096B/g1                        ppmax=       621.6 ns  pmed=       621.6 ns  ticks=   1027.0  rate=1652  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': 8}
+  simt/W4/store/4096B/g1                       ppmax=       686.7 ns  pmed=       686.7 ns  ticks=   1134.5  rate=1652  {'stack_bytes': 0, 'used_regs': 42, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': 8}
+  simt/W16/load/4096B/g1                       ppmax=       590.4 ns  pmed=       590.4 ns  ticks=    975.5  rate=1652  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'I': 2}
+  simt/W16/store/4096B/g1                      ppmax=       514.8 ns  pmed=       514.8 ns  ticks=    850.5  rate=1652  {'stack_bytes': 0, 'used_regs': 28, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'I': 2}
+  simt/W16/load/16384B/g1                      ppmax=      1086.1 ns  pmed=      1086.1 ns  ticks=   1794.5  rate=1652  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'I': 8}
+  simt/W16/store/16384B/g1                     ppmax=      1076.7 ns  pmed=      1076.7 ns  ticks=   1779.0  rate=1652  {'stack_bytes': 0, 'used_regs': 38, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'I': 8}
+
+== grid 并发（第 1 遍）：每曲线内 grid=1 是基准 ==
+mode    W op       bytes  grid    ppmax_ns  ns_ratio  pmed_ratio  ticks_ratio  rate_med  regs  stack  spill
+simd    - load      1024     1       406.0     1.000       1.000        1.000         -     -      -  
+simd    - load      1024     2       390.0     0.961       0.951        0.961         -     -      -  
+simd    - load      1024     4       382.5     0.942       0.940        0.942         -     -      -  
+simd    - load      1024     8       392.5     0.967       0.919        0.967         -     -      -  
+simd    - load      1024    16       409.0     1.007       0.943        1.007         -     -      -  
+simd    - load      1024    28       395.5     0.974       0.951        0.974         -     -      -  
+simd    - load      1024    56       416.5     1.026       0.948        1.026         -     -      -  
+  simd W=- load 1024B：最大 grid g=56，ns 比偏离 +2.6% → 并发下没有可见变化（<= 5%）
+simd    - store     1024     1       318.0     1.000       1.000        1.000         -     -      -  
+simd    - store     1024     2       326.5     1.027       1.020        1.027         -     -      -  
+simd    - store     1024     4       334.5     1.052       1.006        1.052         -     -      -  
+simd    - store     1024     8       338.5     1.064       1.004        1.064         -     -      -  
+simd    - store     1024    16       334.0     1.050       1.017        1.050         -     -      -  
+simd    - store     1024    28       337.0     1.060       1.025        1.060         -     -      -  
+simd    - store     1024    56       344.5     1.083       1.028        1.083         -     -      -  
+  simd W=- store 1024B：最大 grid g=56，ns 比偏离 +8.3% → grid 维度要保留
+    从 g=4 起变慢超过 5%
+simd    - load      4096     1       400.5     1.000       1.000        1.000         -     -      -  
+simd    - load      4096     2       407.0     1.016       1.014        1.016         -     -      -  
+simd    - load      4096     4       426.5     1.065       1.033        1.065         -     -      -  
+simd    - load      4096     8       415.0     1.036       1.013        1.036         -     -      -  
+simd    - load      4096    16       436.0     1.089       1.039        1.089         -     -      -  
+simd    - load      4096    28       430.0     1.074       1.032        1.074         -     -      -  
+simd    - load      4096    56       450.0     1.124       1.035        1.124         -     -      -  
+  simd W=- load 4096B：最大 grid g=56，ns 比偏离 +12.4% → grid 维度要保留
+    从 g=4 起变慢超过 5%
+simd    - store     4096     1       406.5     1.000       1.000        1.000         -     -      -  
+simd    - store     4096     2       412.0     1.014       1.010        1.014         -     -      -  
+simd    - store     4096     4       423.5     1.042       1.025        1.042         -     -      -  
+simd    - store     4096     8       429.5     1.057       1.042        1.057         -     -      -  
+simd    - store     4096    16       420.5     1.034       1.010        1.034         -     -      -  
+simd    - store     4096    28       426.0     1.048       1.018        1.048         -     -      -  
+simd    - store     4096    56       432.0     1.063       1.022        1.063         -     -      -  
+  simd W=- store 4096B：最大 grid g=56，ns 比偏离 +6.3% → grid 维度要保留
+    从 g=8 起变慢超过 5%
+simd    - load     16384     1       468.0     1.000       1.000        1.000         -     -      -  
+simd    - load     16384     2       498.5     1.065       1.031        1.065         -     -      -  
+simd    - load     16384     4       534.5     1.142       1.120        1.142         -     -      -  
+simd    - load     16384     8       552.5     1.181       1.147        1.181         -     -      -  
+simd    - load     16384    16       588.0     1.256       1.207        1.256         -     -      -  
+simd    - load     16384    28       596.0     1.274       1.151        1.274         -     -      -  
+simd    - load     16384    56       690.0     1.474       1.241        1.474         -     -      -  
+  simd W=- load 16384B：最大 grid g=56，ns 比偏离 +47.4% → grid 维度要保留
+    从 g=2 起变慢超过 5%
+simd    - store    16384     1       673.5     1.000       1.000        1.000         -     -      -  
+simd    - store    16384     2       675.0     1.002       1.000        1.002         -     -      -  
+simd    - store    16384     4       710.0     1.054       1.037        1.054         -     -      -  
+simd    - store    16384     8       727.0     1.079       1.038        1.079         -     -      -  
+simd    - store    16384    16       719.5     1.068       1.048        1.068         -     -      -  
+simd    - store    16384    28       738.0     1.096       1.056        1.096         -     -      -  
+simd    - store    16384    56       750.0     1.114       1.055        1.114         -     -      -  
+  simd W=- store 16384B：最大 grid g=56，ns 比偏离 +11.4% → grid 维度要保留
+    从 g=4 起变慢超过 5%
+simd    - load     65536     1       764.5     1.000       1.000        1.000         -     -      -  
+simd    - load     65536     2       782.5     1.024       1.016        1.024         -     -      -  
+simd    - load     65536     4      1216.5     1.591       1.562        1.591         -     -      -  
+simd    - load     65536     8      1258.5     1.646       1.623        1.646         -     -      -  
+simd    - load     65536    16      1675.0     2.191       2.125        2.191         -     -      -  
+simd    - load     65536    28      2397.0     3.135       2.958        3.135         -     -      -  
+simd    - load     65536    56      3793.5     4.962       4.313        4.962         -     -      -  
+  simd W=- load 65536B：最大 grid g=56，ns 比偏离 +396.2% → grid 维度要保留
+    从 g=4 起变慢超过 5%
+simd    - store    65536     1      2206.5     1.000       1.000        1.000         -     -      -  
+simd    - store    65536     2      2186.0     0.991       0.991        0.991         -     -      -  
+simd    - store    65536     4      2503.0     1.134       1.126        1.134         -     -      -  
+simd    - store    65536     8      2523.5     1.144       1.135        1.144         -     -      -  
+simd    - store    65536    16      2531.0     1.147       1.139        1.147         -     -      -  
+simd    - store    65536    28      2639.5     1.196       1.159        1.196         -     -      -  
+simd    - store    65536    56      3095.0     1.403       1.328        1.403         -     -      -  
+  simd W=- store 65536B：最大 grid g=56，ns 比偏离 +40.3% → grid 维度要保留
+    从 g=4 起变慢超过 5%
+simd    - load    131072     1      1215.0     1.000       1.000        1.000         -     -      -  
+simd    - load    131072     2      1269.0     1.044       1.044        1.044         -     -      -  
+simd    - load    131072     4      2062.5     1.698       1.668        1.698         -     -      -  
+simd    - load    131072     8      2361.0     1.943       1.907        1.943         -     -      -  
+simd    - load    131072    16      3428.5     2.822       2.729        2.822         -     -      -  
+simd    - load    131072    28      4303.0     3.542       3.396        3.542         -     -      -  
+simd    - load    131072    56      7439.5     6.123       5.775        6.123         -     -      -  
+  simd W=- load 131072B：最大 grid g=56，ns 比偏离 +512.3% → grid 维度要保留
+    从 g=4 起变慢超过 5%
+simd    - store   131072     1      4145.5     1.000       1.000        1.000         -     -      -  
+simd    - store   131072     2      4172.5     1.007       1.003        1.007         -     -      -  
+simd    - store   131072     4      4834.5     1.166       1.159        1.166         -     -      -  
+simd    - store   131072     8      4842.0     1.168       1.163        1.168         -     -      -  
+simd    - store   131072    16      4852.5     1.171       1.162        1.171         -     -      -  
+simd    - store   131072    28      5153.5     1.243       1.171        1.243         -     -      -  
+simd    - store   131072    56      7016.0     1.692       1.618        1.692         -     -      -  
+  simd W=- store 131072B：最大 grid g=56，ns 比偏离 +69.2% → grid 维度要保留
+    从 g=4 起变慢超过 5%
+simt    4 load      1024     1       480.0     1.000       1.000        1.000    1652.2    14      0  
+simt    4 load      1024     2   （这一遍没有成功结果）
+simt    4 load      1024     4   （这一遍没有成功结果）
+simt    4 load      1024     8   （这一遍没有成功结果）
+simt    4 load      1024    16   （这一遍没有成功结果）
+simt    4 load      1024    28   （这一遍没有成功结果）
+simt    4 load      1024    56   （这一遍没有成功结果）
+  simt W=4 load 1024B：最大 grid g=1，ns 比偏离 +0.0% → 并发下没有可见变化（<= 5%）
+simt    4 store     1024     1       365.3     1.000       1.000        1.000    1652.2    28      0  
+simt    4 store     1024     2   （这一遍没有成功结果）
+simt    4 store     1024     4   （这一遍没有成功结果）
+simt    4 store     1024     8   （这一遍没有成功结果）
+simt    4 store     1024    16   （这一遍没有成功结果）
+simt    4 store     1024    28   （这一遍没有成功结果）
+simt    4 store     1024    56   （这一遍没有成功结果）
+  simt W=4 store 1024B：最大 grid g=1，ns 比偏离 +0.0% → 并发下没有可见变化（<= 5%）
+simt    4 load      4096     1       621.6     1.000       1.000        1.000    1652.2    20      0  
+simt    4 load      4096     2   （这一遍没有成功结果）
+simt    4 load      4096     4   （这一遍没有成功结果）
+simt    4 load      4096     8   （这一遍没有成功结果）
+simt    4 load      4096    16   （这一遍没有成功结果）
+simt    4 load      4096    28   （这一遍没有成功结果）
+simt    4 load      4096    56   （这一遍没有成功结果）
+  simt W=4 load 4096B：最大 grid g=1，ns 比偏离 +0.0% → 并发下没有可见变化（<= 5%）
+simt    4 store     4096     1       686.7     1.000       1.000        1.000    1652.2    42      0  
+simt    4 store     4096     2   （这一遍没有成功结果）
+simt    4 store     4096     4   （这一遍没有成功结果）
+simt    4 store     4096     8   （这一遍没有成功结果）
+simt    4 store     4096    16   （这一遍没有成功结果）
+simt    4 store     4096    28   （这一遍没有成功结果）
+simt    4 store     4096    56   （这一遍没有成功结果）
+  simt W=4 store 4096B：最大 grid g=1，ns 比偏离 +0.0% → 并发下没有可见变化（<= 5%）
+simt   16 load      4096     1       590.4     1.000       1.000        1.000    1652.2    14      0  
+simt   16 load      4096     2   （这一遍没有成功结果）
+simt   16 load      4096     4   （这一遍没有成功结果）
+simt   16 load      4096     8   （这一遍没有成功结果）
+simt   16 load      4096    16   （这一遍没有成功结果）
+simt   16 load      4096    28   （这一遍没有成功结果）
+simt   16 load      4096    56   （这一遍没有成功结果）
+  simt W=16 load 4096B：最大 grid g=1，ns 比偏离 +0.0% → 并发下没有可见变化（<= 5%）
+simt   16 store     4096     1       514.8     1.000       1.000        1.000    1652.2    28      0  
+simt   16 store     4096     2   （这一遍没有成功结果）
+simt   16 store     4096     4   （这一遍没有成功结果）
+simt   16 store     4096     8   （这一遍没有成功结果）
+simt   16 store     4096    16   （这一遍没有成功结果）
+simt   16 store     4096    28   （这一遍没有成功结果）
+simt   16 store     4096    56   （这一遍没有成功结果）
+  simt W=16 store 4096B：最大 grid g=1，ns 比偏离 +0.0% → 并发下没有可见变化（<= 5%）
+simt   16 load     16384     1      1086.1     1.000       1.000        1.000    1652.2    22      0  
+simt   16 load     16384     2   （这一遍没有成功结果）
+simt   16 load     16384     4   （这一遍没有成功结果）
+simt   16 load     16384     8   （这一遍没有成功结果）
+simt   16 load     16384    16   （这一遍没有成功结果）
+simt   16 load     16384    28   （这一遍没有成功结果）
+simt   16 load     16384    56   （这一遍没有成功结果）
+  simt W=16 load 16384B：最大 grid g=1，ns 比偏离 +0.0% → 并发下没有可见变化（<= 5%）
+simt   16 store    16384     1      1076.7     1.000       1.000        1.000    1652.2    38      0  
+simt   16 store    16384     2   （这一遍没有成功结果）
+simt   16 store    16384     4   （这一遍没有成功结果）
+simt   16 store    16384     8   （这一遍没有成功结果）
+simt   16 store    16384    16   （这一遍没有成功结果）
+simt   16 store    16384    28   （这一遍没有成功结果）
+simt   16 store    16384    56   （这一遍没有成功结果）
+  simt W=16 store 16384B：最大 grid g=1，ns 比偏离 +0.0% → 并发下没有可见变化（<= 5%）
+
+== 重复性：最后一遍对第 0 遍（含编译的那一遍）的 ppmax ticks ==
+最大偏离 132.0%（simt/W4/store/4096B/g1，比值 2.320）
+偏离超过 10%：编译间隔或频率漂移影响了含编译的那一遍；结论只看最后一遍。
+load 标频（第 0 遍前 → 最后一遍前，tick/us）：g1: 1644.4→1652.2
+
+== s05 done: ok=156 error=96 -> /root/work/ldst_runs/chain_20261127_1016/s05_grid/results/s05_20261127_103646.jsonl
+END 2026-11-27 10:36:49 RC=0

@@ -1,0 +1,252 @@
+START 2026-11-27 10:19:16 card=2 script=s01_simd_dtype/s01_simd_dtype.py args=--out-dir /root/work/ldst_runs/chain_20261127_1016/s01_simd_dtype
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== s01_simd_dtype == host=c00946898 device=0 time=2026-11-27 10:19:36 residency=cold n_launch=10 quick=False passes=2 dry_run=False
+configs=70 per pass  distinct compiled variants=64  grids=[1]  passes=2
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk256_int8_nv0                       ppmax=       354.0 ns  pmed=       354.0 ns  ticks=    354.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int8', 'elements': 256, 'bytes': 256}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk128_fp16_nv0                       ppmax=       234.5 ns  pmed=       234.5 ns  ticks=    234.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp16', 'elements': 128, 'bytes': 256}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk128_bf16_nv0                       ppmax=       229.5 ns  pmed=       229.5 ns  ticks=    229.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'bf16', 'elements': 128, 'bytes': 256}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk64_fp32_nv0                        ppmax=       361.0 ns  pmed=       361.0 ns  ticks=    361.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 64, 'bytes': 256}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk32_int64_nv0                       ppmax=       238.0 ns  pmed=       238.0 ns  ticks=    238.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int64', 'elements': 32, 'bytes': 256}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk1024_int8_nv0                      ppmax=       424.5 ns  pmed=       424.5 ns  ticks=    424.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int8', 'elements': 1024, 'bytes': 1024}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk512_fp16_nv0                       ppmax=       435.0 ns  pmed=       435.0 ns  ticks=    435.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp16', 'elements': 512, 'bytes': 1024}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk512_bf16_nv0                       ppmax=       391.5 ns  pmed=       391.5 ns  ticks=    391.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'bf16', 'elements': 512, 'bytes': 1024}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk256_fp32_nv0                       ppmax=       382.5 ns  pmed=       382.5 ns  ticks=    382.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 256, 'bytes': 1024}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk128_int64_nv0                      ppmax=       423.0 ns  pmed=       423.0 ns  ticks=    423.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int64', 'elements': 128, 'bytes': 1024}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk4096_int8_nv0                      ppmax=       438.5 ns  pmed=       438.5 ns  ticks=    438.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int8', 'elements': 4096, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk2048_fp16_nv0                      ppmax=       418.0 ns  pmed=       418.0 ns  ticks=    418.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp16', 'elements': 2048, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk2048_bf16_nv0                      ppmax=       440.0 ns  pmed=       440.0 ns  ticks=    440.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'bf16', 'elements': 2048, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk1024_fp32_nv0                      ppmax=       414.0 ns  pmed=       414.0 ns  ticks=    414.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 1024, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk512_int64_nv0                      ppmax=       441.5 ns  pmed=       441.5 ns  ticks=    441.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int64', 'elements': 512, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk16384_int8_nv0                     ppmax=       497.0 ns  pmed=       497.0 ns  ticks=    497.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int8', 'elements': 16384, 'bytes': 16384}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk8192_fp16_nv0                      ppmax=      1436.5 ns  pmed=      1436.5 ns  ticks=   1436.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp16', 'elements': 8192, 'bytes': 16384}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk8192_bf16_nv0                      ppmax=       495.5 ns  pmed=       495.5 ns  ticks=    495.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'bf16', 'elements': 8192, 'bytes': 16384}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk4096_fp32_nv0                      ppmax=       509.0 ns  pmed=       509.0 ns  ticks=    509.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 4096, 'bytes': 16384}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk2048_int64_nv0                     ppmax=      1237.0 ns  pmed=      1237.0 ns  ticks=   1237.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int64', 'elements': 2048, 'bytes': 16384}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk65536_int8_nv0                     ppmax=       810.5 ns  pmed=       810.5 ns  ticks=    810.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int8', 'elements': 65536, 'bytes': 65536}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk32768_fp16_nv0                     ppmax=       796.5 ns  pmed=       796.5 ns  ticks=    796.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp16', 'elements': 32768, 'bytes': 65536}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk32768_bf16_nv0                     ppmax=       814.5 ns  pmed=       814.5 ns  ticks=    814.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'bf16', 'elements': 32768, 'bytes': 65536}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk16384_fp32_nv0                     ppmax=       823.0 ns  pmed=       823.0 ns  ticks=    823.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 16384, 'bytes': 65536}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/load/blk8192_int64_nv0                     ppmax=       758.0 ns  pmed=       758.0 ns  ticks=    758.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int64', 'elements': 8192, 'bytes': 65536}
+  Bref/load/blk64_fp32_nv0                     ppmax=       225.5 ns  pmed=       225.5 ns  ticks=    225.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 64, 'bytes': 256}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  B/load/blk64_fp32_nv37                       ppmax=      2275.5 ns  pmed=      2275.5 ns  ticks=   2275.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 64, 'bytes': 256}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  Bref/load/blk128_fp32_nv0                    ppmax=      1119.0 ns  pmed=      1119.0 ns  ticks=   1119.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 128, 'bytes': 512}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  B/load/blk128_fp32_nv105                     ppmax=       282.5 ns  pmed=       282.5 ns  ticks=    282.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 128, 'bytes': 512}
+  Bref/load/blk1024_fp32_nv0                   ppmax=       410.5 ns  pmed=       410.5 ns  ticks=    410.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 1024, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  B/load/blk1024_fp32_nv781                    ppmax=       439.5 ns  pmed=       439.5 ns  ticks=    439.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 1024, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  Bref/load/blk8192_fp32_nv0                   ppmax=       610.0 ns  pmed=       610.0 ns  ticks=    610.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 8192, 'bytes': 32768}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  B/load/blk8192_fp32_nv4625                   ppmax=       719.0 ns  pmed=       719.0 ns  ticks=    719.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 8192, 'bytes': 32768}
+  Bref/load/blk16384_fp32_nv0                  ppmax=       825.0 ns  pmed=       825.0 ns  ticks=    825.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 16384, 'bytes': 65536}
+[WARNING] AutoBlockify disabled for kernel 's01_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  B/load/blk16384_fp32_nv12000                 ppmax=       888.0 ns  pmed=       888.0 ns  ticks=    888.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 16384, 'bytes': 65536}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk256_int8_nv0                      ppmax=       150.0 ns  pmed=       150.0 ns  ticks=    150.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int8', 'elements': 256, 'bytes': 256}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk128_fp16_nv0                      ppmax=       253.5 ns  pmed=       253.5 ns  ticks=    253.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp16', 'elements': 128, 'bytes': 256}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk128_bf16_nv0                      ppmax=       286.0 ns  pmed=       286.0 ns  ticks=    286.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'bf16', 'elements': 128, 'bytes': 256}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk64_fp32_nv0                       ppmax=       227.0 ns  pmed=       227.0 ns  ticks=    227.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 64, 'bytes': 256}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk32_int64_nv0                      ppmax=       143.0 ns  pmed=       143.0 ns  ticks=    143.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int64', 'elements': 32, 'bytes': 256}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk1024_int8_nv0                     ppmax=       199.0 ns  pmed=       199.0 ns  ticks=    199.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int8', 'elements': 1024, 'bytes': 1024}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk512_fp16_nv0                      ppmax=       341.5 ns  pmed=       341.5 ns  ticks=    341.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp16', 'elements': 512, 'bytes': 1024}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk512_bf16_nv0                      ppmax=       346.0 ns  pmed=       346.0 ns  ticks=    346.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'bf16', 'elements': 512, 'bytes': 1024}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk256_fp32_nv0                      ppmax=       319.0 ns  pmed=       319.0 ns  ticks=    319.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 256, 'bytes': 1024}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk128_int64_nv0                     ppmax=       199.5 ns  pmed=       199.5 ns  ticks=    199.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int64', 'elements': 128, 'bytes': 1024}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk4096_int8_nv0                     ppmax=       223.5 ns  pmed=       223.5 ns  ticks=    223.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int8', 'elements': 4096, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk2048_fp16_nv0                     ppmax=       530.5 ns  pmed=       530.5 ns  ticks=    530.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp16', 'elements': 2048, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk2048_bf16_nv0                     ppmax=       548.0 ns  pmed=       548.0 ns  ticks=    548.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'bf16', 'elements': 2048, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk1024_fp32_nv0                     ppmax=       408.0 ns  pmed=       408.0 ns  ticks=    408.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 1024, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk512_int64_nv0                     ppmax=       219.5 ns  pmed=       219.5 ns  ticks=    219.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int64', 'elements': 512, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk16384_int8_nv0                    ppmax=       239.5 ns  pmed=       239.5 ns  ticks=    239.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int8', 'elements': 16384, 'bytes': 16384}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk8192_fp16_nv0                     ppmax=      1217.5 ns  pmed=      1217.5 ns  ticks=   1217.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp16', 'elements': 8192, 'bytes': 16384}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk8192_bf16_nv0                     ppmax=      1240.0 ns  pmed=      1240.0 ns  ticks=   1240.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'bf16', 'elements': 8192, 'bytes': 16384}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk4096_fp32_nv0                     ppmax=       672.0 ns  pmed=       672.0 ns  ticks=    672.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 4096, 'bytes': 16384}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk2048_int64_nv0                    ppmax=       240.5 ns  pmed=       240.5 ns  ticks=    240.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int64', 'elements': 2048, 'bytes': 16384}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk65536_int8_nv0                    ppmax=       480.5 ns  pmed=       480.5 ns  ticks=    480.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int8', 'elements': 65536, 'bytes': 65536}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk32768_fp16_nv0                    ppmax=      4076.0 ns  pmed=      4076.0 ns  ticks=   4076.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp16', 'elements': 32768, 'bytes': 65536}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk32768_bf16_nv0                    ppmax=      4070.5 ns  pmed=      4070.5 ns  ticks=   4070.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'bf16', 'elements': 32768, 'bytes': 65536}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk16384_fp32_nv0                    ppmax=      2182.5 ns  pmed=      2182.5 ns  ticks=   2182.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 16384, 'bytes': 65536}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  A/store/blk8192_int64_nv0                    ppmax=       470.0 ns  pmed=       470.0 ns  ticks=    470.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int64', 'elements': 8192, 'bytes': 65536}
+  Bref/store/blk64_fp32_nv0                    ppmax=       224.0 ns  pmed=       224.0 ns  ticks=    224.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 64, 'bytes': 256}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  B/store/blk64_fp32_nv37                      ppmax=       242.0 ns  pmed=       242.0 ns  ticks=    242.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 64, 'bytes': 256}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  Bref/store/blk128_fp32_nv0                   ppmax=       286.0 ns  pmed=       286.0 ns  ticks=    286.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 128, 'bytes': 512}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  B/store/blk128_fp32_nv105                    ppmax=       262.5 ns  pmed=       262.5 ns  ticks=    262.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 128, 'bytes': 512}
+  Bref/store/blk1024_fp32_nv0                  ppmax=       419.0 ns  pmed=       419.0 ns  ticks=    419.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 1024, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  B/store/blk1024_fp32_nv781                   ppmax=       415.5 ns  pmed=       415.5 ns  ticks=    415.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 1024, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  Bref/store/blk8192_fp32_nv0                  ppmax=      1233.5 ns  pmed=      1233.5 ns  ticks=   1233.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 8192, 'bytes': 32768}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  B/store/blk8192_fp32_nv4625                  ppmax=      1159.0 ns  pmed=      1159.0 ns  ticks=   1159.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 8192, 'bytes': 32768}
+  Bref/store/blk16384_fp32_nv0                 ppmax=      2206.5 ns  pmed=      2206.5 ns  ticks=   2206.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 16384, 'bytes': 65536}
+[WARNING] AutoBlockify disabled for kernel 's01_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  B/store/blk16384_fp32_nv12000                ppmax=      2142.5 ns  pmed=      2142.5 ns  ticks=   2142.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 16384, 'bytes': 65536}
+  A/load/blk256_int8_nv0                       ppmax=       228.0 ns  pmed=       228.0 ns  ticks=    228.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int8', 'elements': 256, 'bytes': 256}
+  A/load/blk128_fp16_nv0                       ppmax=       351.5 ns  pmed=       351.5 ns  ticks=    351.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp16', 'elements': 128, 'bytes': 256}
+  A/load/blk128_bf16_nv0                       ppmax=       220.5 ns  pmed=       220.5 ns  ticks=    220.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'bf16', 'elements': 128, 'bytes': 256}
+  A/load/blk64_fp32_nv0                        ppmax=       232.0 ns  pmed=       232.0 ns  ticks=    232.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 64, 'bytes': 256}
+  A/load/blk32_int64_nv0                       ppmax=       347.5 ns  pmed=       347.5 ns  ticks=    347.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int64', 'elements': 32, 'bytes': 256}
+  A/load/blk1024_int8_nv0                      ppmax=       370.0 ns  pmed=       370.0 ns  ticks=    370.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int8', 'elements': 1024, 'bytes': 1024}
+  A/load/blk512_fp16_nv0                       ppmax=       379.5 ns  pmed=       379.5 ns  ticks=    379.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp16', 'elements': 512, 'bytes': 1024}
+  A/load/blk512_bf16_nv0                       ppmax=       372.0 ns  pmed=       372.0 ns  ticks=    372.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'bf16', 'elements': 512, 'bytes': 1024}
+  A/load/blk256_fp32_nv0                       ppmax=       376.5 ns  pmed=       376.5 ns  ticks=    376.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 256, 'bytes': 1024}
+  A/load/blk128_int64_nv0                      ppmax=       386.0 ns  pmed=       386.0 ns  ticks=    386.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int64', 'elements': 128, 'bytes': 1024}
+  A/load/blk4096_int8_nv0                      ppmax=       394.5 ns  pmed=       394.5 ns  ticks=    394.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int8', 'elements': 4096, 'bytes': 4096}
+  A/load/blk2048_fp16_nv0                      ppmax=       408.5 ns  pmed=       408.5 ns  ticks=    408.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp16', 'elements': 2048, 'bytes': 4096}
+  A/load/blk2048_bf16_nv0                      ppmax=       432.5 ns  pmed=       432.5 ns  ticks=    432.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'bf16', 'elements': 2048, 'bytes': 4096}
+  A/load/blk1024_fp32_nv0                      ppmax=       393.0 ns  pmed=       393.0 ns  ticks=    393.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 1024, 'bytes': 4096}
+  A/load/blk512_int64_nv0                      ppmax=       395.5 ns  pmed=       395.5 ns  ticks=    395.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int64', 'elements': 512, 'bytes': 4096}
+  A/load/blk16384_int8_nv0                     ppmax=       481.5 ns  pmed=       481.5 ns  ticks=    481.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int8', 'elements': 16384, 'bytes': 16384}
+  A/load/blk8192_fp16_nv0                      ppmax=       480.5 ns  pmed=       480.5 ns  ticks=    480.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp16', 'elements': 8192, 'bytes': 16384}
+  A/load/blk8192_bf16_nv0                      ppmax=       459.0 ns  pmed=       459.0 ns  ticks=    459.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'bf16', 'elements': 8192, 'bytes': 16384}
+  A/load/blk4096_fp32_nv0                      ppmax=       468.5 ns  pmed=       468.5 ns  ticks=    468.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 4096, 'bytes': 16384}
+  A/load/blk2048_int64_nv0                     ppmax=       463.0 ns  pmed=       463.0 ns  ticks=    463.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int64', 'elements': 2048, 'bytes': 16384}
+  A/load/blk65536_int8_nv0                     ppmax=       750.0 ns  pmed=       750.0 ns  ticks=    750.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int8', 'elements': 65536, 'bytes': 65536}
+  A/load/blk32768_fp16_nv0                     ppmax=       766.5 ns  pmed=       766.5 ns  ticks=    766.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp16', 'elements': 32768, 'bytes': 65536}
+  A/load/blk32768_bf16_nv0                     ppmax=       778.5 ns  pmed=       778.5 ns  ticks=    778.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'bf16', 'elements': 32768, 'bytes': 65536}
+  A/load/blk16384_fp32_nv0                     ppmax=       755.5 ns  pmed=       755.5 ns  ticks=    755.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 16384, 'bytes': 65536}
+  A/load/blk8192_int64_nv0                     ppmax=       743.5 ns  pmed=       743.5 ns  ticks=    743.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'int64', 'elements': 8192, 'bytes': 65536}
+  Bref/load/blk64_fp32_nv0                     ppmax=       354.5 ns  pmed=       354.5 ns  ticks=    354.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 64, 'bytes': 256}
+  B/load/blk64_fp32_nv37                       ppmax=       384.5 ns  pmed=       384.5 ns  ticks=    384.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 64, 'bytes': 256}
+  Bref/load/blk128_fp32_nv0                    ppmax=       373.5 ns  pmed=       373.5 ns  ticks=    373.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 128, 'bytes': 512}
+  B/load/blk128_fp32_nv105                     ppmax=       289.0 ns  pmed=       289.0 ns  ticks=    289.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 128, 'bytes': 512}
+  Bref/load/blk1024_fp32_nv0                   ppmax=       394.5 ns  pmed=       394.5 ns  ticks=    394.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 1024, 'bytes': 4096}
+  B/load/blk1024_fp32_nv781                    ppmax=       436.5 ns  pmed=       436.5 ns  ticks=    436.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 1024, 'bytes': 4096}
+  Bref/load/blk8192_fp32_nv0                   ppmax=       583.5 ns  pmed=       583.5 ns  ticks=    583.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 8192, 'bytes': 32768}
+  B/load/blk8192_fp32_nv4625                   ppmax=       599.0 ns  pmed=       599.0 ns  ticks=    599.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 8192, 'bytes': 32768}
+  Bref/load/blk16384_fp32_nv0                  ppmax=       809.5 ns  pmed=       809.5 ns  ticks=    809.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 16384, 'bytes': 65536}
+  B/load/blk16384_fp32_nv12000                 ppmax=       861.0 ns  pmed=       861.0 ns  ticks=    861.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'dtype': 'fp32', 'elements': 16384, 'bytes': 65536}
+  A/store/blk256_int8_nv0                      ppmax=       141.5 ns  pmed=       141.5 ns  ticks=    141.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int8', 'elements': 256, 'bytes': 256}
+  A/store/blk128_fp16_nv0                      ppmax=       238.0 ns  pmed=       238.0 ns  ticks=    238.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp16', 'elements': 128, 'bytes': 256}
+  A/store/blk128_bf16_nv0                      ppmax=       240.0 ns  pmed=       240.0 ns  ticks=    240.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'bf16', 'elements': 128, 'bytes': 256}
+  A/store/blk64_fp32_nv0                       ppmax=       226.5 ns  pmed=       226.5 ns  ticks=    226.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 64, 'bytes': 256}
+  A/store/blk32_int64_nv0                      ppmax=       150.0 ns  pmed=       150.0 ns  ticks=    150.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int64', 'elements': 32, 'bytes': 256}
+  A/store/blk1024_int8_nv0                     ppmax=       209.0 ns  pmed=       209.0 ns  ticks=    209.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int8', 'elements': 1024, 'bytes': 1024}
+  A/store/blk512_fp16_nv0                      ppmax=       362.0 ns  pmed=       362.0 ns  ticks=    362.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp16', 'elements': 512, 'bytes': 1024}
+  A/store/blk512_bf16_nv0                      ppmax=       361.5 ns  pmed=       361.5 ns  ticks=    361.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'bf16', 'elements': 512, 'bytes': 1024}
+  A/store/blk256_fp32_nv0                      ppmax=       319.5 ns  pmed=       319.5 ns  ticks=    319.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 256, 'bytes': 1024}
+  A/store/blk128_int64_nv0                     ppmax=       214.0 ns  pmed=       214.0 ns  ticks=    214.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int64', 'elements': 128, 'bytes': 1024}
+  A/store/blk4096_int8_nv0                     ppmax=       216.5 ns  pmed=       216.5 ns  ticks=    216.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int8', 'elements': 4096, 'bytes': 4096}
+  A/store/blk2048_fp16_nv0                     ppmax=       530.0 ns  pmed=       530.0 ns  ticks=    530.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp16', 'elements': 2048, 'bytes': 4096}
+  A/store/blk2048_bf16_nv0                     ppmax=       532.5 ns  pmed=       532.5 ns  ticks=    532.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'bf16', 'elements': 2048, 'bytes': 4096}
+  A/store/blk1024_fp32_nv0                     ppmax=       409.0 ns  pmed=       409.0 ns  ticks=    409.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 1024, 'bytes': 4096}
+  A/store/blk512_int64_nv0                     ppmax=       217.5 ns  pmed=       217.5 ns  ticks=    217.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int64', 'elements': 512, 'bytes': 4096}
+  A/store/blk16384_int8_nv0                    ppmax=       244.0 ns  pmed=       244.0 ns  ticks=    244.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int8', 'elements': 16384, 'bytes': 16384}
+  A/store/blk8192_fp16_nv0                     ppmax=      1214.0 ns  pmed=      1214.0 ns  ticks=   1214.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp16', 'elements': 8192, 'bytes': 16384}
+  A/store/blk8192_bf16_nv0                     ppmax=      1221.5 ns  pmed=      1221.5 ns  ticks=   1221.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'bf16', 'elements': 8192, 'bytes': 16384}
+  A/store/blk4096_fp32_nv0                     ppmax=       671.5 ns  pmed=       671.5 ns  ticks=    671.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 4096, 'bytes': 16384}
+  A/store/blk2048_int64_nv0                    ppmax=       243.0 ns  pmed=       243.0 ns  ticks=    243.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int64', 'elements': 2048, 'bytes': 16384}
+  A/store/blk65536_int8_nv0                    ppmax=       467.5 ns  pmed=       467.5 ns  ticks=    467.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int8', 'elements': 65536, 'bytes': 65536}
+  A/store/blk32768_fp16_nv0                    ppmax=      4075.5 ns  pmed=      4075.5 ns  ticks=   4075.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp16', 'elements': 32768, 'bytes': 65536}
+  A/store/blk32768_bf16_nv0                    ppmax=      4080.0 ns  pmed=      4080.0 ns  ticks=   4080.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'bf16', 'elements': 32768, 'bytes': 65536}
+  A/store/blk16384_fp32_nv0                    ppmax=      2199.5 ns  pmed=      2199.5 ns  ticks=   2199.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 16384, 'bytes': 65536}
+  A/store/blk8192_int64_nv0                    ppmax=       474.5 ns  pmed=       474.5 ns  ticks=    474.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'int64', 'elements': 8192, 'bytes': 65536}
+  Bref/store/blk64_fp32_nv0                    ppmax=       275.0 ns  pmed=       275.0 ns  ticks=    275.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 64, 'bytes': 256}
+  B/store/blk64_fp32_nv37                      ppmax=       236.5 ns  pmed=       236.5 ns  ticks=    236.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 64, 'bytes': 256}
+  Bref/store/blk128_fp32_nv0                   ppmax=       242.5 ns  pmed=       242.5 ns  ticks=    242.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 128, 'bytes': 512}
+  B/store/blk128_fp32_nv105                    ppmax=       315.5 ns  pmed=       315.5 ns  ticks=    315.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 128, 'bytes': 512}
+  Bref/store/blk1024_fp32_nv0                  ppmax=       415.5 ns  pmed=       415.5 ns  ticks=    415.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 1024, 'bytes': 4096}
+  B/store/blk1024_fp32_nv781                   ppmax=       427.5 ns  pmed=       427.5 ns  ticks=    427.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 1024, 'bytes': 4096}
+  Bref/store/blk8192_fp32_nv0                  ppmax=      1223.5 ns  pmed=      1223.5 ns  ticks=   1223.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 8192, 'bytes': 32768}
+  B/store/blk8192_fp32_nv4625                  ppmax=      1168.5 ns  pmed=      1168.5 ns  ticks=   1168.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 8192, 'bytes': 32768}
+  Bref/store/blk16384_fp32_nv0                 ppmax=      2186.0 ns  pmed=      2186.0 ns  ticks=   2186.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 16384, 'bytes': 65536}
+  B/store/blk16384_fp32_nv12000                ppmax=      2123.0 ns  pmed=      2123.0 ns  ticks=   2123.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'dtype': 'fp32', 'elements': 16384, 'bytes': 65536}
+
+== rows by status: ok=140
+== rows with resource keyword hits: 80
+  B/load/blk64_fp32_nv37: ['[BISHENG] SIMD VF Function properties for s01_load_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 1, MaskReg(PReg) number: 1']
+  B/load/blk128_fp32_nv105: ['[BISHENG] SIMD VF Function properties for s01_load_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 1, MaskReg(PReg) number: 1']
+  B/load/blk1024_fp32_nv781: ['[BISHENG] SIMD VF Function properties for s01_load_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 1, MaskReg(PReg) number: 1']
+  B/load/blk8192_fp32_nv4625: ['[BISHENG] SIMD VF Function properties for s01_load_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 1, MaskReg(PReg) number: 1']
+  B/load/blk16384_fp32_nv12000: ['[BISHENG] SIMD VF Function properties for s01_load_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 1, MaskReg(PReg) number: 1']
+  A/store/blk256_int8_nv0: ['[BISHENG] SIMD VF Function properties for s01_store_fused_0_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 3, MaskReg(PReg) number: 1']
+== rows with stack_bytes > 0 (register spill): 0
+sanity: 70 ok rows in the last pass, all compiled as plain simd (pure_simt=False, clock_patched=0)
+spill check: 0 of 70 ok rows spilled (0 report stack_bytes, the rest are simd rows)
+
+[A] ppmax ns, bytes x dtype, grid=1 op=load; spread = (max - min) / mean across dtypes
+   bytes       int8       fp16       bf16       fp32      int64  spread%
+     256      228.0      351.5      220.5      232.0      347.5    47.48
+    1024      370.0      379.5      372.0      376.5      386.0     4.25
+    4096      394.5      408.5      432.5      393.0      395.5     9.76
+   16384      481.5      480.5      459.0      468.5      463.0     4.78
+   65536      750.0      766.5      778.5      755.5      743.5     4.61
+[WARN] analysis failed; raw rows are still saved
+Traceback (most recent call last):
+  File "/root/work/loadstore_078/contiguous_ldst_model/experiments/s01_simd_dtype/s01_simd_dtype.py", line 471, in main
+    analyze(rows, args, ctx["passes"] - 1)
+  File "/root/work/loadstore_078/contiguous_ldst_model/experiments/s01_simd_dtype/s01_simd_dtype.py", line 418, in analyze
+    worst += table_a(rows, g, op, bytes_list)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/work/loadstore_078/contiguous_ldst_model/experiments/s01_simd_dtype/s01_simd_dtype.py", line 358, in table_a
+    resource_table(rows, grid, op, block_of, bytes_list, DTYPES)
+  File "/root/work/loadstore_078/contiguous_ldst_model/experiments/s01_simd_dtype/s01_simd_dtype.py", line 327, in resource_table
+    print("{:>8s}".format("bytes") + "".join("{>%ds}".format(12).format(c) for c in cols) + "   (stack_bytes/used_regs)")
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/work/loadstore_078/contiguous_ldst_model/experiments/s01_simd_dtype/s01_simd_dtype.py", line 327, in <genexpr>
+    print("{:>8s}".format("bytes") + "".join("{>%ds}".format(12).format(c) for c in cols) + "   (stack_bytes/used_regs)")
+                                             ^^^^^^^^^^^^^^^^^^^
+KeyError: '>%ds'
+
+== s01_simd_dtype done: ok=140 error=0 -> /root/work/ldst_runs/chain_20261127_1016/s01_simd_dtype/results/s01_simd_dtype_20261127_102316.jsonl
+END 2026-11-27 10:23:19 RC=0
