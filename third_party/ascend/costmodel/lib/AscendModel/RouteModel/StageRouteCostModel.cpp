@@ -3980,7 +3980,7 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
           firstStage.features.insideGridStrideLoopBody && reps > 1;
       const bool autoBlockifyMultiWaveLoop =
           !gridStrideBody && firstStage.features.insideAutoBlockifyV1Loop &&
-          reps >= 4 && impl.mode == StageMode::SIMD;
+          reps >= 2 && impl.mode == StageMode::SIMD;
       const bool treatAsWaveLoop = gridStrideBody || autoBlockifyMultiWaveLoop;
       const int64_t evalPrograms =
           treatAsWaveLoop

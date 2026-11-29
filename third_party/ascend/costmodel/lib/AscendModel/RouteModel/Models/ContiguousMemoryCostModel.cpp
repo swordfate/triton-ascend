@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <limits>
 #include <map>
 #include <numeric>
@@ -390,12 +391,13 @@ static double simtSingle(const ContiguousMemoryParameters &p, SimtOpKind kind,
       const auto &c = sp.loadNone[rIdx];
       val = std::max(50.0, c[0] + c[1] * lw + c[2] * li + c[3] * wiLo +
                                c[4] * wiHi + c[5] * spillN);
-      if (iClamped > 8.0 && wClamped <= 1.5) {
+      if (iClamped > 8.0 && wClamped <= 4.0) {
         const double v8 =
             std::max(50.0, c[0] + c[1] * lw + c[2] * 3.0 +
                                c[3] * wClamped * 2.0 + c[4] * wClamped * 6.0 +
                                c[5] * spillN);
-        val = std::max(val, v8 + (v8 / 8.0 * 0.65) * (iClamped - 8.0));
+        const double unrollSlope = (wClamped <= 1.5) ? 0.65 : 0.85;
+        val = std::max(val, v8 + (v8 / 8.0 * unrollSlope) * (iClamped - 8.0));
       }
       if (dynMask) {
         const double spillD =
@@ -443,24 +445,26 @@ static double simtSingle(const ContiguousMemoryParameters &p, SimtOpKind kind,
         val = std::max(120.0, c[0] + c[1] * lw + c[2] * li + c[3] * wiLo +
                                   c[4] * wiHi +
                                   c[5] * (iClamped >= 4.0 ? 1.0 : 0.0));
-        if (iClamped > 8.0 && wClamped <= 1.5) {
+        if (iClamped > 8.0 && wClamped <= 4.0) {
           const double v8 =
               std::max(120.0, c[0] + c[1] * lw + c[2] * 3.0 +
                                   c[3] * wClamped * 2.0 +
                                   c[4] * wClamped * 6.0 + c[5]);
-          val = std::max(val, v8 + (v8 / 8.0 * 0.65) * (iClamped - 8.0));
+          const double unrollSlope = (wClamped <= 1.5) ? 0.65 : 0.85;
+          val = std::max(val, v8 + (v8 / 8.0 * unrollSlope) * (iClamped - 8.0));
         }
       } else {
         const auto &c = sp.storeCompDyn[rIdx];
         val = std::max(120.0, c[0] + c[1] * lw + c[2] * li + c[3] * wiLo +
                                   c[4] * wiHi +
                                   c[5] * (iClamped >= 2.0 ? 1.0 : 0.0));
-        if (iClamped > 8.0 && wClamped <= 1.5) {
+        if (iClamped > 8.0 && wClamped <= 4.0) {
           const double v8 =
               std::max(120.0, c[0] + c[1] * lw + c[2] * 3.0 +
                                   c[3] * wClamped * 2.0 +
                                   c[4] * wClamped * 6.0 + c[5]);
-          val = std::max(val, v8 + (v8 / 8.0 * 0.65) * (iClamped - 8.0));
+          const double unrollSlope = (wClamped <= 1.5) ? 0.65 : 0.85;
+          val = std::max(val, v8 + (v8 / 8.0 * unrollSlope) * (iClamped - 8.0));
         }
       }
     }
@@ -711,12 +715,18 @@ loopABG1(const ContiguousMemoryParameters &p, StageMode mode, bool isStoreOnly,
         simtSingle(p, SimtOpKind::StoreSus, w, iv, isCold, effDyn, dtype,
                    stride2d);
     double bSt1 = 0.0, aSt1 = 0.0;
-    if (iv <= 2.0 || (iv <= 4.0 && w <= 8.0)) {
+    if (nl >= 2.0 - 1e-9 && (iv <= 2.0 || (iv <= 4.0 && w <= 8.0))) {
       bSt1 = 0.45 * tSus;
       aSt1 = 0.45 * tComp;
     } else if (iv >= 8.0 && w <= 4.0) {
-      bSt1 = 0.68 * tComp;
+      bSt1 = 0.96 * tComp;
       aSt1 = 0.65 * tComp;
+    } else if (iv <= 2.0) {
+      bSt1 = tSus + 0.35 * std::max(0.0, tComp - tSus);
+      aSt1 = 0.45 * tComp;
+    } else if (iv <= 4.0 && w <= 8.0) {
+      bSt1 = 0.92 * tSus;
+      aSt1 = 0.45 * tComp;
     } else {
       const double wSus =
           (std::abs(w - 32.0) < 1e-6 && std::abs(iv - 4.0) < 1e-6) ? 0.72
@@ -1197,6 +1207,8 @@ ContiguousMemoryParameters::load(llvm::StringRef path) {
     result->sb.straightLineLog2fSlope =
         getNumOr(sb, "straight_line_log2f_slope", 0.18);
   }
+  result->redFirstWaveRampNs =
+      getNumOr(root, "red_first_wave_ramp_ns", 1800.0);
   return result;
 }
 
@@ -1301,6 +1313,13 @@ ContiguousMemoryCostModel::describeOp(const StageMemoryAccess &access) {
 bool ContiguousMemoryCostModel::inferIsCold(int64_t workingSetBytes,
                                             bool isLoop, int64_t iterations,
                                             bool hasPointerInduction) {
+  if (const char *env = std::getenv("ASCEND_COSTMODEL_CONTIGUOUS_RESIDENCY")) {
+    llvm::StringRef mode(env);
+    if (mode.equals_insensitive("hot"))
+      return false;
+    if (mode.equals_insensitive("cold"))
+      return true;
+  }
   constexpr int64_t kL2ReuseLimitBytes = 64LL * 1024 * 1024;
   if (isLoop && iterations > 1 && !hasPointerInduction &&
       workingSetBytes <= kL2ReuseLimitBytes)
@@ -1481,6 +1500,12 @@ ContiguousMemoryCostModel::evaluateStageOps(
               ? winNs
               : (static_cast<double>(fullWaves) * evalLoopWave(pCores) +
                  (remCores > 0 ? evalLoopWave(remCores) : 0.0));
+      if (isCold && hasReduction && gPhys >= 32 &&
+          params.redFirstWaveRampNs > 0.0) {
+        totNs += params.redFirstWaveRampNs;
+        if (gPhys <= pCores)
+          winNs += params.redFirstWaveRampNs;
+      }
       if (mode == StageMode::SIMT && factor > 1) {
         const double mult = sbLoopMult(params, factor, bCore, isCold, false,
                                        productionAutoBlockify, hasReduction);
@@ -1522,6 +1547,12 @@ ContiguousMemoryCostModel::evaluateStageOps(
                        ? winNs
                        : (static_cast<double>(fullWaves) * evalLoopWave(pCores) +
                           (remCores > 0 ? evalLoopWave(remCores) : 0.0));
+    if (isCold && hasReduction && gPhys >= 32 &&
+        params.redFirstWaveRampNs > 0.0) {
+      totNs += params.redFirstWaveRampNs;
+      if (gPhys <= pCores)
+        winNs += params.redFirstWaveRampNs;
+    }
     if (mode == StageMode::SIMT && factor > 1) {
       const double mult = sbLoopMult(params, factor, bCore, isCold, isStoreOnly,
                                      productionAutoBlockify, hasReduction);

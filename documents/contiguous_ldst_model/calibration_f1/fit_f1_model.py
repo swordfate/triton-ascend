@@ -181,9 +181,10 @@ class ContigF1CostModel:
                 spill_n = max(0.0, 10.0 + iv_c - 1024.0 / w) * w * 0.1
                 c = sp["load"][f"none_{residency}"]
                 val = max(50.0, c[0] + c[1] * lw + c[2] * li + c[3] * wi_lo + c[4] * wi_hi + c[5] * spill_n)
-                if iv > 8.0 and w <= 1.5:
+                if iv > 8.0 and w <= 4.0:
                     v8 = max(50.0, c[0] + c[1] * lw + c[2] * 3.0 + c[3] * w * 2.0 + c[4] * w * 6.0 + c[5] * spill_n)
-                    val = max(val, v8 + (v8 / 8.0 * 0.65) * (iv - 8.0))
+                    unroll_slope = 0.65 if w <= 1.5 else 0.85
+                    val = max(val, v8 + (v8 / 8.0 * unroll_slope) * (iv - 8.0))
                 if is_dyn:
                     spill_d = max(0.0, 16.0 + iv_c - 1024.0 / w) * w * 0.1
                     d = sp["load"][f"dyn_delta_{residency}"]
@@ -222,18 +223,20 @@ class ContigF1CostModel:
                     c = sp["store_comp"][f"none_{residency}"]
                     c5 = c[5] * (1.0 if iv >= 4.0 else 0.0) if len(c) >= 6 else 0.0
                     val = max(120.0, c[0] + c[1] * lw + c[2] * li + c[3] * wi_lo + c[4] * wi_hi + c5)
-                    if iv > 8.0 and w <= 1.5:
+                    if iv > 8.0 and w <= 4.0:
                         v8 = max(120.0, c[0] + c[1] * lw + c[2] * 3.0 + c[3] * w * 2.0 + c[4] * w * 6.0 + (c[5] if len(c) >= 6 else 0.0))
-                        val = max(val, v8 + (v8 / 8.0 * 0.65) * (iv - 8.0))
+                        unroll_slope = 0.65 if w <= 1.5 else 0.85
+                        val = max(val, v8 + (v8 / 8.0 * unroll_slope) * (iv - 8.0))
                 else:
                     c = sp["store_comp"][f"dyn_{residency}"]
                     val = max(
                         120.0,
                         c[0] + c[1] * lw + c[2] * li + c[3] * wi_lo + c[4] * wi_hi + c[5] * (1.0 if iv >= 2.0 else 0.0),
                     )
-                    if iv > 8.0 and w <= 1.5:
+                    if iv > 8.0 and w <= 4.0:
                         v8 = max(120.0, c[0] + c[1] * lw + c[2] * 3.0 + c[3] * w * 2.0 + c[4] * w * 6.0 + c[5])
-                        val = max(val, v8 + (v8 / 8.0 * 0.65) * (iv - 8.0))
+                        unroll_slope = 0.65 if w <= 1.5 else 0.85
+                        val = max(val, v8 + (v8 / 8.0 * unroll_slope) * (iv - 8.0))
             if dtype != "fp32":
                 dp = meta["dtype_param"]
                 if op == "load":
@@ -532,10 +535,14 @@ class ContigF1CostModel:
         if has_store:
             t_comp = self.simt_single("store_comp", W, I, residency, eff_mask, dtype, stride_2d)
             t_sus = self.simt_single("store_sus", W, I, residency, eff_mask, dtype, stride_2d)
-            if I <= 2 or (I <= 4 and W <= 8):
+            if nl >= 2 - 1e-9 and (I <= 2 or (I <= 4 and W <= 8)):
                 b_st1, a_st1 = 0.45 * t_sus, 0.45 * t_comp
             elif I >= 8 and W <= 4:
-                b_st1, a_st1 = 0.68 * t_comp, 0.65 * t_comp
+                b_st1, a_st1 = 0.96 * t_comp, 0.65 * t_comp
+            elif I <= 2:
+                b_st1, a_st1 = t_sus + 0.35 * max(0.0, t_comp - t_sus), 0.45 * t_comp
+            elif I <= 4 and W <= 8:
+                b_st1, a_st1 = 0.92 * t_sus, 0.45 * t_comp
             else:
                 w_sus = 0.72 if (W == 32 and I == 4) else 0.98
                 b_st1, a_st1 = w_sus * t_sus, 0.35 * t_comp
@@ -732,26 +739,17 @@ class ContigF1CostModel:
         r_b = 0 if (variant == "store_only" or nl == 0) else max(1, nl) * b_core
         w_b = max(1, ns) * b_core if (variant in ("store_dep", "store_only") or ns > 0) else 0
         chip_w = int(g_phys) * k * w_b
-        b_win, _ = self.apply_grid_roofline(b1, mode, g_phys, r_b, w_b, is_loop=True, residency=residency,
-                                            total_write_bytes_chip=chip_w, W=R, op_bytes=b_core)
-        a_win, _ = self.apply_grid_roofline(a1, mode, g_phys, r_b, w_b, is_loop=False, residency=residency,
-                                            total_write_bytes_chip=chip_w, W=R, op_bytes=b_core)
+        b_win, b_tot = self.apply_grid_roofline(b1, mode, g_phys, r_b, w_b, is_loop=True, residency=residency,
+                                                total_write_bytes_chip=chip_w, W=R, op_bytes=b_core)
+        a_win, a_tot = self.apply_grid_roofline(a1, mode, g_phys, r_b, w_b, is_loop=False, residency=residency,
+                                                total_write_bytes_chip=chip_w, W=R, op_bytes=b_core)
         win_ns = a_win + b_win * k
-        full_waves, rem = int(g_phys) // 56, int(g_phys) % 56
-        if g_phys <= 56:
-            tot_ns = win_ns
-        else:
-            b56, _ = self.apply_grid_roofline(b1, mode, 56, r_b, w_b, is_loop=True, residency=residency,
-                                              total_write_bytes_chip=chip_w, W=R, op_bytes=b_core)
-            a56, _ = self.apply_grid_roofline(a1, mode, 56, r_b, w_b, is_loop=False, residency=residency,
-                                              total_write_bytes_chip=chip_w, W=R, op_bytes=b_core)
-            tot_ns = full_waves * (a56 + b56 * k)
-            if rem > 0:
-                br, _ = self.apply_grid_roofline(b1, mode, rem, r_b, w_b, is_loop=True, residency=residency,
-                                                 total_write_bytes_chip=chip_w, W=R, op_bytes=b_core)
-                ar, _ = self.apply_grid_roofline(a1, mode, rem, r_b, w_b, is_loop=False, residency=residency,
-                                                 total_write_bytes_chip=chip_w, W=R, op_bytes=b_core)
-                tot_ns += ar + br * k
+        tot_ns = win_ns if g_phys <= 56 else (a_tot + b_tot * k)
+        if residency == "cold" and (has_reduction or variant == "red_max") and g_phys >= 32:
+            ramp = float(self.p.get("red_first_wave_ramp_ns", 1800.0))
+            tot_ns += ramp
+            if g_phys <= 56:
+                win_ns += ramp
         if mode == "simt" and F > 1:
             mult = self._sb_loop_mult(F, b_core, residency=residency, variant=variant,
                                       production_autoblockify=production_autoblockify,
@@ -763,7 +761,11 @@ class ContigF1CostModel:
     # ---- Layer 6 (C++ CostModel 统一入口): 异构 Op 列表预测 + L2 冷热自动判定 ----
     @staticmethod
     def infer_residency(working_set_bytes, reused_in_loop=False, repeated_launch_hot=False, l2_limit_bytes=64 * 1024 * 1024):
-        """编译期 L2 冷/热态自动判据（950PR 128MB L2，保守有效复用阈值 64MB）。"""
+        """编译期 L2 冷/热态自动判据（支持 ASCEND_COSTMODEL_CONTIGUOUS_RESIDENCY=auto|cold|hot 覆盖）。"""
+        import os
+        env = (os.environ.get("ASCEND_COSTMODEL_CONTIGUOUS_RESIDENCY") or "").strip().lower()
+        if env in ("hot", "cold"):
+            return env
         if working_set_bytes <= l2_limit_bytes and (reused_in_loop or repeated_launch_hot):
             return "hot"
         return "cold"

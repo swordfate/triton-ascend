@@ -184,7 +184,7 @@ public:
     double bwRwGbs = 1506.3;
     double bwL2WriteGbs = 3400.0;
     double bwEff4k = 0.42;
-    double bwEff4kMultiWave = 0.56;
+    double bwEff4kMultiWave = 0.48;
     double bwEff16k = 0.88;
     double singleShotBwEff = 1.0;
     double topoStepG4Large = 1.352;
@@ -209,6 +209,7 @@ public:
   RooflineModeParams rooflineSimd;
   RooflineModeParams rooflineSimt;
   SuperblockParams sb;
+  double redFirstWaveRampNs = 1800.0;
 
   static llvm::Expected<std::shared_ptr<const ContiguousMemoryParameters>>
   load(llvm::StringRef path);
