@@ -89,13 +89,16 @@ public:
     double fp16Load = 0.92;
     double f16StoreB0 = 0.92;
     double f16StoreSlopeW = 0.0125;
+    double bf16Mult = 1.55;
+    double int64Mult = 1.50;
   };
 
   struct SimtStride2DParam {
     double loadI2 = 1.40;
-    double loadB0 = 1.85;
+    double loadB0 = 2.05;
     double loadSlopeLog2W = -0.10;
-    double storeMult = 1.15;
+    double storeMult = 1.40;
+    double hbmBwEff = 0.58;
   };
 
   struct SimtRedDeltaParam {
@@ -130,6 +133,7 @@ public:
     Curve1D redOverheadCold, redOverheadHot;
     LinearCurveParam redOverheadParam{109.5, 73.0};
     double redACold = 106.3, redAHot = 84.2;
+    double redStoreScale = 0.88;
   };
 
   struct SimtParams {
@@ -176,6 +180,8 @@ public:
     double multiLd4MultMidW = 4.053;
     double multiLdSlopeW64 = 1.051;
     double multiLd4MultW64 = 8.854;
+    double spillSlopeMidW = 1.35;
+    double spillSlopeHiW = 0.55;
   };
 
   struct RooflineModeParams {
@@ -183,6 +189,8 @@ public:
     double bwWriteGbs = 1565.6;
     double bwRwGbs = 1506.3;
     double bwL2WriteGbs = 3400.0;
+    double bwL2HotAggGbs = 5500.0;
+    double bwLargeReadGbs = 1280.0;
     double bwEff4k = 0.42;
     double bwEff4kMultiWave = 0.48;
     double bwEff16k = 0.88;

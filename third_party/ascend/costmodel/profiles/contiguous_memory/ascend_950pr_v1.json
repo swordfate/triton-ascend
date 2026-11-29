@@ -1,5 +1,5 @@
 {
-  "version": "contig_unified_v4_wfactored_20261129",
+  "version": "contig_unified_v10_wfactored_20261129",
   "hardware": "Ascend950PR_56vec",
   "parametric_mode": "w_factored_v1",
   "simd": {
@@ -79,7 +79,8 @@
       "red_a_ns": {
         "cold": 106.3,
         "hot": 84.2
-      }
+      },
+      "red_store_scale": 0.88
     }
   },
   "simt": {
@@ -173,13 +174,16 @@
     "dtype_param": {
       "fp16_load": 0.92,
       "f16_store_b0": 0.92,
-      "f16_store_slope_w": 0.0125
+      "f16_store_slope_w": 0.0125,
+      "bf16_mult": 1.55,
+      "int64_mult": 1.5
     },
     "stride2d_param": {
       "load_i2": 1.4,
-      "load_b0": 1.85,
+      "load_b0": 2.05,
       "load_slope_log2w": -0.1,
-      "store_mult": 1.15
+      "store_mult": 1.4,
+      "hbm_bw_eff": 0.58
     },
     "multi": {
       "load_alpha_low_i": 0.13,
@@ -224,7 +228,9 @@
       "multi_ld2_mult_midW": 1.631,
       "multi_ld4_mult_midW": 4.053,
       "multi_ld_slope_w64": 1.051,
-      "multi_ld4_mult_w64": 8.854
+      "multi_ld4_mult_w64": 8.854,
+      "spill_slope_midW": 1.35,
+      "spill_slope_hiW": 0.55
     }
   },
   "roofline": {
@@ -233,6 +239,7 @@
       "bw_write_gbs": 1565.6,
       "bw_rw_gbs": 1506.3,
       "bw_l2_write_gbs": 3400.0,
+      "bw_l2_hot_agg_gbs": 5500.0,
       "bw_eff_4k": 0.42,
       "bw_eff_4k_multiwave": 0.48,
       "bw_eff_16k": 0.96,
@@ -245,6 +252,8 @@
       "bw_write_gbs": 1074.7,
       "bw_rw_gbs": 833.3,
       "bw_l2_write_gbs": 2400.0,
+      "bw_l2_hot_agg_gbs": 5500.0,
+      "bw_large_read_gbs": 1280.0,
       "single_shot_bw_eff": 1.0,
       "topo_step_g4_large": 1.0,
       "smooth_p": 5.5

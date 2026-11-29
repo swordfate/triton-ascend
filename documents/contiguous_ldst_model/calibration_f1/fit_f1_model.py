@@ -222,7 +222,7 @@ class ContigF1CostModel:
                     c = sp["store_comp"][f"none_{residency}"]
                     c5 = c[5] * (1.0 if iv >= 4.0 else 0.0) if len(c) >= 6 else 0.0
                     val = max(120.0, c[0] + c[1] * lw + c[2] * li + c[3] * wi_lo + c[4] * wi_hi + c5)
-                    if iv > 8.0 and w <= 4.0:
+                    if iv > 8.0 and w <= 8.0:
                         v8 = max(120.0, c[0] + c[1] * lw + c[2] * 3.0 + c[3] * w * 2.0 + c[4] * w * 6.0 + (c[5] if len(c) >= 6 else 0.0))
                         unroll_slope = 0.65 if w <= 1.5 else 0.85
                         val = max(val, v8 + (v8 / 8.0 * unroll_slope) * (iv - 8.0))
@@ -232,24 +232,30 @@ class ContigF1CostModel:
                         120.0,
                         c[0] + c[1] * lw + c[2] * li + c[3] * wi_lo + c[4] * wi_hi + c[5] * (1.0 if iv >= 2.0 else 0.0),
                     )
-                    if iv > 8.0 and w <= 4.0:
+                    if iv > 8.0 and w <= 8.0:
                         v8 = max(120.0, c[0] + c[1] * lw + c[2] * 3.0 + c[3] * w * 2.0 + c[4] * w * 6.0 + c[5])
                         unroll_slope = 0.65 if w <= 1.5 else 0.85
                         val = max(val, v8 + (v8 / 8.0 * unroll_slope) * (iv - 8.0))
             if dtype != "fp32":
                 dp = meta["dtype_param"]
-                if op == "load":
+                if dtype == "bf16":
+                    val *= dp.get("bf16_mult", 1.55)
+                elif dtype == "int64":
+                    val *= dp.get("int64_mult", 1.50)
+                elif op == "load":
                     if dtype == "fp16":
                         val *= dp["fp16_load"]
-                elif dtype in ("fp16", "bf16"):
+                elif dtype == "fp16":
                     val *= max(0.90, min(1.75, dp["f16_store_b0"] + dp["f16_store_slope_w"] * w))
             if stride_2d:
                 s2p = meta["stride2d_param"]
                 if op == "load":
                     m2d = s2p["load_i2"] if iv <= 2.0 else max(1.25, s2p["load_b0"] + s2p["load_slope_log2w"] * math.log2(w))
+                    if iv > 8.0:
+                        m2d *= (1.0 + 0.045 * (iv - 8.0))
                     val *= m2d
                 else:
-                    val *= max(1.0, s2p.get("store_mult", 1.15))
+                    val *= max(1.0, s2p.get("store_mult", 1.40))
             return val
 
         ws, is_list = meta["W_grid"], meta["I_grid"]
@@ -437,7 +443,7 @@ class ContigF1CostModel:
                     b_st = t_st_single
 
                 if has_red:
-                    b = b_ld + 0.15 * b_st
+                    b = (b_ld + 0.15 * b_st) * lp.get("red_store_scale", 0.88)
                     a = a_ld + 0.50 * t_st_single
                 elif same_ptr_store and eff_ns >= 2:
                     b = max(b_ld, b_st) if tot_ld_bytes < 65536 else (b_ld + b_st * lp["store_dep_64k_add_weight"][residency])
@@ -529,20 +535,29 @@ class ContigF1CostModel:
 
         # (e) 大 I (>8) 或 R=64 I>=8 (或归约+写) 寄存器溢出惩罚
         cap_regs = 1024.0 / float(max(1, W))
-        est_regs = 10.0 + (nl + 1.0 + (0.0 if (has_store and not has_red) else 1.0)) * I + (4.0 if has_dyn else 0.0)
+        est_regs = (
+            10.0
+            + (nl + 1.0 + (0.0 if (has_store and not has_red) else 1.0)) * I
+            + (4.0 if has_dyn else 0.0)
+            + (4.0 if has_red else 0.0)
+        )
         if (I > 8.0 or (W >= 64 and I >= 8.0 and (not has_store or has_red)) or (W >= 64 and has_red and has_store)) and est_regs > cap_regs:
-            spill_mult = 1.0 + 0.80 * min(2.5, (est_regs - cap_regs) / cap_regs)
+            slope = lp.get("spill_slope_hiW", 0.55) if W >= 64 else lp.get("spill_slope_midW", 1.35)
+            spill_mult = 1.0 + slope * min(2.5, (est_regs - cap_regs) / cap_regs)
             b_ld *= spill_mult
 
         # (f) 写侧正交叠加
         if has_store:
             t_comp = self.simt_single("store_comp", W, I, residency, eff_mask, dtype, stride_2d)
             t_sus = self.simt_single("store_sus", W, I, residency, eff_mask, dtype, stride_2d)
-            if nl >= 2 - 1e-9 and (I <= 2 or (I <= 4 and W <= 8)):
+            if has_red:
+                b_st1 = (1.05 * t_comp) if W >= 64 else (t_sus + 0.55 * max(0.0, t_comp - t_sus))
+                a_st1 = 0.45 * t_comp
+            elif nl >= 2 - 1e-9 and (I <= 2 or (I <= 4 and W <= 8)):
                 b_st1, a_st1 = 0.45 * t_sus, 0.45 * t_comp
-            elif nl < 2 - 1e-9 and I >= 8 and W <= 4:
+            elif nl < 2 - 1e-9 and I >= 8 and W <= 8:
                 b_st1, a_st1 = 0.96 * t_comp, 0.65 * t_comp
-            elif I >= 8 and W <= 4:
+            elif I >= 8 and W <= 8:
                 b_st1, a_st1 = 0.68 * t_comp, 0.65 * t_comp
             elif I <= 2:
                 b_st1, a_st1 = t_sus + 0.35 * max(0.0, t_comp - t_sus), 0.45 * t_comp
@@ -560,7 +575,8 @@ class ContigF1CostModel:
 
     # ---- Layer 4: 多核并发与共享 HBM 屋顶线 ----
     def apply_grid_roofline(self, t_g1_per_iter, mode, grid, read_bytes_per_core, write_bytes_per_core,
-                            is_loop=True, residency="cold", total_write_bytes_chip=None, W=None, op_bytes=None):
+                            is_loop=True, residency="cold", total_write_bytes_chip=None, W=None, op_bytes=None,
+                            stride_2d=False):
         """返回单波次单逻辑块耗时（与测时窗口 ppmax_ns 直接对应）和整核全波次总耗时。"""
         rf = self.p["roofline"][mode]
         g_act = min(int(grid), 56)
@@ -581,7 +597,10 @@ class ContigF1CostModel:
             if mode == "simd" and ga >= 4 and tot_b >= 32768 and residency == "cold" and is_loop:
                 t_local *= rf["topo_step_g4_large"]
             if residency == "hot":
-                return t_local * (1.0 + 0.002 * (ga - 1))
+                t_loc_hot = t_local * (1.0 + 0.001 * (ga - 1))
+                bw_hot = float(rf.get("bw_l2_hot_agg_gbs", 5500.0))
+                t_l2 = (ga * tot_b) / max(1.0, bw_hot)
+                return max(t_loc_hot, t_l2)
             # 纯写（read==0）在整芯片总写量较小（<=4MB）时落入 128MB L2 写缓冲，随总写量增加平滑回落到 HBM 写带宽
             is_pure_write = (read_bytes_per_core == 0 and write_bytes_per_core > 0)
             chip_w = total_write_bytes_chip if total_write_bytes_chip is not None else (ga * write_bytes_per_core)
@@ -613,6 +632,10 @@ class ContigF1CostModel:
                 if mode == "simt" and simt_I is not None:
                     bw = interp_1d([2.0, 4.0, 8.0], [1100.0, rf["bw_read_gbs"], 1020.0], simt_I)
                     bw = max(1020.0, min(1100.0, bw))
+                    if read_bytes_per_core >= 65536.0:
+                        bw_lr = float(rf.get("bw_large_read_gbs", 1280.0))
+                        bw_hi = max(1080.0, min(max(1080.0, bw_lr), interp_1d([2.0, 8.0], [bw_lr, 1080.0], simt_I)))
+                        bw = max(bw, bw_hi)
             # 小块（<=4KB）满核 HBM 事务效率低；多波次(grid>=112)可部分隐藏尾排空开销
             if mode == "simd" and not is_pure_write:
                 eff4k = rf.get("bw_eff_4k_multiwave", 0.56) if int(grid) >= 112 else rf["bw_eff_4k"]
@@ -620,12 +643,15 @@ class ContigF1CostModel:
                 bw *= sz_eff
             if not is_loop and not is_pure_write:
                 bw *= rf["single_shot_bw_eff"]
+            s2d_eff = float(self.p["simt"].get("stride2d_param", {}).get("hbm_bw_eff", 0.58))
+            if mode == "simt" and (not is_loop) and stride_2d:
+                bw *= s2d_eff
             # 单次直线读写（非循环）若整芯片总写量远小于 128MB L2，写分量被 L2 写缓冲吸收
             eff_tot_b = tot_b
             if (not is_loop) and read_bytes_per_core > 0 and write_bytes_per_core > 0:
                 l2_lo = (4.0 if mode == "simd" else 0.0) * 1024 * 1024
                 l2_hi = (16.0 if mode == "simd" else 8.0) * 1024 * 1024
-                l2_bw = rf["bw_l2_write_gbs"] if mode == "simd" else 1050.0
+                l2_bw = rf["bw_l2_write_gbs"] if mode == "simd" else (1050.0 * (s2d_eff if stride_2d else 1.0))
                 if chip_w <= l2_hi:
                     l2_frac = 1.0 if chip_w <= l2_lo else max(0.0, min(1.0, (l2_hi - chip_w) / max(1.0, l2_hi - l2_lo)))
                     w_scale = (1.0 - l2_frac) + l2_frac * (bw / l2_bw)
@@ -718,7 +744,8 @@ class ContigF1CostModel:
         r_b = nl * b_core
         w_b = ns * b_core
         tw, tt = self.apply_grid_roofline(t1, mode, g_phys, r_b, w_b, is_loop=False, residency=residency,
-                                          total_write_bytes_chip=g_phys * w_b, W=R, op_bytes=b_core)
+                                          total_write_bytes_chip=g_phys * w_b, W=R, op_bytes=b_core,
+                                          stride_2d=stride_2d)
         if mode == "simt" and F > 1 and residency == "cold":
             sl_slp = self.p.get("sb", {}).get("straight_line_log2f_slope", 0.18)
             mult = 1.0 + sl_slp * math.log2(float(F))
@@ -750,7 +777,8 @@ class ContigF1CostModel:
                                                 total_write_bytes_chip=chip_w, W=R, op_bytes=b_core)
         win_ns = a_win + b_win * k
         tot_ns = win_ns if g_phys <= 56 else (a_tot + b_tot * k)
-        if residency == "cold" and (has_reduction or variant == "red_max") and g_phys >= 32 and b_core <= 8192:
+        has_store = (variant == "store_dep") or (ns > 0)
+        if residency == "cold" and (has_reduction or variant == "red_max") and (not has_store) and g_phys >= 48 and k >= 8 and b_core <= 8192:
             ramp = float(self.p.get("red_first_wave_ramp_ns", 1800.0))
             tot_ns += ramp
             if g_phys <= 56:
@@ -876,22 +904,24 @@ class ContigF1CostModel:
 
         # SIMT 异构直线：按主块确定单条基准，其余异构小块/标量按比例或独立开销累加
         m = self.p["simt"]["multi"]
+        any_s2d = any(bool(o.get("stride_2d", False)) for o in ops)
+        eff_R = min(R, max(1, math.ceil(max_op_b_core / 128.0))) if max_op_b_core < 512 else R
         t_ld = 0.0
         if loads:
             main_l = max(loads, key=lambda o: o.get("block_bytes", o["bytes"]))
             b_main = main_l.get("block_bytes", main_l["bytes"]) * F
-            I_main = max(1.0, float(b_main) / (128.0 * R))
+            I_main = max(1.0, float(b_main) / (128.0 * eff_R))
             mk_l = "dyn" if main_l.get("mask") in ("dyn", "dyn_alltrue", "tail", "dyn_part") else "none"
-            t1_l = self.simt_single("load", R, I_main, residency, mk_l,
+            t1_l = self.simt_single("load", eff_R, I_main, residency, mk_l,
                                     main_l.get("dtype", "fp32"), bool(main_l.get("stride_2d", False)))
             nl_eff = sum(o.get("block_bytes", o["bytes"]) for o in loads) / max(1.0, float(main_l.get("block_bytes", main_l["bytes"])))
             n_small = sum(1 for o in loads if o.get("block_bytes", o["bytes"]) < 0.25 * main_l.get("block_bytes", main_l["bytes"]))
             if nl_eff <= 1.05:
                 t_ld = t1_l + n_small * 20.0
             else:
-                if R >= 64 and I_main >= 4:
+                if eff_R >= 64 and I_main >= 4:
                     alpha = m["load_alpha_w64_spill"]
-                elif I_main >= 8 and R <= 8 and nl_eff >= 3:
+                elif I_main >= 8 and eff_R <= 8 and nl_eff >= 3:
                     alpha = m["load_alpha_high_i_nl4"]
                 elif I_main >= 8:
                     alpha = m["load_alpha_high_i"]
@@ -900,32 +930,38 @@ class ContigF1CostModel:
                 t_ld = t1_l * (1.0 + alpha * (nl_eff - 1.0)) + n_small * 20.0
 
         t_st = 0.0
+        dep = any(o.get("dep", True) for o in stores)
         if stores:
             s_sorted = sorted(stores, key=lambda o: o.get("block_bytes", o["bytes"]), reverse=True)
             s0 = s_sorted[0]
             b0 = s0.get("block_bytes", s0["bytes"]) * F
-            I0 = max(1.0, float(b0) / (128.0 * R))
+            I0 = max(1.0, float(b0) / (128.0 * eff_R))
             mk0 = "dyn" if s0.get("mask") in ("dyn", "dyn_alltrue", "tail", "dyn_part") else "none"
-            t_st = self.simt_single("store_comp", R, I0, residency, mk0,
-                                    s0.get("dtype", "fp32"), bool(s0.get("stride_2d", False)))
+            t_comp0 = self.simt_single("store_comp", eff_R, I0, residency, mk0,
+                                       s0.get("dtype", "fp32"), bool(s0.get("stride_2d", False)))
+            t_sus0 = self.simt_single("store_sus", eff_R, I0, residency, mk0,
+                                      s0.get("dtype", "fp32"), bool(s0.get("stride_2d", False)))
+            drain_w = 1.0
+            if loads and dep:
+                drain_w = 0.55 if I0 <= 2.0 else (1.0 if I0 >= 8.0 else 0.55 + 0.45 * (I0 - 2.0) / 6.0)
+            t_st = t_sus0 + drain_w * max(0.0, t_comp0 - t_sus0)
             for os_i in s_sorted[1:]:
                 bi = os_i.get("block_bytes", os_i["bytes"]) * F
                 if bi < 0.25 * b0:
                     t_st += 25.0  # 标量或极小辅助写
                 else:
-                    Ii = max(1.0, float(bi) / (128.0 * R))
+                    Ii = max(1.0, float(bi) / (128.0 * eff_R))
                     mki = "dyn" if os_i.get("mask") in ("dyn", "dyn_alltrue", "tail", "dyn_part") else "none"
-                    t_st += self.simt_single("store_sus", R, Ii, residency, mki,
+                    t_st += self.simt_single("store_sus", eff_R, Ii, residency, mki,
                                              os_i.get("dtype", "fp32"), bool(os_i.get("stride_2d", False))) * m["store_sus_scale"]
-            if R >= 64 and I0 >= 4 and len(stores) >= 2:
+            if eff_R >= 64 and I0 >= 4 and len(stores) >= 2:
                 ns_big = sum(1 for os_i in s_sorted if os_i.get("block_bytes", os_i["bytes"]) * F >= 0.25 * b0)
                 if ns_big >= 2:
                     t_st *= (1.0 + m["w64_multi_store_spill_per_op"] * (ns_big - 1))
 
-        dep = any(o.get("dep", True) for o in stores)
         if loads and stores:
-            I_ref = max(1.0, float(max_op_b_core) / (128.0 * R))
-            if R >= 64 and I_ref >= 4 and (not dep):
+            I_ref = max(1.0, float(max_op_b_core) / (128.0 * eff_R))
+            if eff_R >= 64 and I_ref >= 4 and (not dep):
                 t1 = (t_ld + t_st) * m["w64_indep_spill_mult"]
             elif dep:
                 t1 = t_ld + t_st * m["dep_store_weight"]
@@ -936,7 +972,7 @@ class ContigF1CostModel:
 
         return self.apply_grid_roofline(t1, "simt", g_phys, r_b_core, w_b_core, is_loop=False,
                                         residency=residency, total_write_bytes_chip=g_phys * w_b_core,
-                                        W=R, op_bytes=max_op_b_core)
+                                        W=eff_R, op_bytes=max_op_b_core, stride_2d=any_s2d)
 
 
 # ---------------------------------------------------------------------------

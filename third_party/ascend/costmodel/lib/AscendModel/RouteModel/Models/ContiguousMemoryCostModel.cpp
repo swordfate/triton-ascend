@@ -447,7 +447,7 @@ static double simtSingle(const ContiguousMemoryParameters &p, SimtOpKind kind,
         val = std::max(120.0, c[0] + c[1] * lw + c[2] * li + c[3] * wiLo +
                                   c[4] * wiHi +
                                   c[5] * (iClamped >= 4.0 ? 1.0 : 0.0));
-        if (iClamped > 8.0 && wClamped <= 4.0) {
+        if (iClamped > 8.0 && wClamped <= 8.0) {
           const double v8 =
               std::max(120.0, c[0] + c[1] * lw + c[2] * 3.0 +
                                   c[3] * wClamped * 2.0 +
@@ -460,7 +460,7 @@ static double simtSingle(const ContiguousMemoryParameters &p, SimtOpKind kind,
         val = std::max(120.0, c[0] + c[1] * lw + c[2] * li + c[3] * wiLo +
                                   c[4] * wiHi +
                                   c[5] * (iClamped >= 2.0 ? 1.0 : 0.0));
-        if (iClamped > 8.0 && wClamped <= 4.0) {
+        if (iClamped > 8.0 && wClamped <= 8.0) {
           const double v8 =
               std::max(120.0, c[0] + c[1] * lw + c[2] * 3.0 +
                                   c[3] * wClamped * 2.0 +
@@ -471,10 +471,14 @@ static double simtSingle(const ContiguousMemoryParameters &p, SimtOpKind kind,
       }
     }
     if (dtype != "fp32") {
-      if (kind == SimtOpKind::Load) {
+      if (dtype == "bf16") {
+        val *= p.simt.dtypeParam.bf16Mult;
+      } else if (dtype == "int64") {
+        val *= p.simt.dtypeParam.int64Mult;
+      } else if (kind == SimtOpKind::Load) {
         if (dtype == "fp16")
           val *= p.simt.dtypeParam.fp16Load;
-      } else if (dtype == "fp16" || dtype == "bf16") {
+      } else if (dtype == "fp16") {
         val *= std::clamp(p.simt.dtypeParam.f16StoreB0 +
                               p.simt.dtypeParam.f16StoreSlopeW * wClamped,
                           0.90, 1.75);
@@ -483,11 +487,13 @@ static double simtSingle(const ContiguousMemoryParameters &p, SimtOpKind kind,
     if (stride2d) {
       const auto &s2p = p.simt.stride2dParam;
       if (kind == SimtOpKind::Load) {
-        const double m2d =
+        double m2d =
             (iClamped <= 2.0)
                 ? s2p.loadI2
                 : std::max(1.25,
                            s2p.loadB0 + s2p.loadSlopeLog2W * std::log2(wClamped));
+        if (iClamped > 8.0)
+          m2d *= (1.0 + 0.045 * (iClamped - 8.0));
         val *= m2d;
       } else {
         val *= std::max(1.0, s2p.storeMult);
@@ -585,7 +591,7 @@ loopABG1(const ContiguousMemoryParameters &p, StageMode mode, bool isStoreOnly,
           isCold ? lp.storeDep64kAddWeightCold : lp.storeDep64kAddWeightHot;
       double a = 0.0, b = 0.0;
       if (hasRed) {
-        b = bLd + 0.15 * bSt;
+        b = (bLd + 0.15 * bSt) * lp.redStoreScale;
         a = aLd + 0.50 * tStSingle;
       } else if (samePtrStore && effNs >= 2.0 - 1e-9) {
         b = (totLdBytes < 65536.0) ? std::max(bLd, bSt)
@@ -698,12 +704,14 @@ loopABG1(const ContiguousMemoryParameters &p, StageMode mode, bool isStoreOnly,
   const double estRegs =
       10.0 + (std::max(1.0, nl) + 1.0 + ((hasStore && !hasRed) ? 0.0 : 1.0)) *
                  iv +
-      (hasDyn ? 4.0 : 0.0);
+      (hasDyn ? 4.0 : 0.0) + (hasRed ? 4.0 : 0.0);
   if ((iv > 8.0 || (w >= 64.0 && iv >= 8.0 && (!hasStore || hasRed)) ||
        (w >= 64.0 && hasRed && hasStore)) &&
       estRegs > capRegs) {
+    const double slope =
+        (w >= 64.0) ? lp.spillSlopeHiW : lp.spillSlopeMidW;
     const double spillMult =
-        1.0 + 0.80 * std::min(2.5, (estRegs - capRegs) / capRegs);
+        1.0 + slope * std::min(2.5, (estRegs - capRegs) / capRegs);
     bLd *= spillMult;
   }
 
@@ -716,13 +724,17 @@ loopABG1(const ContiguousMemoryParameters &p, StageMode mode, bool isStoreOnly,
         simtSingle(p, SimtOpKind::StoreSus, w, iv, isCold, effDyn, dtype,
                    stride2d);
     double bSt1 = 0.0, aSt1 = 0.0;
-    if (nl >= 2.0 - 1e-9 && (iv <= 2.0 || (iv <= 4.0 && w <= 8.0))) {
+    if (hasRed) {
+      bSt1 = (w >= 64.0) ? (1.05 * tComp)
+                         : (tSus + 0.55 * std::max(0.0, tComp - tSus));
+      aSt1 = 0.45 * tComp;
+    } else if (nl >= 2.0 - 1e-9 && (iv <= 2.0 || (iv <= 4.0 && w <= 8.0))) {
       bSt1 = 0.45 * tSus;
       aSt1 = 0.45 * tComp;
-    } else if (nl < 2.0 - 1e-9 && iv >= 8.0 && w <= 4.0) {
+    } else if (nl < 2.0 - 1e-9 && iv >= 8.0 && w <= 8.0) {
       bSt1 = 0.96 * tComp;
       aSt1 = 0.65 * tComp;
-    } else if (iv >= 8.0 && w <= 4.0) {
+    } else if (iv >= 8.0 && w <= 8.0) {
       bSt1 = 0.68 * tComp;
       aSt1 = 0.65 * tComp;
     } else if (iv <= 2.0) {
@@ -753,7 +765,7 @@ static double oneWaveRoofline(const ContiguousMemoryParameters &p,
                               double writeBytesPerCore, bool isLoop,
                               bool isCold, double totalWriteBytesChip,
                               double wEff, double opBytes,
-                              bool multiWave = false) {
+                              bool multiWave = false, bool stride2d = false) {
   if (ga <= 1)
     return tG1PerIter;
   const auto &rf = (mode == StageMode::SIMD) ? p.rooflineSimd : p.rooflineSimt;
@@ -761,8 +773,12 @@ static double oneWaveRoofline(const ContiguousMemoryParameters &p,
   const double totB = readBytesPerCore + writeBytesPerCore;
   if (mode == StageMode::SIMD && ga >= 4 && totB >= 32768.0 && isCold && isLoop)
     tLocal *= rf.topoStepG4Large;
-  if (!isCold)
-    return tLocal * (1.0 + 0.002 * static_cast<double>(ga - 1));
+  if (!isCold) {
+    const double tLocHot = tLocal * (1.0 + 0.001 * static_cast<double>(ga - 1));
+    const double tL2Bw =
+        (static_cast<double>(ga) * totB) / std::max(1.0, rf.bwL2HotAggGbs);
+    return std::max(tLocHot, tL2Bw);
+  }
 
   const bool isPureWrite = (readBytesPerCore <= 0.0 && writeBytesPerCore > 0.0);
   const double chipW =
@@ -803,6 +819,12 @@ static double oneWaveRoofline(const ContiguousMemoryParameters &p,
     if (mode == StageMode::SIMT && simtI > 0.0) {
       bw = interp1D({2.0, 4.0, 8.0}, {1100.0, rf.bwReadGbs, 1020.0}, simtI);
       bw = std::clamp(bw, 1020.0, 1100.0);
+      if (readBytesPerCore >= 65536.0) {
+        const double bwHi =
+            std::clamp(interp1D({2.0, 8.0}, {rf.bwLargeReadGbs, 1080.0}, simtI),
+                       1080.0, std::max(1080.0, rf.bwLargeReadGbs));
+        bw = std::max(bw, bwHi);
+      }
     }
   }
 
@@ -815,6 +837,8 @@ static double oneWaveRoofline(const ContiguousMemoryParameters &p,
   }
   if (!isLoop && !isPureWrite)
     bw *= rf.singleShotBwEff;
+  if (mode == StageMode::SIMT && !isLoop && stride2d)
+    bw *= p.simt.stride2dParam.hbmBwEff;
 
   double effTotB = totB;
   if (!isLoop && readBytesPerCore > 0.0 && writeBytesPerCore > 0.0) {
@@ -822,7 +846,9 @@ static double oneWaveRoofline(const ContiguousMemoryParameters &p,
     const double l2Hi =
         (mode == StageMode::SIMD) ? (16.0 * kMiB) : (8.0 * kMiB);
     const double l2Bw =
-        (mode == StageMode::SIMD) ? rf.bwL2WriteGbs : 1050.0;
+        (mode == StageMode::SIMD)
+            ? rf.bwL2WriteGbs
+            : (1050.0 * (stride2d ? p.simt.stride2dParam.hbmBwEff : 1.0));
     if (chipW <= l2Hi) {
       const double l2Frac =
           (chipW <= l2Lo)
@@ -1038,6 +1064,7 @@ ContiguousMemoryParameters::load(llvm::StringRef path) {
       result->simd.redACold = getNumOr(ra, "cold", 106.3);
       result->simd.redAHot = getNumOr(ra, "hot", 84.2);
     }
+    result->simd.redStoreScale = getNumOr(lp, "red_store_scale", 0.88);
   }
 
   // ---- SIMT ----
@@ -1066,13 +1093,16 @@ ContiguousMemoryParameters::load(llvm::StringRef path) {
       result->simt.dtypeParam.f16StoreB0 = getNumOr(dp, "f16_store_b0", 0.92);
       result->simt.dtypeParam.f16StoreSlopeW =
           getNumOr(dp, "f16_store_slope_w", 0.0125);
+      result->simt.dtypeParam.bf16Mult = getNumOr(dp, "bf16_mult", 1.55);
+      result->simt.dtypeParam.int64Mult = getNumOr(dp, "int64_mult", 1.50);
     }
     if (const auto *s2 = simt->getObject("stride2d_param")) {
       result->simt.stride2dParam.loadI2 = getNumOr(s2, "load_i2", 1.40);
-      result->simt.stride2dParam.loadB0 = getNumOr(s2, "load_b0", 1.85);
+      result->simt.stride2dParam.loadB0 = getNumOr(s2, "load_b0", 2.05);
       result->simt.stride2dParam.loadSlopeLog2W =
           getNumOr(s2, "load_slope_log2w", -0.10);
-      result->simt.stride2dParam.storeMult = getNumOr(s2, "store_mult", 1.15);
+      result->simt.stride2dParam.storeMult = getNumOr(s2, "store_mult", 1.40);
+      result->simt.stride2dParam.hbmBwEff = getNumOr(s2, "hbm_bw_eff", 0.58);
     }
   } else {
     if (!parseDoubleArray(*simt, "W_grid", result->simt.wGrid) ||
@@ -1175,6 +1205,8 @@ ContiguousMemoryParameters::load(llvm::StringRef path) {
     result->simt.multiLd4MultMidW = getNumOr(lp, "multi_ld4_mult_midW", 4.053);
     result->simt.multiLdSlopeW64 = getNumOr(lp, "multi_ld_slope_w64", 1.051);
     result->simt.multiLd4MultW64 = getNumOr(lp, "multi_ld4_mult_w64", 8.854);
+    result->simt.spillSlopeMidW = getNumOr(lp, "spill_slope_midW", 1.35);
+    result->simt.spillSlopeHiW = getNumOr(lp, "spill_slope_hiW", 0.55);
   }
 
   // ---- Roofline ----
@@ -1186,6 +1218,10 @@ ContiguousMemoryParameters::load(llvm::StringRef path) {
     dst.bwWriteGbs = getNumOr(obj, "bw_write_gbs", dst.bwWriteGbs);
     dst.bwRwGbs = getNumOr(obj, "bw_rw_gbs", dst.bwRwGbs);
     dst.bwL2WriteGbs = getNumOr(obj, "bw_l2_write_gbs", dst.bwL2WriteGbs);
+    dst.bwL2HotAggGbs =
+        getNumOr(obj, "bw_l2_hot_agg_gbs", dst.bwL2HotAggGbs);
+    dst.bwLargeReadGbs =
+        getNumOr(obj, "bw_large_read_gbs", dst.bwLargeReadGbs);
     dst.bwEff4k = getNumOr(obj, "bw_eff_4k", dst.bwEff4k);
     dst.bwEff4kMultiWave =
         getNumOr(obj, "bw_eff_4k_multiwave", dst.bwEff4kMultiWave);
@@ -1249,6 +1285,16 @@ bool ContiguousMemoryCostModel::isStageEligible(
       stage.features.hasLoop)
     return false;
   if (stage.costModelKind == StageCostModelKind::PrefixScan)
+    return false;
+  const bool hasStridedAccess = llvm::any_of(
+      stage.workload.memoryAccesses, [](const StageMemoryAccess &a) {
+        if (a.count <= 0.0 || a.shape.empty() || a.elementBits <= 0)
+          return false;
+        const auto lc = a.layoutClass();
+        return lc == StageMemoryAccess::LayoutClass::StridedShort ||
+               lc == StageMemoryAccess::LayoutClass::StridedWide;
+      });
+  if (hasStridedAccess)
     return false;
   return true;
 }
@@ -1508,8 +1554,8 @@ ContiguousMemoryCostModel::evaluateStageOps(
               ? winNs
               : (static_cast<double>(fullWaves) * evalLoopWave(pCores) +
                  (remCores > 0 ? evalLoopWave(remCores) : 0.0));
-      if (isCold && hasReduction && gPhys >= 32 && bCore <= 8192.0 &&
-          params.redFirstWaveRampNs > 0.0) {
+      if (isCold && hasReduction && stores.empty() && gPhys >= 48 &&
+          kIters >= 8 && bCore <= 8192.0 && params.redFirstWaveRampNs > 0.0) {
         totNs += params.redFirstWaveRampNs;
         if (gPhys <= pCores)
           winNs += params.redFirstWaveRampNs;
@@ -1555,8 +1601,8 @@ ContiguousMemoryCostModel::evaluateStageOps(
                        ? winNs
                        : (static_cast<double>(fullWaves) * evalLoopWave(pCores) +
                           (remCores > 0 ? evalLoopWave(remCores) : 0.0));
-    if (isCold && hasReduction && gPhys >= 32 && bCore <= 8192.0 &&
-        params.redFirstWaveRampNs > 0.0) {
+    if (isCold && hasReduction && stores.empty() && gPhys >= 48 &&
+        kIters >= 8 && bCore <= 8192.0 && params.redFirstWaveRampNs > 0.0) {
       totNs += params.redFirstWaveRampNs;
       if (gPhys <= pCores)
         winNs += params.redFirstWaveRampNs;
@@ -1652,6 +1698,16 @@ ContiguousMemoryCostModel::evaluateStageOps(
                ? static_cast<double>(op.bytes)
                : static_cast<double>(op.blockBytes);
   };
+  bool anyStride2D = false;
+  for (const auto &l : loads)
+    anyStride2D |= l.isStride2D;
+  for (const auto &s : stores)
+    anyStride2D |= s.isStride2D;
+  // Tiny (<512B) tiles only activate ceil(bytes/128) warps rather than all rEff.
+  const double effR =
+      (maxOpBytesCore < 512.0)
+          ? std::min(rEff, std::max(1.0, std::ceil(maxOpBytesCore / 128.0)))
+          : rEff;
   double tLd = 0.0;
   if (!loads.empty()) {
     const auto *mainL = &loads.front();
@@ -1664,9 +1720,9 @@ ContiguousMemoryCostModel::evaluateStageOps(
     }
     const double mainLB = simtEffBytes(*mainL);
     const double bMain = mainLB * static_cast<double>(factor);
-    const double iMain = std::max(1.0, bMain / (128.0 * rEff));
+    const double iMain = std::max(1.0, bMain / (128.0 * effR));
     const double t1L =
-        simtSingle(params, SimtOpKind::Load, rEff, iMain, isCold,
+        simtSingle(params, SimtOpKind::Load, effR, iMain, isCold,
                    isDynMaskKind(mainL->maskKind), dtypeNameFromOp(*mainL),
                    mainL->isStride2D);
     const double nlEff = sumBlockB / std::max(1.0, mainLB);
@@ -1678,9 +1734,9 @@ ContiguousMemoryCostModel::evaluateStageOps(
       tLd = t1L + static_cast<double>(nSmall) * 20.0;
     } else {
       double alpha = m.loadAlphaLowI;
-      if (rEff >= 64.0 && iMain >= 4.0)
+      if (effR >= 64.0 && iMain >= 4.0)
         alpha = m.loadAlphaW64Spill;
-      else if (iMain >= 8.0 && rEff <= 8.0 && nlEff >= 3.0)
+      else if (iMain >= 8.0 && effR <= 8.0 && nlEff >= 3.0)
         alpha = m.loadAlphaHighINl4;
       else if (iMain >= 8.0)
         alpha = m.loadAlphaHighI;
@@ -1703,13 +1759,13 @@ ContiguousMemoryCostModel::evaluateStageOps(
                      });
     const auto &s0 = sSorted.front();
     const double b0 = simtEffBytes(s0) * static_cast<double>(factor);
-    const double i0 = std::max(1.0, b0 / (128.0 * rEff));
+    const double i0 = std::max(1.0, b0 / (128.0 * effR));
     const double tComp0 =
-        simtSingle(params, SimtOpKind::StoreComp, rEff, i0, isCold,
+        simtSingle(params, SimtOpKind::StoreComp, effR, i0, isCold,
                    isDynMaskKind(s0.maskKind), dtypeNameFromOp(s0),
                    s0.isStride2D);
     const double tSus0 =
-        simtSingle(params, SimtOpKind::StoreSus, rEff, i0, isCold,
+        simtSingle(params, SimtOpKind::StoreSus, effR, i0, isCold,
                    isDynMaskKind(s0.maskKind), dtypeNameFromOp(s0),
                    s0.isStride2D);
     // Small-I final store drain overlaps partially with kernel epilogue;
@@ -1728,21 +1784,21 @@ ContiguousMemoryCostModel::evaluateStageOps(
         tSt += 25.0;
       } else {
         ++nsBig;
-        const double ii = std::max(1.0, bi / (128.0 * rEff));
-        tSt += simtSingle(params, SimtOpKind::StoreSus, rEff, ii, isCold,
+        const double ii = std::max(1.0, bi / (128.0 * effR));
+        tSt += simtSingle(params, SimtOpKind::StoreSus, effR, ii, isCold,
                           isDynMaskKind(si.maskKind), dtypeNameFromOp(si),
                           si.isStride2D) *
                m.storeSusScale;
       }
     }
-    if (rEff >= 64.0 && i0 >= 4.0 && nsBig >= 2)
+    if (effR >= 64.0 && i0 >= 4.0 && nsBig >= 2)
       tSt *=
           (1.0 + m.w64MultiStoreSpillPerOp * static_cast<double>(nsBig - 1));
   }
 
   if (!loads.empty() && !stores.empty()) {
-    const double iRef = std::max(1.0, maxOpBytesCore / (128.0 * rEff));
-    if (rEff >= 64.0 && iRef >= 4.0 && !dep)
+    const double iRef = std::max(1.0, maxOpBytesCore / (128.0 * effR));
+    if (effR >= 64.0 && iRef >= 4.0 && !dep)
       t1 = (tLd + tSt) * m.w64IndepSpillMult;
     else if (dep)
       t1 = tLd + tSt * m.depStoreWeight;
@@ -1755,8 +1811,8 @@ ContiguousMemoryCostModel::evaluateStageOps(
   const double chipW = static_cast<double>(gPhys) * wBytesCore;
   auto evalWave = [&](int64_t ga) {
     return oneWaveRoofline(params, StageMode::SIMT, t1, ga, rBytesCore,
-                           wBytesCore, false, isCold, chipW, rEff,
-                           maxOpBytesCore, isMultiWave);
+                           wBytesCore, false, isCold, chipW, effR,
+                           maxOpBytesCore, isMultiWave, anyStride2D);
   };
   out.waveWindowCycles = evalWave(gAct);
   out.totalCycles =
