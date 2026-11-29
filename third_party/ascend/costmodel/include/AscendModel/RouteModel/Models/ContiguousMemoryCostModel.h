@@ -65,20 +65,20 @@ public:
     std::array<double, 6> loadNone[2] = {
         {278.4648, 42.7167, 58.1576, 2.4311, 4.3273, 42.1524},
         {152.119, 12.907, 10.3316, 2.965, 5.3867, -12.5074}};
-    // loadDynDelta: [d_i8, d_w_im1, d_spillD, d_w32_i2]
+    // loadDynDelta: [d_loww_i8, d_w32_i2, d_spillD, d_spillD2]
     std::array<double, 4> loadDynDelta[2] = {
-        {77.6004, 0.617, 17.4792, 128.917},
-        {27.5122, 0.1825, 22.5868, 129.7243}};
+        {85.5344, 196.6291, -4.2829, 102.3815},
+        {29.7234, 143.9356, 3.1137, 100.7361}};
     // storeSusNone (shared cold+hot): [base, rate_lo, rate_hi]
     std::array<double, 3> storeSusNone = {27.18, 1.776, 3.689};
     // storeSusDyn[cold/hot]: [b0, b_im1, rate_i1, rate_i2, rate_i4]
     std::array<double, 5> storeSusDyn[2] = {
         {28.617, 5.289, 1.952, 3.177, 7.008},
         {28.818, 5.129, 1.787, 2.434, 4.995}};
-    // storeCompNone[cold/hot]: [c0, c_lw, c_li, c_wilo, c_wihi]
-    std::array<double, 5> storeCompNone[2] = {
-        {84.1371, 58.977, 64.4727, 1.0202, 5.1542},
-        {112.9132, 32.0334, 0.311, 1.6216, 4.9754}};
+    // storeCompNone[cold/hot]: [c0, c_lw, c_li, c_wilo, c_wihi, c_i4step]
+    std::array<double, 6> storeCompNone[2] = {
+        {94.7469, 56.3897, 29.4913, 1.4055, 4.8385, 101.3179},
+        {114.6114, 31.8888, -7.4443, 1.6842, 4.9279, 20.2718}};
     // storeCompDyn[cold/hot]: [c0, c_lw, c_li, c_wilo, c_wihi, c_i2step]
     std::array<double, 6> storeCompDyn[2] = {
         {103.2132, 44.7654, 26.9856, 2.6082, 6.0335, 174.6964},
@@ -92,9 +92,10 @@ public:
   };
 
   struct SimtStride2DParam {
-    double loadI2 = 1.05;
+    double loadI2 = 1.40;
     double loadB0 = 1.85;
     double loadSlopeLog2W = -0.10;
+    double storeMult = 1.15;
   };
 
   struct SimtRedDeltaParam {
@@ -161,9 +162,9 @@ public:
     std::vector<double> etaI;
     Grid2D etaCarry[2];
     Grid2D redDelta[2];
-    // [cold=0, hot=1]: [c0, c_lw, c_li]
-    std::array<double, 3> etaCarryParam[2] = {
-        {1.0438, -0.0808, -0.0407}, {0.7792, -0.0476, -0.0084}};
+    // [cold=0, hot=1]: [c0, c_lw, c_li, c_spill]
+    std::array<double, 4> etaCarryParam[2] = {
+        {1.1552, -0.0998, -0.0701, 0.0763}, {0.895, -0.0732, -0.0324, 0.1295}};
     SimtRedDeltaParam redDeltaParam;
     double aCarryScale = 1.15;
     double redANs = 120.0;
@@ -192,9 +193,11 @@ public:
 
   struct SuperblockParams {
     double loopLog2fSlope4k = -0.075;
+    double loopLog2fSlope4kProd = 0.12;
     double loopLog2fSlope16k = 0.11;
     double loopLog2fSlope16kProd = 0.025;
     double loopLog2fSlope32k = 0.015;
+    double straightLineLog2fSlope = 0.18;
   };
 
   std::string version;

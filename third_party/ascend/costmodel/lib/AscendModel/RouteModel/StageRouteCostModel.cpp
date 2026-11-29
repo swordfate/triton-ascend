@@ -3928,7 +3928,8 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
     const bool hasSpecializedNonContigStage =
         llvm::any_of(costTable.stages, [](const LogicalStageCost &st) {
           return st.features.hasIndirectMemory || st.features.hasDot ||
-                 st.features.hasPrefixScan || st.features.hasAtomicMemory;
+                 st.features.hasPrefixScan || st.features.hasAtomicMemory ||
+                 (st.model == "rowwise_reduction" && !st.features.hasLoop);
         });
 
     auto isStraightLineContig = [&](size_t idx) {
@@ -4089,10 +4090,25 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
           plan.totalCycles = std::max(0.0, plan.totalCycles - deduct);
         }
       }
+      bool hasUnclaimedGlobalMemoryStage = false;
+      for (size_t idx = 0; idx < costTable.stages.size(); ++idx) {
+        const LogicalStageCost &st = costTable.stages[idx];
+        const StageImplementationCost *sel =
+            findImplementationCost(st, plan.implementations[idx]);
+        if (!sel || plan.logicalStageCycles[idx] <= 1.0e-12)
+          continue;
+        if (!sel->resources.contiguousMemoryClaimed &&
+            (st.workload.loadBytes > 0.0 || st.workload.storeBytes > 0.0 ||
+             st.model == "scalar_store" || st.model == "scalar_load")) {
+          hasUnclaimedGlobalMemoryStage = true;
+          break;
+        }
+      }
       setDiagnostics(plan,
                      {{"contiguous_memory_v2_applied", true},
                       {"contiguous_memory_v2_owns_boundary",
-                       !hasSpecializedNonContigStage},
+                       !hasSpecializedNonContigStage &&
+                           !hasUnclaimedGlobalMemoryStage},
                       {"contiguous_memory_v2_runs", contigRuns},
                       {"contiguous_memory_v2_total_system_cycles",
                        contigTotalCycles}});

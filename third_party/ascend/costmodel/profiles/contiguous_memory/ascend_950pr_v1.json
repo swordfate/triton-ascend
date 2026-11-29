@@ -1,5 +1,5 @@
 {
-  "version": "contig_unified_v3_wfactored_20261129",
+  "version": "contig_unified_v4_wfactored_20261129",
   "hardware": "Ascend950PR_56vec",
   "parametric_mode": "w_factored_v1",
   "simd": {
@@ -102,16 +102,16 @@
           -12.5074
         ],
         "dyn_delta_cold": [
-          77.6004,
-          0.617,
-          17.4792,
-          128.917
+          85.5344,
+          196.6291,
+          -4.2829,
+          102.3815
         ],
         "dyn_delta_hot": [
-          27.5122,
-          0.1825,
-          22.5868,
-          129.7243
+          29.7234,
+          143.9356,
+          3.1137,
+          100.7361
         ]
       },
       "store_sus": {
@@ -137,18 +137,20 @@
       },
       "store_comp": {
         "none_cold": [
-          84.1371,
-          58.977,
-          64.4727,
-          1.0202,
-          5.1542
+          94.7469,
+          56.3897,
+          29.4913,
+          1.4055,
+          4.8385,
+          101.3179
         ],
         "none_hot": [
-          112.9132,
-          32.0334,
-          0.311,
-          1.6216,
-          4.9754
+          114.6114,
+          31.8888,
+          -7.4443,
+          1.6842,
+          4.9279,
+          20.2718
         ],
         "dyn_cold": [
           103.2132,
@@ -174,9 +176,10 @@
       "f16_store_slope_w": 0.0125
     },
     "stride2d_param": {
-      "load_i2": 1.05,
+      "load_i2": 1.4,
       "load_b0": 1.85,
-      "load_slope_log2w": -0.1
+      "load_slope_log2w": -0.1,
+      "store_mult": 1.15
     },
     "multi": {
       "load_alpha_low_i": 0.13,
@@ -192,14 +195,16 @@
     "loop": {
       "eta_carry_param": {
         "cold": [
-          1.0438,
-          -0.0808,
-          -0.0407
+          1.1552,
+          -0.0998,
+          -0.0701,
+          0.0763
         ],
         "hot": [
-          0.7792,
-          -0.0476,
-          -0.0084
+          0.895,
+          -0.0732,
+          -0.0324,
+          0.1295
         ]
       },
       "red_delta_param": {
@@ -230,7 +235,7 @@
       "bw_l2_write_gbs": 3400.0,
       "bw_eff_4k": 0.42,
       "bw_eff_4k_multiwave": 0.56,
-      "bw_eff_16k": 0.88,
+      "bw_eff_16k": 0.96,
       "single_shot_bw_eff": 1.0,
       "topo_step_g4_large": 1.352,
       "smooth_p": 6.0
@@ -248,8 +253,10 @@
   "sb": {
     "rule": "R = W * F; bytes_per_core = F * bytes_per_prog; grid_phys = ceil(grid_logical / F)",
     "loop_log2f_slope_4k": -0.075,
+    "loop_log2f_slope_4k_prod": 0.12,
     "loop_log2f_slope_16k": 0.11,
     "loop_log2f_slope_16k_prod": 0.025,
-    "loop_log2f_slope_32k": 0.015
+    "loop_log2f_slope_32k": 0.015,
+    "straight_line_log2f_slope": 0.18
   }
 }

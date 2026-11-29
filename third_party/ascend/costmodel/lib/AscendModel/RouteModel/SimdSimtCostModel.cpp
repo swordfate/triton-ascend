@@ -4366,8 +4366,8 @@ static double routeFixedSystemCycles(const CandidateProfile &profile,
   if (plan.diagnostic<bool>("contiguous_memory_v2_owns_boundary")) {
     // ContiguousMemoryCostModel already includes full cold GM load fill
     // latency, so do not double-charge global_load_boundary_residual; floor at
-    // the measured P=1 empty launch overhead (880 ns SIMD, 1130 ns SIMT).
-    const double minLaunch = (route == kAllSimtOnly) ? 1130.0 : 880.0;
+    // the measured P=1 empty launch overhead (780 ns SIMD, 850 ns SIMT).
+    const double minLaunch = (route == kAllSimtOnly) ? 850.0 : 780.0;
     cycles = std::max(cycles, minLaunch);
   } else if (routeHasGlobalLoad) {
     cycles += profile.kernelTiming.globalLoadBoundarySystemCycles(route);
