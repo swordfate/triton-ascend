@@ -413,14 +413,12 @@ class ContigF1CostModel:
                 if self.use_w_parametric:
                     rp = lp["red_overhead_param"]
                     bw_r = max(1.0, rp["bw_gbs"])
-                    if float(bytes_per_op) < 2048.0:
-                        t_red = max(0.0, rp["b0_ns"] + 2048.0 / bw_r) * max(0.0, float(bytes_per_op) / 2048.0)
-                    else:
-                        t_red = max(0.0, rp["b0_ns"] + float(bytes_per_op) / bw_r)
+                    t_red = max(0.0, rp["b0_ns"] + float(bytes_per_op) / bw_r)
                 else:
                     rt = lp["red_overhead"][residency]
                     t_red = interp_1d(rt["bytes"], rt["delta_ns"], float(bytes_per_op))
-                b_ld = t_ld_single + max(0, nl - 1) * self.p["simd"]["multi"]["delta_load_ns"] + t_red
+                t_fill = self._eval_simd_mask_fill(float(tot_ld_bytes)) if simd_dyn_fill else 0.0
+                b_ld = t_ld_single + max(0, nl - 1) * self.p["simd"]["multi"]["delta_load_ns"] + t_red + t_fill
                 a_ld = lp["red_a_ns"][residency]
             elif simd_dyn_fill:
                 b_ld = self.simd_single("load", tot_ld_bytes, residency, mask_kind="dyn_part", block_bytes=tot_ld_bytes)

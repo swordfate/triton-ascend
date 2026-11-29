@@ -300,10 +300,6 @@ static double evalSimdRedOverhead(const ContiguousMemoryParameters &p,
                                   bool isCold, double nbytes) {
   if (p.useWParametric) {
     const double bw = std::max(1.0, p.simd.redOverheadParam.bwGbs);
-    if (nbytes < 2048.0) {
-      const double v2k = std::max(0.0, p.simd.redOverheadParam.b0Ns + 2048.0 / bw);
-      return v2k * std::max(0.0, nbytes / 2048.0);
-    }
     return std::max(0.0, p.simd.redOverheadParam.b0Ns + nbytes / bw);
   }
   const auto &rt = isCold ? p.simd.redOverheadCold : p.simd.redOverheadHot;
@@ -561,7 +557,9 @@ loopABG1(const ContiguousMemoryParameters &p, StageMode mode, bool isStoreOnly,
     double aLd = 0.0, bLd = 0.0;
     if (hasRed) {
       const double tRed = evalSimdRedOverhead(p, isCold, bytesPerOp);
-      bLd = tLdSingle + std::max(0.0, effNl - 1.0) * lp.deltaLoadNs + tRed;
+      const double tFill = simdDynFill ? evalSimdMaskFill(p, totLdBytes) : 0.0;
+      bLd = tLdSingle + std::max(0.0, effNl - 1.0) * lp.deltaLoadNs + tRed +
+            tFill;
       aLd = isCold ? lp.redACold : lp.redAHot;
     } else if (simdDynFill) {
       bLd = simdSingle(p, false, totLdBytes, isCold,

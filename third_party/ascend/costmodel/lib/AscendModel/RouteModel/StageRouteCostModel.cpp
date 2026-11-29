@@ -3914,11 +3914,26 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
     //    contiguous stages in the same execution domain so multi-load,
     //    same-ptr store, load+store overlap, and joint RW roofline match
     //    Layer 2 + Layer 4 + Layer 6 without per-stage startup duplication.
+    const bool hasMixedModeAutoBlockify = [&]() {
+      for (size_t i = 0; i < costTable.stages.size(); ++i) {
+        if (costTable.stages[i].features.insideAutoBlockifyV1Loop &&
+            plan.implementations[i].mode != StageMode::SIMD &&
+            plan.logicalStageCycles[i] > 1.0e-12)
+          return true;
+      }
+      return false;
+    }();
+
+    llvm::SmallVector<size_t, 16> runIndices;
     auto isTransparentBridge = [&](size_t idx) {
       const LogicalStageCost &st = costTable.stages[idx];
       const StageImplementationCost *sel =
           findImplementationCost(st, plan.implementations[idx]);
       if (!sel || sel->resources.contiguousMemoryClaimed)
+        return false;
+      if (!runIndices.empty() &&
+          plan.implementations[idx].mode !=
+              plan.implementations[runIndices.back()].mode)
         return false;
       if (st.features.hasLoop || st.features.hasDot ||
           st.features.hasReduction || st.features.hasPrefixScan ||
@@ -3946,7 +3961,6 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
              plan.logicalStageCycles[idx] > 1.0e-12;
     };
 
-    llvm::SmallVector<size_t, 16> runIndices;
     auto flushStraightLineRun = [&]() {
       if (runIndices.empty())
         return;
@@ -3984,8 +3998,9 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
       const bool gridStrideBody =
           firstStage.features.insideGridStrideLoopBody && reps > 1;
       const bool autoBlockifyMultiWaveLoop =
-          !gridStrideBody && firstStage.features.insideAutoBlockifyV1Loop &&
-          reps >= 4 && impl.mode == StageMode::SIMD;
+          !gridStrideBody && !hasMixedModeAutoBlockify &&
+          firstStage.features.insideAutoBlockifyV1Loop && reps >= 4 &&
+          impl.mode == StageMode::SIMD;
       const bool treatAsWaveLoop = gridStrideBody || autoBlockifyMultiWaveLoop;
       const int64_t evalPrograms =
           treatAsWaveLoop
