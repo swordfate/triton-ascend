@@ -391,13 +391,12 @@ static double simtSingle(const ContiguousMemoryParameters &p, SimtOpKind kind,
       const auto &c = sp.loadNone[rIdx];
       val = std::max(50.0, c[0] + c[1] * lw + c[2] * li + c[3] * wiLo +
                                c[4] * wiHi + c[5] * spillN);
-      if (iClamped > 8.0 && wClamped <= 4.0) {
+      if (iClamped > 8.0 && wClamped <= 1.5) {
         const double v8 =
             std::max(50.0, c[0] + c[1] * lw + c[2] * 3.0 +
                                c[3] * wClamped * 2.0 + c[4] * wClamped * 6.0 +
                                c[5] * spillN);
-        const double unrollSlope = (wClamped <= 1.5) ? 0.65 : 0.85;
-        val = std::max(val, v8 + (v8 / 8.0 * unrollSlope) * (iClamped - 8.0));
+        val = std::max(val, v8 + (v8 / 8.0 * 0.65) * (iClamped - 8.0));
       }
       if (dynMask) {
         const double spillD =
@@ -597,7 +596,7 @@ loopABG1(const ContiguousMemoryParameters &p, StageMode mode, bool isStoreOnly,
         a = tStSingle + aLd * 0.8;
       } else {
         const bool singleStream = (effNl <= 1.0 + 1e-9 && effNs <= 1.0 + 1e-9);
-        const double leakW = singleStream ? 0.0 : 0.22;
+        const double leakW = (singleStream || !isCold) ? 0.0 : 0.22;
         b = std::max(bLd, singleStream ? 0.0 : bSt) +
             leakW * (singleStream ? 0.0 : bSt);
         a = tStSingle + aLd * 0.8;
@@ -718,8 +717,11 @@ loopABG1(const ContiguousMemoryParameters &p, StageMode mode, bool isStoreOnly,
     if (nl >= 2.0 - 1e-9 && (iv <= 2.0 || (iv <= 4.0 && w <= 8.0))) {
       bSt1 = 0.45 * tSus;
       aSt1 = 0.45 * tComp;
-    } else if (iv >= 8.0 && w <= 4.0) {
+    } else if (nl < 2.0 - 1e-9 && iv >= 8.0 && w <= 4.0) {
       bSt1 = 0.96 * tComp;
+      aSt1 = 0.65 * tComp;
+    } else if (iv >= 8.0 && w <= 4.0) {
+      bSt1 = 0.68 * tComp;
       aSt1 = 0.65 * tComp;
     } else if (iv <= 2.0) {
       bSt1 = tSus + 0.35 * std::max(0.0, tComp - tSus);

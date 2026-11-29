@@ -181,10 +181,9 @@ class ContigF1CostModel:
                 spill_n = max(0.0, 10.0 + iv_c - 1024.0 / w) * w * 0.1
                 c = sp["load"][f"none_{residency}"]
                 val = max(50.0, c[0] + c[1] * lw + c[2] * li + c[3] * wi_lo + c[4] * wi_hi + c[5] * spill_n)
-                if iv > 8.0 and w <= 4.0:
+                if iv > 8.0 and w <= 1.5:
                     v8 = max(50.0, c[0] + c[1] * lw + c[2] * 3.0 + c[3] * w * 2.0 + c[4] * w * 6.0 + c[5] * spill_n)
-                    unroll_slope = 0.65 if w <= 1.5 else 0.85
-                    val = max(val, v8 + (v8 / 8.0 * unroll_slope) * (iv - 8.0))
+                    val = max(val, v8 + (v8 / 8.0 * 0.65) * (iv - 8.0))
                 if is_dyn:
                     spill_d = max(0.0, 16.0 + iv_c - 1024.0 / w) * w * 0.1
                     d = sp["load"][f"dyn_delta_{residency}"]
@@ -447,7 +446,7 @@ class ContigF1CostModel:
                     a = t_st_single + a_ld * 0.8
                 else:
                     # <=32KB 双缓冲开启：单流写可隐藏于 MTE2；多流(>1 load 或 >1 store)略增写发射开销
-                    leak_w = 0.0 if (nl == 1 and eff_ns == 1) else 0.22
+                    leak_w = 0.0 if ((nl == 1 and eff_ns == 1) or residency != "cold") else 0.22
                     b = max(b_ld, b_st * (0.0 if (nl == 1 and eff_ns == 1) else 1.0)) + leak_w * (b_st if (nl > 1 or eff_ns > 1) else 0.0)
                     a = t_st_single + a_ld * 0.8
                 return a, b
@@ -537,8 +536,10 @@ class ContigF1CostModel:
             t_sus = self.simt_single("store_sus", W, I, residency, eff_mask, dtype, stride_2d)
             if nl >= 2 - 1e-9 and (I <= 2 or (I <= 4 and W <= 8)):
                 b_st1, a_st1 = 0.45 * t_sus, 0.45 * t_comp
-            elif I >= 8 and W <= 4:
+            elif nl < 2 - 1e-9 and I >= 8 and W <= 4:
                 b_st1, a_st1 = 0.96 * t_comp, 0.65 * t_comp
+            elif I >= 8 and W <= 4:
+                b_st1, a_st1 = 0.68 * t_comp, 0.65 * t_comp
             elif I <= 2:
                 b_st1, a_st1 = t_sus + 0.35 * max(0.0, t_comp - t_sus), 0.45 * t_comp
             elif I <= 4 and W <= 8:
