@@ -3888,14 +3888,19 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
           std::max<int64_t>(1, plan.runtimeStages[idx].loopIterationCount));
       const double fullBody =
           std::max(0.0, sel->totalCycles - sel->resources.setup);
-      const double nonContigWave =
-          std::max(0.0, fullBody - sel->contiguousMemoryStageCycles);
       double newStage = 0.0;
       if (st.model != "rowwise_reduction" && st.model != "prefix_scan" &&
           !st.features.hasDot) {
+        // totalCycles for contiguous stages already takes max(contiguous,
+        // non-contiguous compute); preserve fullBody when compute dominates.
+        const double nonContigWave =
+            (fullBody > sel->contiguousMemoryStageCycles + 1.0e-6) ? fullBody
+                                                                   : 0.0;
         newStage = handoff +
                    std::max(eval.totalCycles, reps * nonContigWave);
       } else {
+        const double nonContigWave =
+            std::max(0.0, fullBody - sel->contiguousMemoryStageCycles);
         newStage = handoff + eval.totalCycles + reps * nonContigWave;
       }
       plan.logicalStageCycles[idx] = newStage;

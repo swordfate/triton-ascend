@@ -406,7 +406,11 @@ class ContigF1CostModel:
             if has_red:
                 if self.use_w_parametric:
                     rp = lp["red_overhead_param"]
-                    t_red = max(0.0, rp["b0_ns"] + float(bytes_per_op) / max(1.0, rp["bw_gbs"]))
+                    bw_r = max(1.0, rp["bw_gbs"])
+                    if float(bytes_per_op) < 2048.0:
+                        t_red = max(0.0, rp["b0_ns"] + 2048.0 / bw_r) * max(0.0, float(bytes_per_op) / 2048.0)
+                    else:
+                        t_red = max(0.0, rp["b0_ns"] + float(bytes_per_op) / bw_r)
                 else:
                     rt = lp["red_overhead"][residency]
                     t_red = interp_1d(rt["bytes"], rt["delta_ns"], float(bytes_per_op))
@@ -447,7 +451,7 @@ class ContigF1CostModel:
                 else:
                     # <=32KB 双缓冲开启：单流写可隐藏于 MTE2；多流(>1 load 或 >1 store)略增写发射开销
                     leak_w = 0.0 if ((nl == 1 and eff_ns == 1) or residency != "cold") else 0.22
-                    b = max(b_ld, b_st * (0.0 if (nl == 1 and eff_ns == 1) else 1.0)) + leak_w * (b_st if (nl > 1 or eff_ns > 1) else 0.0)
+                    b = max(b_ld, b_st) + leak_w * b_st
                     a = t_st_single + a_ld * 0.8
                 return a, b
 
@@ -683,7 +687,7 @@ class ContigF1CostModel:
             b_prog = float(bytes_per_core) / float(F)
             slp_4k = sb.get("loop_log2f_slope_4k_prod", 0.12)
             if b_prog <= 4096.0:
-                slp = slp_4k
+                slp = slp_4k * max(0.0, min(1.0, b_prog / 4096.0))
             elif b_prog <= 8192.0:
                 slp = slp_4k * (8192.0 - b_prog) / 4096.0
             else:
@@ -746,7 +750,7 @@ class ContigF1CostModel:
                                                 total_write_bytes_chip=chip_w, W=R, op_bytes=b_core)
         win_ns = a_win + b_win * k
         tot_ns = win_ns if g_phys <= 56 else (a_tot + b_tot * k)
-        if residency == "cold" and (has_reduction or variant == "red_max") and g_phys >= 32:
+        if residency == "cold" and (has_reduction or variant == "red_max") and g_phys >= 32 and b_core <= 8192:
             ramp = float(self.p.get("red_first_wave_ramp_ns", 1800.0))
             tot_ns += ramp
             if g_phys <= 56:

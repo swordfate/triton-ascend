@@ -299,9 +299,12 @@ static double evalSimdStoreOnlyB(const ContiguousMemoryParameters &p,
 static double evalSimdRedOverhead(const ContiguousMemoryParameters &p,
                                   bool isCold, double nbytes) {
   if (p.useWParametric) {
-    return std::max(0.0,
-                    p.simd.redOverheadParam.b0Ns +
-                        nbytes / std::max(1.0, p.simd.redOverheadParam.bwGbs));
+    const double bw = std::max(1.0, p.simd.redOverheadParam.bwGbs);
+    if (nbytes < 2048.0) {
+      const double v2k = std::max(0.0, p.simd.redOverheadParam.b0Ns + 2048.0 / bw);
+      return v2k * std::max(0.0, nbytes / 2048.0);
+    }
+    return std::max(0.0, p.simd.redOverheadParam.b0Ns + nbytes / bw);
   }
   const auto &rt = isCold ? p.simd.redOverheadCold : p.simd.redOverheadHot;
   return interp1D(rt, nbytes);
@@ -597,8 +600,7 @@ loopABG1(const ContiguousMemoryParameters &p, StageMode mode, bool isStoreOnly,
       } else {
         const bool singleStream = (effNl <= 1.0 + 1e-9 && effNs <= 1.0 + 1e-9);
         const double leakW = (singleStream || !isCold) ? 0.0 : 0.22;
-        b = std::max(bLd, singleStream ? 0.0 : bSt) +
-            leakW * (singleStream ? 0.0 : bSt);
+        b = std::max(bLd, bSt) + leakW * bSt;
         a = tStSingle + aLd * 0.8;
       }
       return {a, b};
@@ -853,7 +855,7 @@ static double sbLoopMult(const ContiguousMemoryParameters &p, int64_t factor,
     const double slp4k = p.sb.loopLog2fSlope4kProd;
     double slp = 0.0;
     if (bytesPerProg <= 4096.0)
-      slp = slp4k;
+      slp = slp4k * std::clamp(bytesPerProg / 4096.0, 0.0, 1.0);
     else if (bytesPerProg <= 8192.0)
       slp = slp4k * (8192.0 - bytesPerProg) / 4096.0;
     return std::clamp(1.0 + slp * lf, 0.85, 1.45);
@@ -1224,7 +1226,11 @@ bool ContiguousMemoryCostModel::isStageEligible(
   if (existingResources.rowwiseReductionGroupBody > 0.0 ||
       existingResources.multiResultReductionGroupBody > 0.0 ||
       existingResources.gridStridePrefixScanBody > 0.0 ||
-      existingResources.recurrenceGroupCriticalPath > 0.0)
+      existingResources.recurrenceGroupCriticalPath > 0.0 ||
+      existingResources.stridedShortLoadCompletion > 0.0 ||
+      existingResources.stridedShortStoreCompletion > 0.0 ||
+      existingResources.swideLoadCompletion > 0.0 ||
+      existingResources.swideStoreCompletion > 0.0)
     return false;
   if (stage.costModelKind == StageCostModelKind::LoopCarriedRecurrence &&
       (stage.features.loopBackedgeCount > 1 ||
@@ -1502,7 +1508,7 @@ ContiguousMemoryCostModel::evaluateStageOps(
               ? winNs
               : (static_cast<double>(fullWaves) * evalLoopWave(pCores) +
                  (remCores > 0 ? evalLoopWave(remCores) : 0.0));
-      if (isCold && hasReduction && gPhys >= 32 &&
+      if (isCold && hasReduction && gPhys >= 32 && bCore <= 8192.0 &&
           params.redFirstWaveRampNs > 0.0) {
         totNs += params.redFirstWaveRampNs;
         if (gPhys <= pCores)
@@ -1549,7 +1555,7 @@ ContiguousMemoryCostModel::evaluateStageOps(
                        ? winNs
                        : (static_cast<double>(fullWaves) * evalLoopWave(pCores) +
                           (remCores > 0 ? evalLoopWave(remCores) : 0.0));
-    if (isCold && hasReduction && gPhys >= 32 &&
+    if (isCold && hasReduction && gPhys >= 32 && bCore <= 8192.0 &&
         params.redFirstWaveRampNs > 0.0) {
       totNs += params.redFirstWaveRampNs;
       if (gPhys <= pCores)

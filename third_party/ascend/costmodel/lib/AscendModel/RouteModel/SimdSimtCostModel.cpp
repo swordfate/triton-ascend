@@ -34,6 +34,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <cstdlib>
 #include <iterator>
 #include <map>
 #include <memory>
@@ -4366,8 +4367,14 @@ static double routeFixedSystemCycles(const CandidateProfile &profile,
   if (plan.diagnostic<bool>("contiguous_memory_v2_owns_boundary")) {
     // ContiguousMemoryCostModel already includes full cold GM load fill
     // latency, so do not double-charge global_load_boundary_residual; floor at
-    // the measured P=1 empty launch overhead (780 ns SIMD, 850 ns SIMT).
-    const double minLaunch = (route == kAllSimtOnly) ? 850.0 : 780.0;
+    // the measured P=1 empty launch overhead (cold: 820 ns SIMD / 1050 ns SIMT;
+    // hot repeated-launch: 780 ns SIMD / 850 ns SIMT).
+    const char *resEnv = std::getenv("ASCEND_COSTMODEL_CONTIGUOUS_RESIDENCY");
+    const bool hotLaunch =
+        resEnv && llvm::StringRef(resEnv).equals_insensitive("hot");
+    const double minLaunch =
+        (route == kAllSimtOnly) ? (hotLaunch ? 850.0 : 1050.0)
+                                : (hotLaunch ? 780.0 : 820.0);
     cycles = std::max(cycles, minLaunch);
   } else if (routeHasGlobalLoad) {
     cycles += profile.kernelTiming.globalLoadBoundarySystemCycles(route);
