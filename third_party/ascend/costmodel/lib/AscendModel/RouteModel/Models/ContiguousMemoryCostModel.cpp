@@ -540,7 +540,7 @@ loopABG1(const ContiguousMemoryParameters &p, StageMode mode, bool isStoreOnly,
     const double totLdBytes = effNl * bytesPerOp;
     const double tLdSingle = simdSingle(p, false, totLdBytes, isCold);
     const double tStSingle = simdSingle(p, true, bytesPerOp, isCold);
-    const bool simdDynFill = (isDynPart || hasDyn) && hasOther;
+    const bool simdDynFill = !hasStore && (isDynPart || hasDyn) && hasOther;
     const bool dbOn =
         !hasRed && !simdDynFill &&
         (!productionAutoBlockify ||
@@ -1211,6 +1211,10 @@ bool ContiguousMemoryCostModel::isStageEligible(
       existingResources.multiResultReductionGroupBody > 0.0 ||
       existingResources.gridStridePrefixScanBody > 0.0 ||
       existingResources.recurrenceGroupCriticalPath > 0.0)
+    return false;
+  if (stage.costModelKind == StageCostModelKind::LoopCarriedRecurrence &&
+      (stage.features.loopBackedgeCount > 1 ||
+       stage.workload.loopBackedges > 1.0))
     return false;
   const bool hasRank2PlusAccess = llvm::any_of(
       stage.workload.memoryAccesses,

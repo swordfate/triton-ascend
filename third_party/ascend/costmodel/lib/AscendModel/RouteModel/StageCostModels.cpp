@@ -1337,7 +1337,8 @@ mapWorkload(const LogicalStage &stage, const StageModeProfile &profile,
             std::optional<double> calibratedReduction = std::nullopt,
             StageMemoryCost fitted = {},
             const HardwareProfile *hardwareProfile = nullptr,
-            std::vector<ContiguousOpDesc> *outContiguousOps = nullptr) {
+            std::vector<ContiguousOpDesc> *outContiguousOps = nullptr,
+            bool allowContiguousModel = true) {
   StageResourceCycles resources;
   // Accesses priced by the closed-form strided-direct mechanism.  The masked
   // strided copy floor yields on them and stays in force for everything else.
@@ -1832,7 +1833,8 @@ mapWorkload(const LogicalStage &stage, const StageModeProfile &profile,
     mapStridedWideMemoryCompletion(stage, work, profile, resources, simd,
                                    superblockFactor, layout,
                                    stridedAlreadyClaimed);
-    if (hardwareProfile && hardwareProfile->contiguousMemoryParameters &&
+    if (allowContiguousModel && hardwareProfile &&
+        hardwareProfile->contiguousMemoryParameters &&
         ContiguousMemoryCostModel::isStageEligible(stage, resources)) {
       std::vector<ContiguousOpDesc> claimedContig;
       for (const StageMemoryAccess &access : work.memoryAccesses) {
@@ -4329,6 +4331,22 @@ StageCostEvaluator::evaluate(const StagePartition &partition,
   table.mixedParentMemoryCompletionEvidence =
       profile.simd.mixedParentMemoryCompletionEvidence;
   table.contiguousMemoryParameters = profile.contiguousMemoryParameters;
+  const bool kernelHasSpecializedNonContigStage =
+      llvm::any_of(partition.stages, [](const LogicalStage &st) {
+        if (st.features.hasIndirectMemory || st.features.hasDot ||
+            st.features.hasPrefixScan || st.features.hasAtomicMemory ||
+            (st.costModelKind == StageCostModelKind::RowwiseReduction &&
+             !st.features.hasLoop) ||
+            (st.costModelKind == StageCostModelKind::LoopCarriedRecurrence &&
+             (st.features.loopBackedgeCount > 1 ||
+              st.workload.loopBackedges > 1.0)))
+          return true;
+        return llvm::any_of(
+            st.workload.memoryAccesses, [](const StageMemoryAccess &a) {
+              return a.count > 0.0 && !a.shape.empty() && a.elementBits > 0 &&
+                     !a.isFlatContiguous() && !a.isRuntimeRowContiguous();
+            });
+      });
   llvm::StringSet<> stageIds;
 
   for (const LogicalStage &stage : partition.stages) {
@@ -4419,11 +4437,16 @@ StageCostEvaluator::evaluate(const StagePartition &partition,
       const StageMemoryCost fitted = IndirectGatherMemoryCostModel().cost(
           executionStage, profile, implementation);
       std::vector<ContiguousOpDesc> claimedContiguousOps;
+      const bool allowContiguousForStage =
+          !(kernelHasSpecializedNonContigStage && !stage.features.hasLoop &&
+            stage.iterationCount <= 1 &&
+            (stage.workload.loadBytes + stage.workload.storeBytes) <= 4096.0);
       std::optional<StageResourceCycles> resources = mapWorkload(
           executionStage, modeProfile, implementation.mode,
           implementation.superblockFactor,
           implementation.mode == StageMode::SIMT && !implementation.localScope,
-          std::nullopt, fitted, &profile, &claimedContiguousOps);
+          std::nullopt, fitted, &profile, &claimedContiguousOps,
+          allowContiguousForStage);
       if (!resources)
         continue;
       auto mapping =
