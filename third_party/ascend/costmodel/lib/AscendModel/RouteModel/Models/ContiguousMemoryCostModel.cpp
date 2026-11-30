@@ -1245,6 +1245,72 @@ ContiguousMemoryParameters::load(llvm::StringRef path) {
     result->sb.straightLineLog2fSlope =
         getNumOr(sb, "straight_line_log2f_slope", 0.18);
   }
+  if (const auto *dl = root->getObject("dot_ldst")) {
+    result->dotLdst.enabled = dl->getBoolean("enabled").value_or(true);
+    if (const auto *ds = dl->getObject("simd")) {
+      auto &p = result->dotLdst.simd;
+      p.launch1Hot = getNumOr(ds, "launch_1_hot", p.launch1Hot);
+      p.launch1Cold = getNumOr(ds, "launch_1_cold", p.launch1Cold);
+      p.mcSyncHot = getNumOr(ds, "mc_sync_hot", p.mcSyncHot);
+      p.mcSyncCold = getNumOr(ds, "mc_sync_cold", p.mcSyncCold);
+      p.macG1 = getNumOr(ds, "mac_g1", p.macG1);
+      p.macMc = getNumOr(ds, "mac_mc", p.macMc);
+      p.macSqrtFlop = getNumOr(ds, "mac_sqrt_flop", p.macSqrtFlop);
+      p.l1LatG1Hot = getNumOr(ds, "l1_lat_g1_hot", p.l1LatG1Hot);
+      p.l1LatG1Cold = getNumOr(ds, "l1_lat_g1_cold", p.l1LatG1Cold);
+      p.l1LatMcHot = getNumOr(ds, "l1_lat_mc_hot", p.l1LatMcHot);
+      p.l1LatMcCold = getNumOr(ds, "l1_lat_mc_cold", p.l1LatMcCold);
+      p.l1BwHotPerWave = getNumOr(ds, "l1_bw_hot_per_wave", p.l1BwHotPerWave);
+      p.l1BwColdPerWave =
+          getNumOr(ds, "l1_bw_cold_per_wave", p.l1BwColdPerWave);
+      p.fixLat = getNumOr(ds, "fix_lat", p.fixLat);
+      p.fixBw = getNumOr(ds, "fix_bw", p.fixBw);
+      p.castF16Cv = getNumOr(ds, "cast_f16_cv", p.castF16Cv);
+      p.epiCvLat = getNumOr(ds, "epi_cv_lat", p.epiCvLat);
+      p.epiCvBw = getNumOr(ds, "epi_cv_bw", p.epiCvBw);
+      p.epiBiasColdMult = getNumOr(ds, "epi_bias_cold_mult", p.epiBiasColdMult);
+      p.slColdWaveLat = getNumOr(ds, "sl_cold_wave_lat", p.slColdWaveLat);
+      p.k1WaveScale = getNumOr(ds, "k1_wave_scale", p.k1WaveScale);
+    }
+    if (const auto *dt = dl->getObject("simt")) {
+      auto &p = result->dotLdst.simt;
+      p.launchHot = getNumOr(dt, "launch_hot", p.launchHot);
+      p.launchCold = getNumOr(dt, "launch_cold", p.launchCold);
+      p.mcSync = getNumOr(dt, "mc_sync", p.mcSync);
+      p.fmaC0 = getNumOr(dt, "fma_c0", p.fmaC0);
+      p.fmaPerFlop16 = getNumOr(dt, "fma_per_flop_16", p.fmaPerFlop16);
+      p.fmaPerFlopBig = getNumOr(dt, "fma_per_flop_big", p.fmaPerFlopBig);
+      p.fmaF2Mult = getNumOr(dt, "fma_f2_mult", p.fmaF2Mult);
+      p.fmaF4Mult = getNumOr(dt, "fma_f4_mult", p.fmaF4Mult);
+      p.fmaWGain = getNumOr(dt, "fma_w_gain", p.fmaWGain);
+      p.ldaHot0 = getNumOr(dt, "lda_hot_0", p.ldaHot0);
+      p.ldaHotBw = getNumOr(dt, "lda_hot_bw", p.ldaHotBw);
+      p.ldaColdAdd = getNumOr(dt, "lda_cold_add", p.ldaColdAdd);
+      p.ldbKrow16 = getNumOr(dt, "ldb_krow_16", p.ldbKrow16);
+      p.ldbKrow32 = getNumOr(dt, "ldb_krow_32", p.ldbKrow32);
+      p.ldbKrow64 = getNumOr(dt, "ldb_krow_64", p.ldbKrow64);
+      p.ldbF2Mult = getNumOr(dt, "ldb_f2_mult", p.ldbF2Mult);
+      p.ldbF4Mult = getNumOr(dt, "ldb_f4_mult", p.ldbF4Mult);
+      p.ldbCold56Mult = getNumOr(dt, "ldb_cold_56_mult", p.ldbCold56Mult);
+      p.stLat = getNumOr(dt, "st_lat", p.stLat);
+      p.stBw = getNumOr(dt, "st_bw", p.stBw);
+      p.spillG1Slope = getNumOr(dt, "spill_g1_slope", p.spillG1Slope);
+      p.spillMcSlope = getNumOr(dt, "spill_mc_slope", p.spillMcSlope);
+      p.epiBiasHotBw = getNumOr(dt, "epi_bias_hot_bw", p.epiBiasHotBw);
+      p.epiBiasColdBw = getNumOr(dt, "epi_bias_cold_bw", p.epiBiasColdBw);
+      p.slALat = getNumOr(dt, "sl_a_lat", p.slALat);
+      p.slBColdMult = getNumOr(dt, "sl_b_cold_mult", p.slBColdMult);
+      p.fmaN32Extra = getNumOr(dt, "fma_n32_extra", p.fmaN32Extra);
+      p.fmaSizeF2Slope = getNumOr(dt, "fma_size_f2_slope", p.fmaSizeF2Slope);
+      p.fmaSizeF4Slope = getNumOr(dt, "fma_size_f4_slope", p.fmaSizeF4Slope);
+      p.epiSlColdDiscount =
+          getNumOr(dt, "epi_sl_cold_discount", p.epiSlColdDiscount);
+      p.epiHotCredit = getNumOr(dt, "epi_hot_credit", p.epiHotCredit);
+      p.launchFStep = getNumOr(dt, "launch_f_step", p.launchFStep);
+      p.epiKloopF2Mult = getNumOr(dt, "epi_kloop_f2_mult", p.epiKloopF2Mult);
+      p.epiKloopF14Mult = getNumOr(dt, "epi_kloop_f14_mult", p.epiKloopF14Mult);
+    }
+  }
   result->redFirstWaveRampNs =
       getNumOr(root, "red_first_wave_ramp_ns", 1800.0);
   return result;
@@ -1826,4 +1892,251 @@ ContiguousMemoryCostModel::evaluateStageOps(
     out.totalCycles *= sbSlMult;
   }
   return out;
+}
+
+double ContiguousMemoryCostModel::evaluateDotLdstKernel(
+    const ContiguousMemoryParameters &params, StageMode mode,
+    const DotLdstQuery &q) {
+  const double BM = static_cast<double>(std::max<int64_t>(1, q.bm));
+  const double BN = static_cast<double>(std::max<int64_t>(1, q.bn));
+  const double BK = static_cast<double>(std::max<int64_t>(1, q.bk));
+  const double K = static_cast<double>(std::max<int64_t>(1, q.kIters));
+  const double g = static_cast<double>(std::max<int64_t>(1, q.grid));
+  const double F = static_cast<double>(std::max<int64_t>(1, q.superblockFactor));
+  const double W = static_cast<double>(std::max<int64_t>(1, q.numWarps));
+  const double cold = q.isCold ? 1.0 : 0.0;
+  const double flops = 2.0 * BM * BN * BK;
+  const double bA = BM * BK * 2.0;
+  const double bB = BK * BN * 2.0;
+  const double bOut =
+      BM * BN * static_cast<double>(std::max<int64_t>(1, q.outElemBytes));
+  const double bBias = q.hasBiasLoad ? q.biasBytes : 0.0;
+  const double nHoistA = static_cast<double>(q.nHoistA);
+  const double nHoistB = static_cast<double>(q.nHoistB);
+  const double nLoopA = static_cast<double>(q.nLoopA);
+  const double nLoopB = static_cast<double>(q.nLoopB);
+  const double nStores = static_cast<double>(std::max<int64_t>(1, q.nStores));
+  const double bLoopLd = nLoopA * bA + nLoopB * bB;
+  const double bHoistLd = nHoistA * bA + nHoistB * bB;
+  const double totReadMb =
+      g * (bHoistLd + (K > 1.0 ? K * bLoopLd : 0.0) + bBias) /
+      (1024.0 * 1024.0);
+
+  if (mode == StageMode::SIMD) {
+    const auto &p = params.dotLdst.simd;
+    const double mcFrac = (g <= 1.0) ? 0.0 : std::min(1.0, (g - 1.0) / 27.0);
+    const double waves56 = std::max(1.0, std::ceil(g / 56.0));
+    const double coreLoadScale = (g <= 1.0) ? 0.0 : std::min(1.0, g / 56.0);
+
+    const double coldHbm =
+        cold * std::min(1.0, std::max(0.0, (totReadMb - 0.08) / 0.80));
+    const double coldG1 = cold;
+    const double coldEff = coldG1 * (1.0 - mcFrac) + coldHbm * mcFrac;
+
+    const double tLaunch =
+        (p.launch1Hot + cold * (p.launch1Cold - p.launch1Hot)) +
+        mcFrac * (p.mcSyncHot + coldHbm * (p.mcSyncCold - p.mcSyncHot));
+
+    const double tMacBase = p.macG1 + mcFrac * (p.macMc - p.macG1);
+    const double tMac =
+        tMacBase +
+        p.macSqrtFlop * std::max(0.0, std::sqrt(flops) - std::sqrt(8192.0));
+
+    auto gmToL1Cost = [&](double nbytes) -> double {
+      if (nbytes <= 0.0)
+        return 0.0;
+      const double latG1 = p.l1LatG1Hot + coldG1 * (p.l1LatG1Cold - p.l1LatG1Hot);
+      const double latMc =
+          p.l1LatMcHot + coldHbm * (p.l1LatMcCold - p.l1LatMcHot);
+      const double lat = latG1 * (1.0 - mcFrac) + latMc * mcFrac;
+      const double bwMc =
+          p.l1BwHotPerWave + coldHbm * (p.l1BwColdPerWave - p.l1BwHotPerWave);
+      const double bw = 190.0 * (1.0 - coreLoadScale) + bwMc * coreLoadScale;
+      return lat + nbytes / std::max(bw, 1.0);
+    };
+
+    double tD1Wave = 0.0;
+    if (K > 1.0) {
+      const double tKLd = gmToL1Cost(bLoopLd);
+      const double tIter = (bLoopLd > 0.0) ? std::max(tMac, tKLd) : tMac;
+      const double tHoist = 0.25 * gmToL1Cost(bHoistLd);
+      tD1Wave = tHoist + K * tIter;
+    } else {
+      const double tSlLd = gmToL1Cost(bHoistLd);
+      const double slScale = 1.0 - mcFrac * (1.0 - p.k1WaveScale);
+      tD1Wave = slScale * std::max(tMac, tSlLd) +
+                (coldEff * p.slColdWaveLat * mcFrac);
+    }
+
+    const double tStoreOne = p.fixLat + bOut / std::max(p.fixBw, 1.0);
+    double tD23Wave = 0.0;
+    if (q.isEpilogue) {
+      const double cvScale = std::min(1.0, bOut / 4096.0);
+      tD23Wave = (tStoreOne + cvScale * p.epiCvLat +
+                  bOut / std::max(p.epiCvBw, 1.0)) *
+                 (1.0 + 0.15 * coldEff);
+      if (q.hasBiasLoad) {
+        const double bwBias =
+            (mcFrac > 0.5) ? ((coldHbm > 0.5) ? 26.0 : 95.0) : 160.0;
+        tD23Wave += (bBias / bwBias) *
+                    (1.0 + coldEff * (p.epiBiasColdMult - 1.0));
+      }
+    } else {
+      tD23Wave = nStores * tStoreOne * (1.0 + 0.25 * coldEff);
+    }
+
+    double waveEff = (g > 1.0 && g <= 28.0) ? 0.55 : waves56;
+    if (g <= 1.0)
+      waveEff = 1.0;
+
+    const double tBody =
+        waveEff * (tD1Wave + tD23Wave) + (q.isCastF16 ? p.castF16Cv : 0.0);
+    if (mcFrac > 0.5 && K > 1.0) {
+      return tLaunch +
+             std::max(0.0, tBody - 0.35 * (p.mcSyncHot +
+                                           coldHbm * (p.mcSyncCold - p.mcSyncHot)));
+    }
+    return tLaunch + tBody;
+  }
+
+  // ---- SIMT (AIV Vector Cores, F=1/2/4, W=4/8/16) ----
+  const auto &p = params.dotLdst.simt;
+  const double nPhysProgs = std::ceil(g / F);
+  const double waves = std::max(1.0, std::ceil(nPhysProgs / 56.0));
+  const double cAct = std::min(56.0, nPhysProgs);
+  const double hbmSizeRamp =
+      std::min(1.0, std::max(0.0, (totReadMb - 0.10) / 0.70));
+  const double coldMcRamp =
+      (g <= 1.0) ? 0.0 : std::sqrt(cAct / 56.0) * hbmSizeRamp;
+  const double wColdHide = 1.0 / std::sqrt(std::max(1.0, W / 4.0));
+  const double mcFrac = (g <= 1.0) ? 0.0 : std::min(1.0, cAct / 28.0);
+  const double log2F = std::log2(F);
+
+  const double tLaunch = (p.launchHot + cold * (p.launchCold - p.launchHot)) +
+                         mcFrac * p.mcSync + p.launchFStep * log2F;
+
+  double tFmaF1 = 0.0;
+  if (flops <= 8192.0) {
+    tFmaF1 = p.fmaC0 + flops * p.fmaPerFlop16;
+  } else {
+    const double aspect = std::max(0.0, BN / BM - 1.0);
+    tFmaF1 = p.fmaC0 + flops * p.fmaPerFlopBig * (1.0 + p.fmaN32Extra * aspect);
+    if (flops >= 200000.0)
+      tFmaF1 *= 0.80;
+  }
+
+  const double activeFrac = std::min(1.0, g / std::max(1.0, F));
+  const double predBlend = 0.45 + 0.55 * activeFrac;
+  const double tileLog = std::max(0.0, std::log2(std::max(256.0, BM * BN) / 256.0));
+  const double overF4 = std::max(1.0, F / 4.0);
+  double fFmaScale = 1.0;
+  if (F <= 1.0) {
+    fFmaScale = 1.0;
+  } else if (F <= 2.0) {
+    fFmaScale =
+        1.0 + predBlend * ((p.fmaF2Mult - 1.0) + p.fmaSizeF2Slope * tileLog);
+  } else {
+    fFmaScale =
+        (1.0 + predBlend * ((p.fmaF4Mult - 1.0) + p.fmaSizeF4Slope * tileLog)) *
+        overF4;
+  }
+  const double wScale =
+      1.0 / (1.0 + p.fmaWGain * std::max(0.0, std::log2(W / 4.0)));
+  const double tFma = tFmaF1 * fFmaScale * wScale;
+
+  auto ldACost = [&]() -> double {
+    const double baseHot = p.ldaHot0 + bA / std::max(p.ldaHotBw, 0.5);
+    const double hide = (flops >= 65536.0 && BM <= 32.0)
+                            ? 0.15
+                            : ((flops >= 65536.0) ? 0.35 : 1.0);
+    const double fSc = (1.0 + 0.25 * log2F) * overF4;
+    return (baseHot * hide + cold * coldMcRamp * wColdHide * p.ldaColdAdd) * fSc;
+  };
+
+  auto ldBCost = [&](bool isSl) -> double {
+    double perKrow = p.ldbKrow16;
+    if (BN <= 16.0) {
+      perKrow = p.ldbKrow16;
+    } else if (BN <= 32.0) {
+      const double tInterp = (BN - 16.0) / 16.0;
+      perKrow = p.ldbKrow16 * (1.0 - tInterp) + p.ldbKrow32 * tInterp;
+    } else {
+      const double tInterp = std::min(1.0, (BN - 32.0) / 32.0);
+      perKrow = p.ldbKrow32 * (1.0 - tInterp) + p.ldbKrow64 * tInterp;
+    }
+    const double bkUnroll =
+        1.0 + 0.22 * std::max(0.0, std::min(1.0, (BK - 16.0) / 16.0));
+    const double baseHot = BK * perKrow * bkUnroll;
+    double fSc = 1.0;
+    if (F <= 1.0)
+      fSc = 1.0;
+    else if (F <= 2.0)
+      fSc = p.ldbF2Mult + 0.12 * tileLog;
+    else
+      fSc = (p.ldbF4Mult + 0.12 * tileLog) * overF4;
+
+    double cMult = isSl ? p.slBColdMult : p.ldbCold56Mult;
+    if (isSl && q.isEpilogue)
+      cMult = 1.0 + (cMult - 1.0) * p.epiSlColdDiscount;
+    const double coldMult =
+        1.0 + cold * coldMcRamp * wColdHide * (cMult - 1.0);
+    return baseHot * fSc * coldMult;
+  };
+
+  double tD1Wave = 0.0;
+  if (K > 1.0) {
+    double tIter = tFma;
+    if (nLoopA > 0.5)
+      tIter += ldACost();
+    if (nLoopB > 0.5)
+      tIter += ldBCost(/*isSl=*/false);
+    if (q.isEpilogue && BM * BN >= 1024.0) {
+      if (F > 1.5 && F < 2.5)
+        tIter *= p.epiKloopF2Mult;
+      else
+        tIter *= p.epiKloopF14Mult;
+    }
+    double tHoist = 0.0;
+    if (nHoistA > 0.5)
+      tHoist += ldACost();
+    if (nHoistB > 0.5)
+      tHoist += ldBCost(/*isSl=*/true);
+    tD1Wave = tHoist + K * tIter;
+  } else {
+    const double slAHide = (flops >= 65536.0 && BM <= 32.0) ? 0.65 : 1.0;
+    tD1Wave = tFma +
+              slAHide * p.slALat * wColdHide * (1.0 + 0.15 * log2F) * overF4 *
+                  (1.0 + 0.65 * cold * coldMcRamp) +
+              ldBCost(/*isSl=*/true);
+  }
+
+  const double tStOne = (p.stLat + bOut / std::max(p.stBw, 0.5)) *
+                        (1.0 + 0.18 * log2F) * overF4 *
+                        (1.0 + 0.20 * cold * coldMcRamp);
+  const double wsKb = F * (bA + bB + bOut) / 1024.0;
+  const double spillExcess = std::max(0.0, wsKb - 56.0);
+  const double spillMcFrac = std::min(1.0, std::max(0.0, (cAct - 14.0) / 42.0));
+  const double spillRate =
+      p.spillG1Slope * (1.0 - spillMcFrac) + p.spillMcSlope * spillMcFrac;
+  double tSpill = spillRate * spillExcess * (1.0 + 0.55 * (nStores - 1.0)) *
+                  (1.0 + 0.12 * cold);
+  if (q.isEpilogue && !q.hasBiasLoad)
+    tSpill *= 0.25;
+  else if (q.isEpilogue && q.hasBiasLoad)
+    tSpill *= 0.50;
+
+  const double storeMult = 1.0 + 0.15 * std::max(0.0, nStores - 1.0);
+  double tD23Wave = storeMult * tStOne + tSpill;
+  if (q.isEpilogue && K <= 1.0) {
+    tD23Wave = std::max(
+        0.0, tD23Wave - p.epiHotCredit * (1.0 + 0.3 * tileLog) *
+                            (1.0 + 0.65 * log2F));
+  }
+  if (q.hasBiasLoad) {
+    const double bwBi =
+        (q.isCold && coldMcRamp > 0.3) ? p.epiBiasColdBw : p.epiBiasHotBw;
+    tD23Wave += (bBias / std::max(bwBi, 0.5)) * (1.0 + 0.05 * log2F);
+  }
+
+  return tLaunch + waves * (tD1Wave + tD23Wave);
 }
