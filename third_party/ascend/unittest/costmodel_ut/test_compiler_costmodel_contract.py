@@ -18,6 +18,9 @@ class CompilerCostmodelContractTest(unittest.TestCase):
             "triton._C.libtriton",
             "triton._C.libtriton.ascend",
             "triton.backends.ascend",
+            "triton.backends.ascend.compiler",
+            "triton.backends.ascend.debug_line_rewriter",
+            "triton.backends.ascend.program_grid",
             "triton.backends.ascend.utils",
             "triton.backends.ascend.driver",
             "triton.backends.compiler",
@@ -51,9 +54,11 @@ class CompilerCostmodelContractTest(unittest.TestCase):
 
         utils_mod = types.ModuleType("triton.backends.ascend.utils")
         for name in [
+                "_multibuffer_mode_to_tuple",
                 "_check_bishengir_api_change",
                 "_check_bishengir_able_save_ir",
                 "_check_bishengir_is_regbased",
+                "_check_bishengir_supports_optimized_metaop",
                 "_enable_print_ub_bits",
                 "_enable_dump_memory_info",
                 "_enable_msdebug",
@@ -72,11 +77,19 @@ class CompilerCostmodelContractTest(unittest.TestCase):
                 "_get_current_scope_superblock_factors",
                 "_get_auto_blockify_blacklist_reasons",
                 "_warn_auto_blockify_disabled",
+                "_remove_deprecated_npu_options",
+                "_warn_deprecated_npu_option",
+                "_warn_deprecated_ascend_env_vars",
                 "downgrade_llir",
                 "force_disable_ffts",
+                "graph_ub_budget_bytes_for_arch",
+                "ub_size_in_kbytes_for_arch",
                 "get_cann_version_file_hash",
+                "is_cann_version_at_least",
         ]:
             setattr(utils_mod, name, lambda *args, **kwargs: False)
+        utils_mod._multibuffer_mode_to_tuple = lambda value: None if value is None else value
+        utils_mod._remove_deprecated_npu_options = lambda options, **kwargs: dict(options)
         utils_mod._get_auto_blockify_blacklist_reasons = lambda *args, **kwargs: []
         utils_mod._is_auto_map_parallel_blocks_enabled = lambda *args, **kwargs: False
         utils_mod.get_cann_version_file_hash = lambda *args, **kwargs: ""
@@ -122,12 +135,25 @@ class CompilerCostmodelContractTest(unittest.TestCase):
 
         utils_mod.is_compile_on_910_95 = lambda: False
 
+        debug_line_rewriter_mod = types.ModuleType("triton.backends.ascend.debug_line_rewriter")
+        debug_line_rewriter_mod.rewrite_debug_line = lambda *args, **kwargs: None
+
+        program_grid_mod = types.ModuleType("triton.backends.ascend.program_grid")
+        program_grid_mod.DEFAULT_GRAPH_OPTIMIZATION_RULE_MASK = 0
+        program_grid_mod.PROGRAM_GRID_TRANSFORMS_ATTR = "program_grid_transforms"
+        program_grid_mod.ProgramGridContractError = ValueError
+        program_grid_mod.get_persistent_transform = lambda *args, **kwargs: None
+        program_grid_mod.normalize_graph_optimization_rule_mask = lambda mask: mask
+        program_grid_mod.normalize_program_grid_transforms = lambda transforms: transforms
+
         sys.modules.update({
             "triton": triton_mod,
             "triton._C": triton_c_mod,
             "triton._C.libtriton": libtriton_mod,
             "triton._C.libtriton.ascend": libtriton_ascend_mod,
             "triton.backends.ascend": ascend_backend_mod,
+            "triton.backends.ascend.debug_line_rewriter": debug_line_rewriter_mod,
+            "triton.backends.ascend.program_grid": program_grid_mod,
             "triton.backends.ascend.utils": utils_mod,
             "triton.backends.ascend.driver": driver_mod,
             "triton.backends.compiler": compiler_base_mod,
@@ -136,7 +162,7 @@ class CompilerCostmodelContractTest(unittest.TestCase):
         })
 
         module_path = Path(__file__).resolve().parents[2] / "backend" / "compiler.py"
-        spec = importlib.util.spec_from_file_location("ascend_compiler_under_test", module_path)
+        spec = importlib.util.spec_from_file_location("triton.backends.ascend.compiler", module_path)
         module = importlib.util.module_from_spec(spec)
         assert spec and spec.loader
         spec.loader.exec_module(module)
@@ -212,12 +238,58 @@ class CompilerCostmodelContractTest(unittest.TestCase):
 
         cmplr._apply_cpp_simd_simt_decision(metadata, "all_simd", 1, "{}")
 
-        self.assertEqual(metadata["compile_mode"], "simd")
+        self.assertEqual(metadata["compile_mode"], "simd_simt_template")
         self.assertEqual(metadata["parallel_mode"], "simd")
         self.assertEqual(metadata["auto_simt_effective_kind"], "all_simd")
         self.assertFalse(metadata["auto_blockify_v1_enabled"])
         self.assertFalse(metadata["auto_blockify_v1_runtime_cap"])
         self.assertNotIn("auto_simt_requested_kind", metadata)
+
+    def test_all_simd_clears_costmodel_attrs_for_template_lowering(self):
+        cmplr, _dump_mgr, _GPUTarget = self._load_compiler_module()
+        cleared = []
+
+        class FakeMod:
+            context = object()
+
+        mod = FakeMod()
+        cmplr.ascend = types.SimpleNamespace(
+            ir=types.SimpleNamespace(
+                get_string_attr=lambda _mod, name: {
+                    "ascend.simt_costmodel.report_json": "{\"effective_decision_kind\":\"all_simd\"}",
+                    "ascend.simt_costmodel.effective": "all_simd",
+                }.get(name, ""),
+                get_int_attr=lambda _mod, _name: 1,
+                clear_simd_simt_costmodel_attrs=lambda target: cleared.append(target),
+            ),
+            passes=types.SimpleNamespace(
+                ttir=types.SimpleNamespace(
+                    add_select_simd_simt_costmodel=lambda *args, **kwargs: None,
+                    add_materialize_simt_scopes=lambda *args, **kwargs: None,
+                )
+            ),
+        )
+
+        opt = types.SimpleNamespace(
+            auto_simt_scope_mode="auto",
+            auto_simt_model_profile="/tmp/profile.json",
+            arch="Ascend950PR_9579",
+            num_warps=4,
+            compile_on_910_95=True,
+            auto_simt_scope_dump="",
+        )
+        metadata = {
+            "compile_mode": "simd_simt",
+            "route_transform_capability": "{\"whole_kernel_superblock_factors\":[1],\"scope_superblock_factors\":[1]}",
+            "route_transform_v1_materializable": True,
+        }
+
+        effective = cmplr._run_cpp_simd_simt_costmodel(mod, metadata, opt)
+
+        self.assertEqual(effective, "all_simd")
+        self.assertEqual(cleared, [mod])
+        self.assertEqual(metadata["compile_mode"], "simd_simt_template")
+        self.assertEqual(metadata["auto_simt_effective_kind"], "all_simd")
 
     def test_mixed_decision_preserves_route_request_and_factor(self):
         cmplr, _dump_mgr, _GPUTarget = self._load_compiler_module()
