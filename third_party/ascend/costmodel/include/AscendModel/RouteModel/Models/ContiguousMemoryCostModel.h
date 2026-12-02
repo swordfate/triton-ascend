@@ -273,6 +273,14 @@ public:
     bool enabled = false;
     DotLdstSimdParams simd;
     DotLdstSimtParams simt;
+    bool hasF32Ieee = false;
+    bool hasF32Tf32 = false;
+    bool hasInt8 = false;
+    DotLdstSimdParams f32IeeeSimd;
+    DotLdstSimdParams f32Tf32Simd;
+    DotLdstSimtParams f32Simt;
+    DotLdstSimdParams int8Simd;
+    DotLdstSimtParams int8Simt;
   };
 
   std::string version;
@@ -336,6 +344,8 @@ public:
 
   /// Calibrated contiguous dot load/store query covering D1 (GM->L1->L0->dot),
   /// D2 (dot->GM direct/cast/dual store), and D3 (dot->UB->vector->GM epilogue).
+  enum class DotInputDtype { F16 = 0, F32Ieee = 1, F32Tf32 = 2, Int8 = 3 };
+
   struct DotLdstQuery {
     int64_t bm = 16;
     int64_t bn = 16;
@@ -345,6 +355,8 @@ public:
     int64_t superblockFactor = 1;
     int64_t numWarps = 4;
     bool isCold = true;
+    DotInputDtype inDtype = DotInputDtype::F16;
+    int64_t inElemBytes = 2;
     int64_t nHoistA = 1;
     int64_t nHoistB = 1;
     int64_t nLoopA = 0;

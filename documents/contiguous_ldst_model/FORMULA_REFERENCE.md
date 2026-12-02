@@ -377,35 +377,53 @@ $$
 
 ---
 
-### 公式 #7：SIMD 直线多条组合（L2，`g=1`）
+### 公式 #7：SIMD 直线多条组合（L2，`g=1`，全 dtype + 1D/2D-c2）
 
 #### 1. 适用场景与触发条件
-- **场景**：单核（`g=1`）、直线算子（无循环），同一个连续执行段内包含 `NL` 条连续 Load 和 `NS` 条连续 Store（如 `vector_add` 的 `2L+1S`、`fused_add_mul` 的 `4L+2S`、或向同一指针不同切片写 2 次的 `S2_same`）。
+- **适用范围**：
+  - 模式与核数：单核（`g=1`）、SIMD 直线算子（无循环）；`grid > 1` 时把算出的单核 `T_1` 交给公式 #11（L4 多核屋顶线与分波次调度）；
+  - 数据类型与布局：**全 dtype 通用（`fp32 / fp16 / bf16 / int8 / int64` 等，甚至同一算子内混用不同 dtype）**，同时覆盖 1D-c1 与 2D-c2；
+  - 组合形态：同一个连续执行段内包含 `NL` 条连续 Load 和 `NS` 条连续 Store（如 `vector_add` 的 `2L+1S`、`fused_add_mul` 的 `4L+2S`、或向同一指针不同切片写多次的 `S2_same` / `S4_same`）。
 - **C++ 入口**：`evaluateStageOps()` 直线 SIMD 分支（[ContiguousMemoryCostModel.cpp#L1687-L1741](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L1687-L1741)）。
 
 #### 2. 标定测试脚本与核函数路径
 - 标定脚本：[suite_b_multi_access.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_f1/suite_b_multi_access.py) → 核函数 `b_multi_mix`、`b_store_same_ptr`
 - 原始实测：[cal_f1_b_multi_20261128_170803.jsonl](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_f1/runs/raw_jsonl_20261128/cal_f1_b_multi_20261128_170803.jsonl)（45 点，MAPE **12.05%** / MedAPE **7.43%**）
 
-#### 3. 完整展开公式与逐项含义（5 个组合参数）
+#### 3. 完整展开公式与逐项含义（分 3 步算单核总耗时 `T_1`，共 5 个组合参数）
 
-1. **多条 Load 折叠**（多条 MTE2 读共享一次启动延迟，字节累加，每多一条读仅加 `30.5 ns` 发射间隔）：
+1. **第 1 步：把所有 Load 合并成总读耗时 $T_{\text{ld}}$**：
    $$
    T_{\text{ld}} = T_{\text{simd\_ld}}\!\left(\sum_{i=1}^{N_L} B_i\right) + (N_L - 1) \cdot 30.5 + \sum_{\text{需 fill 的读}} T_{\text{fill}}(B_{\text{blk},i})
    $$
-2. **多条 Store 按根指针 ID（`basePointerId`）分组**：
-   - **异指针组**（每个不同输出张量各占 1 组，总字节 `B_diff`，条数 `N_diff`）：MTE3 可合并流水：
+   - **物理含义**：不能把每条 Load 单独套公式 #1 再直接相加（否则会把 `397.1 ns` 冷启动费重复算 `NL` 遍）。硬件上 MTE2 队列连续发多条读时**只交 1 次启动费**，把所有读的总字节合起来搬，每多发 1 条只多付 `30.5 ns` 发射间隔；若某几条带了部分 mask 且有 `other=`，再逐条补上 `T_fill(B_blk)`。
+   - **算例（4 条 4 KB 冷读，无 mask，总字节 `16 KB`）**：`T_simd_ld(16384) + (4 - 1) × 30.5 = (397.1 + 16384/161.3) + 91.5 = 590.1 ns`（Suite B `L4S0 4KB` 实测 `555.5 ns`）。
+
+2. **第 2 步：把所有 Store 按根指针 ID（`basePointerId`）分组，算总写耗时 $T_{\text{st}}$**：
+   - **异指针组**（每条写向不同输出张量，或根指针未知 `id=0`；总字节 `B_diff`，条数 `N_diff`）：MTE3 可流水合并，**只交 1 次写启动费**，每多 1 条仅加 `12.0 ns`：
      $$
      T_{\text{st,diff}} = T_{\text{simd\_st}}(B_{\text{diff}}) + (N_{\text{diff}} - 1) \cdot 12.0
      $$
-   - **同指针组**（2 条及以上 store 指向同一个根指针 `basePointerId`，触发 **MTE3 内存屏障串行化**）：
+     - *算例（异指针 4 条 4 KB 冷写，总 `16 KB`）*：`(200.5 + 16384/243.9) + 3 × 12.0 = 303.7 ns`。
+   - **同指针组**（某根根指针上挂了 `>= 2` 条 store，如往同一 `out_ptr` 的多段切片连写）：触发 **MTE3 内存屏障串行化**，每条都要各自交一遍写启动费（把组内每条的公式 #2 单独算完累加，再乘实测系数 `0.965`）：
      $$
      T_{\text{st,same}} = 0.965 \cdot \sum_{j \in \text{same\_group}} T_{\text{simd\_st}}(B_j)
      $$
-   - 总写耗时 $T_{\text{st}} = T_{\text{st,diff}} + \sum T_{\text{st,same}}$。
-3. **读写叠加（依赖 vs 独立）**：
-   - 若存在依赖（写的数据来自读，如 `y = x + 1`）：$T_1 = T_{\text{ld}} + 0.843 \cdot T_{\text{st}}$；
-   - 若完全独立（如两条互不依赖的搬运并行）：$T_1 = \max(T_{\text{ld}}, T_{\text{st}}) + 0.10 \cdot \min(T_{\text{ld}}, T_{\text{st}})$。
+     - *算例（同指针 4 条 4 KB 冷写）*：`0.965 × 4 × (200.5 + 4096/243.9) = 838.8 ns`（Suite B `S4_same 4KB` 实测 `876.5 ns`，比异指针贵 2 倍多）。
+   - **混合情况**（既有异指针又有同指针，如写 1 次 `A` + 写 2 次 `B`）：分别算完直接相加 $T_{\text{st}} = T_{\text{st,diff}} + \sum T_{\text{st,same}}$。
+
+3. **第 3 步：把 $T_{\text{ld}}$ 和 $T_{\text{st}}$ 合成单核总耗时 $T_1$**：
+   - 仅读或仅写：$T_1 = T_{\text{ld}} + T_{\text{st}}$；
+   - **依赖读写**（任意一条 store 依赖 load 的数据，如 `y = tl.load(x) + 1; tl.store(out, y)`）：必须先读再写，基本串行，store 尾段约有 `15.7%` 与前面重叠：
+     $$
+     T_1 = T_{\text{ld}} + 0.843 \cdot T_{\text{st}}
+     $$
+     - *算例（16 KB 冷态 `L1S1_dep`）*：`498.6 + 0.843 × 267.7 = 724.3 ns`（Suite B 实测 `814.5 ns`）。
+   - **独立读写**（写的数据不来自读，如读 `X` 与写常量 `Y` 互不依赖）：MTE2（读）和 MTE3（写）两条硬件管线**并行执行**，耗时由慢的那条决定，再加 `10%` 轻微互相干扰：
+     $$
+     T_1 = \max(T_{\text{ld}}, T_{\text{st}}) + 0.10 \cdot \min(T_{\text{ld}}, T_{\text{st}})
+     $$
+     - *算例（16 KB 冷态 `L1S1_ind`）*：`max(498.6, 267.7) + 0.10 × 267.7 = 525.4 ns`（Suite B 实测 `532.5 ns`）。
 
 #### 4. 冷/热态与 Mask 处理
 - 所有底层 `T_simd_ld` / `T_simd_st` 自动继承当前 `isCold`；带 `other` 的部分 mask 逐条累加 `T_fill`。
@@ -421,36 +439,57 @@ $$
 
 ---
 
-### 公式 #8：SIMT 直线多条组合（L2，`g=1`）
+### 公式 #8：SIMT 直线多条组合（L2，`g=1`，全 dtype + 1D/2D-c2）
 
 #### 1. 适用场景与触发条件
-- **场景**：单核（`g=1`）、SIMT 直线多条 Load/Store 组合（含极小块 `<512B` 活跃 warp 截断 `effR = min(R, max(1, ceil(maxB/128)))`）。
+- **适用范围**：
+  - 模式与核数：单核（`g=1`）、SIMT 直线算子（无循环）；`grid > 1` 时把算出的单核 `T_1` 送进公式 #12（L4 SIMT 多核屋顶线与分波次调度）；若开启超级块 `F > 1` 且冷态，最后再乘直线超级块残差 `1 + 0.18 · log2(F)`；
+  - 数据类型与布局：**全 dtype 通用（`fp32 / fp16 / bf16 / int8 / int64`）**，同时覆盖 1D-c1 与 2D-c2（每条 op 调底层 `simtSingle` 自动带各自 `dtype` / `2D-c2` / `mask` 修正）；
+  - 组合形态：同一个连续执行段内包含 `NL` 条连续 Load 和 `NS` 条连续 Store（**不区分同指针/异指针**，因为 SIMT 无 MTE3 同指针屏障）。
 - **C++ 入口**：`evaluateStageOps()` 直线 SIMT 分支（[ContiguousMemoryCostModel.cpp#L1757-L1873](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L1757-L1873)）。
 
 #### 2. 标定测试脚本与核函数路径
 - 标定脚本：[suite_b_multi_access.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_f1/suite_b_multi_access.py) → 核函数 `b_multi_mix`、`b_store_same_ptr`
 - 原始实测：[cal_f1_b_multi_20261128_170803.jsonl](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_f1/runs/raw_jsonl_20261128/cal_f1_b_multi_20261128_170803.jsonl)（48 点，MAPE **9.18%** / MedAPE **7.48%**）
 
-#### 3. 完整展开公式与逐项含义（9 个组合参数）
+#### 3. 完整展开公式与逐项含义（前置处理 + 分 3 步算单核总耗时 `T_1`，共 9 个组合参数）
 
-1. **多条 Load**：以最大块为主 op（`bMain`, `iMain = max(1, bMain/(128·effR))`），算等价流数 `nlEff = sumBlockB / mainLB`（远小于主块 `<25%` 的小标量读每条仅加 `20 ns`）：
+**前置处理**：
+- **有效字节 `simtEffBytes(op)`**：静态部分 mask（`StatPart`）取有效字节 `op.bytes`；其他情况取完整块 `op.blockBytes`。
+- **极小块活跃 warp 截断 `effR`**：常规块直接用 `R = W · F`；若单核最大单条 op `< 512 B`（不足 4 条 128B cache line），截断活跃 warp 数 `effR = min(R, max(1, ceil(maxB / 128)))`（按 128B cache line / 向量化 4B 寄存器粒度近似，避免小块触发 `I < 1` 钳位导致总字节虚高）。
+
+1. **第 1 步：把所有 Load 合并成总读耗时 $T_{\text{ld}}$**：
+   找出字节最大的那条 load 当“主读”（用公式 #3/#4 算单条耗时 $T_{1L}$，$i_{\text{main}} = \max(1, b_{\text{main}}/(128\cdot\text{effR}))$），算等价流数 $n_{L,\text{eff}} = \sum B_i / b_{\text{main}}$，并统计远小于主块（`< 25%`）的小标量/小向量读条数 $n_{\text{small}}$（每条固定加 `20 ns`）：
+   - 若 $n_{L,\text{eff}} \le 1.05$（基本只有 1 条大块读）：$T_{\text{ld}} = T_{1L} + 20 \cdot n_{\text{small}}$；
+   - 若 $n_{L,\text{eff}} > 1.05$（多条大块读）：
+     $$
+     T_{\text{ld}} = T_{1L} \cdot \big(1 + \alpha(\text{effR}, i_{\text{main}}) \cdot (n_{L,\text{eff}} - 1)\big) + 20 \cdot n_{\text{small}}
+     $$
+   - **增量系数 $\alpha$ 分 4 档**（反映 SIMT 多线程束藏延迟的能力随负载和寄存器压力衰减）：
+     - 常规低 `I`（`iMain < 8`）：`0.13`（藏延迟最好，多 1 条读只多花 `13%`）；
+     - 常规高 `I`（`iMain >= 8`）：`0.39`（若 `effR <= 8` 且 `nlEff >= 3` 为 `0.50`）；
+     - 高 warp 溢出区（`effR >= 64` 且 `iMain >= 4`）：`1.03`（每线程仅 16 regs，多流读直接打爆寄存器，完全串行）。
+   - *算例（`W=16` 冷态，`L4S0` 4 条等大读，`nlEff=4`）*：
+     - `4 KB`（`iMain=2` → `α=0.13`，`T_1L ≈ 580 ns`）：`580 × (1 + 0.13×3) = 806 ns`（Suite B 实测 **`788.3 ns`**）；
+     - `16 KB`（`iMain=8` → `α=0.39`，`T_1L ≈ 1100 ns`）：`1100 × (1 + 0.39×3) = 2387 ns`（Suite B 实测 **`2378.4 ns`**）。
+
+2. **第 2 步：把所有 Store 合并成总写耗时 $T_{\text{st}}$（双口径，无同指针惩罚）**：
+   将所有 store 按字节**从大到小排序**，最大那条为主写 `s0`（分别算完成口径 $T_{\text{comp},0}$ 和持续发射口径 $T_{\text{sus},0}$）；其余每条写若 `< 25% · b0` 固定加 `25 ns`，否则每条只加它的持续发射耗时 $T_{\text{sus},k}$：
    $$
-   T_{\text{ld}} = T_{1L} \cdot \big(1 + \alpha(W, I) \cdot (n_{L,\text{eff}} - 1)\big) + 20 \cdot n_{\text{small}}
+   T_{\text{st}} = \Big(T_{\text{sus},0} + w_{\text{drain}}(I_0)\cdot \max(0, T_{\text{comp},0} - T_{\text{sus},0}) + \sum_{k \ge 1,\text{大块}} T_{\text{sus},k} + 25 \cdot n_{\text{st,small}}\Big) \cdot M_{\text{spill}}
    $$
-   多读增量系数 $\alpha$ 分档：
-   - 常规低 `I`（`I < 8`）：`0.13`（SIMT 多流读隐藏非常好！）；
-   - 高 `I >= 8`：`0.39`（若 `W <= 8` 且 `nlEff >= 3` 为 `0.50`）；
-   - 溢出区（`W >= 64, I >= 4`）：`1.03`（寄存器打满完全串行）。
-2. **多条 Store（双口径公式，无同指针惩罚！）**：按字节从大到小排序，主写 `s0` 占完成/排空权，其余大块写每条仅加 `T_sus`（小于 `25%` 的极小写每条加 `25 ns`）：
-   $$
-   T_{\text{st}} = \Big(T_{\text{sus},0} + w_{\text{drain}}(I_0)\cdot \max(0, T_{\text{comp},0} - T_{\text{sus},0}) + \sum_{k \ge 1} T_{\text{sus},k}\Big) \cdot M_{\text{spill}}
-   $$
-   - 依赖写排空权重 $w_{\text{drain}}$：独立写为 `1.0`；依赖写时 `I0 <= 2` 为 `0.55`、`I0 >= 8` 为 `1.0`，中间线性插值（小 `I` 写尾能与 epilogue 重叠）；
-   - `W >= 64, I0 >= 4` 且大块写 `nsBig >= 2` 时，溢出乘子 $M_{\text{spill}} = 1 + 0.14 \cdot (nsBig - 1)$。
-3. **读写叠加**：
-   - `W >= 64, I >= 4` 独立读写溢出区：`T1 = (T_ld + T_st) × 0.90`；
-   - 依赖读写：`T1 = T_ld + 0.92 · T_st`；
-   - 常规独立读写：`T1 = max(T_ld, T_st) + 0.35 · min(T_ld, T_st)`。
+   - **物理含义**：主写被拆成“发射段 $T_{\text{sus},0}$ + 排空尾巴 $(T_{\text{comp},0} - T_{\text{sus},0})$”；其余大块写采用 fire-and-forget 连续发射，最后共用主写的 1 次排空尾巴（独立多写时即经典双口径式 $T_{\text{comp},0} + (N_S - 1) T_{\text{sus}}$）；
+   - **排空权重 $w_{\text{drain}}$**：纯写 / 独立写为 `1.0`；依赖写（写依赖读）时 `I0 <= 2` 为 `0.55`（小写尾可与核函数收尾重叠）、`I0 >= 8` 为 `1.0`，`I0 ∈ (2, 8)` 线性过渡；
+   - **溢出乘子 $M_{\text{spill}}$**：常规为 `1.0`；仅在 `effR >= 64, I0 >= 4` 且大块写 `nsBig >= 2` 时取 $1 + 0.14 \cdot (\text{nsBig} - 1)$。
+   - *算例（`W=16` 冷态，4 条等大独立写 `S4_diff / S4_same`）*：
+     - `4 KB`（`I0=2`，`T_comp0 ≈ 373`, `T_sus0 ≈ 63 ns`）：`373 + 3×63 = 562 ns`（实测 `S4_diff = 580.4 ns`、`S4_same = 532.5 ns`）；
+     - `16 KB`（`I0=8`，`T_comp0 ≈ 983`, `T_sus0 ≈ 476 ns`）：`983 + 3×476 = 2411 ns`（实测 `S4_diff = 2373.0 ns`、`S4_same = 2331.4 ns`）。
+
+3. **第 3 步：把 $T_{\text{ld}}$ 和 $T_{\text{st}}$ 合成单核总耗时 $T_1$**：
+   - 仅读或仅写：$T_1 = T_{\text{ld}} + T_{\text{st}}$；
+   - **高 warp 独立读写溢出区**（`effR >= 64, iRef >= 4, !dep`）：寄存器不够同时保活读写，被迫串行：$T_1 = (T_{\text{ld}} + T_{\text{st}}) \times 0.90$；
+   - **常规依赖读写**（`dep == true`）：先读后写基本串行：$T_1 = T_{\text{ld}} + 0.92 \cdot T_{\text{st}}$（*算例 `W=16, 16KB L1S1_dep`*：`1100 + 0.92×983 = 2004 ns`，实测 `1821.3 ns`）；
+   - **常规独立读写**（`dep == false`）：部分并行，但 SIMT 读写共用 LSU/warp 发射端口，干扰比 SIMD（`0.10`）大：$T_1 = \max(T_{\text{ld}}, T_{\text{st}}) + 0.35 \cdot \min(T_{\text{ld}}, T_{\text{st}})$（*算例 `W=16, 16KB L1S1_ind`*：`max(1100, 983) + 0.35×983 = 1444 ns`，实测 **`1459.5 ns`**）。
 
 #### 4. 冷/热态与 Mask 处理
 - 每条 op 各自按自身 `maskKind`、`dtype`、`isStride2D` 调 `simtSingle`；`StatPart` 用有效字节 `bytes`，其余用 `blockBytes`。
@@ -645,16 +684,16 @@ $$
 > - **SIMD 侧**：带 `tl.dot` 的算子不再走向量核 AIV 的 `GM→L2→UB`，而是走 **Cube 核（AIC）通路**：输入 `GM → L2 → L1 → L0A/L0B → Cube MAC`，结果由 **Fixpipe（`L0C → GM`）** 直接写出，或经 **CV 核间交接（AIC→AIV）** 进 `UB → Vector → MTE3 → GM` 做后处理（epilogue）。
 > - **SIMT 侧**：没有 Cube 单元，由 **AIV 向量核用 FMA 指令模拟矩阵乘**！这会带来两个纯向量绝对没有的硬件特征：① `A[M,K]` 连续加载可与 FMA 隐藏，但 **`B[K,N]` 必须按 `K` 行跨步加载并在共享内存里转置**，开销极大；② 超级块合并后若单核工作集 `F·(b_A + b_B + b_out) > 56 KB`，立刻触发 **共享内存/UB 溢出断崖**！
 >
-> **统一 C++ 入口**：`ContiguousMemoryCostModel::evaluateDotLdstKernel()`（[ContiguousMemoryCostModel.cpp#L1897-L2142](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L1897-L2142)），整核共 **55 参数**（SIMD 21 参 + SIMT 34 参）。
+> **统一 C++ 入口**：`ContiguousMemoryCostModel::evaluateDotLdstKernel()`（[ContiguousMemoryCostModel.cpp#L1930-L2200](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L1930-L2200)），支持 **`fp16 / bf16`（共用 55 参）、`f32`（`ieee` SIMD 21 参 + `tf32/hf32` SIMD 21 参 + 共用 `f32` SIMT 34 参 = 76 参）、以及 `int8`（SIMD 21 参 + SIMT 34 参 = 55 参）**，全部复用同一套物理方程，仅按输入字节宽度 `inElemBytes ∈ {1, 2, 4}` 与实测硬件系数切换。
 >
-> **通用几何量**：$\text{flops} = 2 \cdot BM \cdot BN \cdot BK$，$b_A = 2 \cdot BM \cdot BK$，$b_B = 2 \cdot BK \cdot BN$（`fp16/bf16` 每元素 2 字节），$b_{\text{out}} = BM \cdot BN \cdot \text{outElemBytes}$，$b_{\text{loop}} = n_{\text{loopA}} b_A + n_{\text{loopB}} b_B$，$b_{\text{hoist}} = n_{\text{hoistA}} b_A + n_{\text{hoistB}} b_B$，$\text{totReadMb} = g \cdot (b_{\text{hoist}} + \mathbb{I}[K>1] K b_{\text{loop}} + b_{\text{bias}}) / 2^{20}$。
+> **通用几何量**：$\text{flops} = 2 \cdot BM \cdot BN \cdot BK$，$b_A = BM \cdot BK \cdot \text{inElemBytes}$，$b_B = BK \cdot BN \cdot \text{inElemBytes}$，$b_{\text{out}} = BM \cdot BN \cdot \text{outElemBytes}$，$b_{\text{loop}} = n_{\text{loopA}} b_A + n_{\text{loopB}} b_B$，$b_{\text{hoist}} = n_{\text{hoistA}} b_A + n_{\text{hoistB}} b_B$，$\text{totReadMb} = g \cdot (b_{\text{hoist}} + \mathbb{I}[K>1] K b_{\text{loop}} + b_{\text{bias}}) / 2^{20}$。
 
 ---
 
 ### 公式 #13：D1 — `GM → L2 → L1 → L0 → dot` 输入搬运（直线 & K-loop）
 
 #### 1. 适用场景与触发条件
-- **场景**：单 `f16/bf16` 无 mask 连续 `tl.dot` 的输入加载阶段，涵盖 3 种常见 IR 形态：
+- **场景**：单 `f16 / bf16 / f32(ieee & tf32) / int8` 无 mask 连续 `tl.dot` 的输入加载阶段，涵盖 3 种常见 IR 形态：
   - `fresh_ab`（每轮 K 都从 GM 加载新的 `A` 和 `B` 块，标准 GEMM K-loop）；
   - `hoist_b`（`B` 权重在循环外加载一次，循环内只读 `A`）；
   - `hoist_ab`（`A, B` 都在循环外加载，或 `K=1` 直线单次点乘）。
@@ -794,24 +833,36 @@ $$
 
 ---
 
-### 公式 #16：D4 — Dot 泛化验证（`bf16` vs `fp16`、`grid = 1..448`、`W = 4..16`）
+### 公式 #16：D4 — Dot 多数据类型扩展（`bf16` / `f32 (ieee & tf32)` / `int8`、`grid = 1..448`、`W = 4..16`）
 
 #### 1. 适用场景与触发条件
-- **场景**：验证公式 #13–#15 从 `fp16`、`W=4`、`g=1/56/224` 泛化到 **`bf16` 数据类型、任意 `grid`（1 / 16 / 28 / 56 / 112 / 224 / 448）以及 `W = 4 / 8 / 16`** 时是否需要额外参数。
+- **适用范围**：将公式 #13–#15 的统一物理结构扩展至 Triton-Ascend 全部合法连续 `tl.dot` 输入数据类型（`fp16`、`bf16`、`f32` 含 `ieee`/`tf32(hf32)`、`int8`），以及任意 `grid`（`1..448`）与 `W`（`4..16`）；`int64` 不被 Triton `tl.dot` 规范支持。
+- **C++ 准入**：[StageRouteCostModel.cpp#L4205-L4235](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/StageRouteCostModel.cpp#L4205-L4235) 根据 `shapeKey` 中的 `lhsTy / rhsTy / inputPrecision` 自动选择对应参数组（`F16 / F32Ieee / F32Tf32 / Int8`）及 `inElemBytes ∈ {2, 4, 1}`。
 
 #### 2. 标定测试脚本与核函数路径
-- 标定脚本：[suite_dot_cal.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_dot/suite_dot_cal.py)（D4 扫频分组，266 条实测，存档于 [cal_dot_d4.jsonl](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_dot/runs/cal_dot_d4.jsonl)）
-- 独立守护：[guard_dot_ldst.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/guard_dot/guard_dot_ldst.py) → `dg07_kloop8_bf16_32x32x32_g112`（4 路全部 `<7.3%`！）
+- `bf16` / `grid` / `W`：[suite_dot_cal.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_dot/suite_dot_cal.py)（D4，266 条实测）；守护 [guard_dot_ldst.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/guard_dot/guard_dot_ldst.py)（`dg07`）。
+- `f32`（`ieee` & `tf32`）& `int8`：[suite_dot_cal_f32_i8.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_dot/suite_dot_cal_f32_i8.py)（2,248 条 NPU Profiler 实测，存档于 [cal_dot_f32_i8_v1.jsonl](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_dot/runs/cal_dot_f32_i8_v1.jsonl)）；拟合脚本 [fit_dot_f32_i8_model.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_dot/fit_dot_f32_i8_model.py) → [fitted_dot_f32_i8_v3.json](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_dot/fitted_dot_f32_i8_v3.json)；独立 16 算子 64 路守护 [guard_dot_f32_i8.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/guard_dot/guard_dot_f32_i8.py)。
 
-#### 3. 完整展开公式与结论
-1. **`bf16` vs `fp16`**：实测证实无论是 SIMD Cube 还是 SIMT AIV FMA，`bf16` 与 `fp16` 的耗时比值稳定在 **`0.99 ~ 1.02`**——因此 **0 额外参数，完全共用 #13–#15 同一套公式**（拟合误差：`bf16` 热态 SIMD **2.59% / 2.11%**、SIMT **4.51% / 3.02%**）！
-2. **Warp 数 `W` 缩放**：SIMT FMA 耗时除以 `1 + 0.1019 · max(0, log2(W / 4))`（即 `W=4 → 1.00×`，`W=8 → 0.907×`，`W=16 → 0.831×`），冷态延迟隐藏乘 `1 / sqrt(max(1, W / 4))`。
-3. **`grid` 跨波次缩放**：SIMD 按 `waveEff`（`g<=1: 1.0`，`2..28: 0.55`，`>28: ceil(g/56)`），SIMT 按 `waves = max(1, ceil(ceil(g/F)/56))`。
+#### 3. 各数据类型物理规律与关键差异
+1. **`bf16` vs `fp16`**（0 额外参数）：SIMD 与 SIMT 实测耗时比稳定在 `0.99 ~ 1.02`，完全共用 #13–#15 同一套 55 参数（`bf16` 热态 SIMD **2.59%**、SIMT **4.51%**）。
+2. **`f32`（`ieee` vs `tf32/hf32`，`inElemBytes = 4`）**：
+   - **SIMT 侧完全一致（共用一套 34 参 `f32_simt`）**：548 对实测 `f32_tf32 / f32_ieee` 中位比值 **`1.000`**（AIV 核原生执行 fp32 FMA，不受 `inputPrecision` 影响）；
+   - **SIMD Cube 侧显著分化**：`f32_ieee` 的 Cube 仿真乘加斜率 `mac_sqrt_flop = 0.791` 远高于 `f32_tf32`（`hf32`）的 `0.168`（长 K-loop 下 `tf32` 快至 **`~1.9×`**），故 SIMD 区分 `f32_ieee_simd`（MAPE **6.61%**）与 `f32_tf32_simd`（MAPE **6.80%**）；
+   - **SIMT 小块与溢出门槛**：`BM <= 16 && BK <= 16`（含 `16×16×16` 与 `16×32×16`）走小块 FMA 分支；共享内存/UB 溢出门槛为物理 **`64 KB`**（`64×64×32 f32` 在 `F=2` 恰好 `64 KB` 零溢出 `24.32 µs`，`F=4` 达 `128 KB` 暴涨至 `64.13 µs`，而纯 `epi_relu` 零溢出仅 `24.55 µs`）。
+3. **`int8`（`i8 × i8 → i32` 及反量化 `f32` epilogue，`inElemBytes = 1`）**：
+   - **SIMD Cube 侧**：`mac_sqrt_flop = 0.0209`（接近 `fp16` 峰值 Cube 吞吐），`i8_simd` 拟合 MAPE **8.01%**（热态 **5.85%**）；
+   - **SIMT 侧**：同样遵循 `BM <= 16 && BK <= 16` 与 **`64 KB`** 溢出门槛（`64×64×32 i8 F=4` 工作集 `80 KB` 触发溢出至 `57.16 µs`，而 `epi_relu` 仅 `22.45 µs`），`i8_simt` 拟合 MAPE **7.76%**（热态 **6.45%**）。
+4. **Warp 数 `W` 与 `grid` 缩放**：SIMT FMA 耗时除以 `1 + fmaWGain · max(0, log2(W / 4))`，冷态隐藏乘 `1 / sqrt(max(1, W / 4))`；SIMD 按 `waveEff`、SIMT 按 `ceil(ceil(g/F)/56)` 跨波累加。
 
-#### 4. SIMD vs SIMT 实测数据对比（`dg07_kloop8_bf16_32x32x32_g112`，`bf16`, `K=8`, `g=112`）
-- **SIMD**：**`6.414 µs`**（预测 `6.207 µs`，`-3.23%`）；
-- **SIMT `F=1 / F=2 / F=4`**：`55.438 µs` / `29.542 µs` / `41.340 µs`（注意 `g=112, F=4` 时 `nPhys = 28` 核虽只有 1 波，但单核工作集膨胀叠加 `F=4` 乘子反而比 `F=2` 慢，模型预测 `43.425 µs` 精准捕捉 `+5.04%`！）；
-- **结论**：`bf16` 与 `fp16` 的选路结论完全一致，中大块 / K-loop 下 **SIMD 快 4.6× ~ 8.6×**。
+#### 4. 端到端 C++ 守护实测对比（`bf16` / `f32` / `int8`）
+- **`bf16`（`dg07_kloop8_bf16_32x32x32_g112`）**：SIMD **`6.414 µs`**（`-3.23%`）vs SIMT `F=1/2/4` `55.44 / 29.54 / 41.34 µs`（SIMD 快 **4.6× ~ 8.6×**）；
+- **`f32`（8 算子 31 合法路，[guard_dot_f32_i8.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/guard_dot/guard_dot_f32_i8.py)）**：
+  - 热态从基线 **0/31（0.0%），MAPE 44.2%** 提升至 **30/31（96.8%）`<10%`，MAPE 3.42%，MedAPE 2.99%**；冷态 **28/31（90.3%）`<10%`，MAPE 4.88%**；
+  - 选路拐点：`16×16×16` 直线下 **SIMT `F=4`（2.77 µs）快 SIMD（4.75 µs）1.71×**；`>=32×32×32` 或 K-loop 下 **SIMD 快 1.4× ~ 5.8×**；
+- **`int8`（8 算子 32 路，[guard_dot_f32_i8.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/guard_dot/guard_dot_f32_i8.py)）**：
+  - 热态从基线 **2/32（6.2%），MAPE 47.4%** 提升至 **24/32（75.0%）`<10%`，MAPE 5.68%，MedAPE 4.06%**；冷态 **MAPE 9.50%**；
+  - 选路拐点：`16×16×32` 直线下 **SIMT `F=4`（3.71 µs）快 SIMD（4.45 µs）1.20×**；`>=32×32×32` 或 K-loop 下 **SIMD 快 1.4× ~ 10.5×**；
+- **16 算子选路 Regret**：热态与冷态均达到 **0.00%（16/16 全部精确命中实测最优路线）**！
 
 ---
 

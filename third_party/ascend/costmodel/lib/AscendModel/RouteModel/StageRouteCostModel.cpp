@@ -4176,6 +4176,9 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
     std::optional<size_t> dotStageIdx;
     int64_t bm = 0, bn = 0, bk = 0;
     int64_t kIters = 1;
+    ContiguousMemoryCostModel::DotInputDtype dotInDtype =
+        ContiguousMemoryCostModel::DotInputDtype::F16;
+    int64_t dotInElemBytes = 2;
     for (size_t idx = 0; idx < costTable.stages.size(); ++idx) {
       const LogicalStageCost &st = costTable.stages[idx];
       if (st.features.hasIndirectMemory || st.features.hasAtomicMemory ||
@@ -4204,9 +4207,19 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
         const int64_t batch = std::get<3>(shapeKey);
         const std::string &lhsTy = std::get<4>(shapeKey);
         const std::string &rhsTy = std::get<5>(shapeKey);
+        const std::string &dotPrec = std::get<7>(shapeKey);
+        const bool isF16Pair = (lhsTy == "f16" || lhsTy == "bf16") &&
+                               (rhsTy == "f16" || rhsTy == "bf16");
+        const bool isF32Pair = (lhsTy == "f32" && rhsTy == "f32");
+        const bool isI8Pair = (lhsTy == "i8" && rhsTy == "i8");
+        const bool isTf32 = (dotPrec == "hf32" || dotPrec == "tf32");
+        const bool dtypeSupported =
+            isF16Pair ||
+            (isF32Pair &&
+             (isTf32 ? cParams.dotLdst.hasF32Tf32 : cParams.dotLdst.hasF32Ieee)) ||
+            (isI8Pair && cParams.dotLdst.hasInt8);
         if (batch != 1 || std::abs(countPerIter - 1.0) > 1.0e-6 || m < 16 ||
-            n < 16 || k < 16 || (lhsTy != "f16" && lhsTy != "bf16") ||
-            (rhsTy != "f16" && rhsTy != "bf16")) {
+            n < 16 || k < 16 || !dtypeSupported) {
           eligible = false;
           break;
         }
@@ -4214,6 +4227,17 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
         bm = m;
         bn = n;
         bk = k;
+        if (isF32Pair) {
+          dotInDtype = isTf32 ? ContiguousMemoryCostModel::DotInputDtype::F32Tf32
+                              : ContiguousMemoryCostModel::DotInputDtype::F32Ieee;
+          dotInElemBytes = 4;
+        } else if (isI8Pair) {
+          dotInDtype = ContiguousMemoryCostModel::DotInputDtype::Int8;
+          dotInElemBytes = 1;
+        } else {
+          dotInDtype = ContiguousMemoryCostModel::DotInputDtype::F16;
+          dotInElemBytes = 2;
+        }
         kIters = st.features.hasLoop ? std::max<int64_t>(1, st.iterationCount)
                                      : 1;
       } else if (st.model != "auto_blockify_loop" && st.features.hasLoop &&
@@ -4309,6 +4333,8 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
               std::getenv("ASCEND_COSTMODEL_CONTIGUOUS_RESIDENCY");
           q.isCold =
               !(resEnv && llvm::StringRef(resEnv).equals_insensitive("hot"));
+          q.inDtype = dotInDtype;
+          q.inElemBytes = dotInElemBytes;
           if (kIters == 1) {
             q.nHoistA = 1;
             q.nHoistB = 1;

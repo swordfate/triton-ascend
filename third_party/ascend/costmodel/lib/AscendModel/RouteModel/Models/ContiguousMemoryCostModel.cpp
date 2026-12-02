@@ -1244,8 +1244,10 @@ ContiguousMemoryParameters::load(llvm::StringRef path) {
   }
   if (const auto *dl = root->getObject("dot_ldst")) {
     result->dotLdst.enabled = dl->getBoolean("enabled").value_or(true);
-    if (const auto *ds = dl->getObject("simd")) {
-      auto &p = result->dotLdst.simd;
+    auto loadDotSimd = [&](const llvm::json::Object *ds,
+                           DotLdstSimdParams &p) {
+      if (!ds)
+        return;
       p.launch1Hot = getNumOr(ds, "launch_1_hot", p.launch1Hot);
       p.launch1Cold = getNumOr(ds, "launch_1_cold", p.launch1Cold);
       p.mcSyncHot = getNumOr(ds, "mc_sync_hot", p.mcSyncHot);
@@ -1268,9 +1270,11 @@ ContiguousMemoryParameters::load(llvm::StringRef path) {
       p.epiBiasColdMult = getNumOr(ds, "epi_bias_cold_mult", p.epiBiasColdMult);
       p.slColdWaveLat = getNumOr(ds, "sl_cold_wave_lat", p.slColdWaveLat);
       p.k1WaveScale = getNumOr(ds, "k1_wave_scale", p.k1WaveScale);
-    }
-    if (const auto *dt = dl->getObject("simt")) {
-      auto &p = result->dotLdst.simt;
+    };
+    auto loadDotSimt = [&](const llvm::json::Object *dt,
+                           DotLdstSimtParams &p) {
+      if (!dt)
+        return;
       p.launchHot = getNumOr(dt, "launch_hot", p.launchHot);
       p.launchCold = getNumOr(dt, "launch_cold", p.launchCold);
       p.mcSync = getNumOr(dt, "mc_sync", p.mcSync);
@@ -1306,6 +1310,36 @@ ContiguousMemoryParameters::load(llvm::StringRef path) {
       p.launchFStep = getNumOr(dt, "launch_f_step", p.launchFStep);
       p.epiKloopF2Mult = getNumOr(dt, "epi_kloop_f2_mult", p.epiKloopF2Mult);
       p.epiKloopF14Mult = getNumOr(dt, "epi_kloop_f14_mult", p.epiKloopF14Mult);
+    };
+    loadDotSimd(dl->getObject("simd"), result->dotLdst.simd);
+    loadDotSimt(dl->getObject("simt"), result->dotLdst.simt);
+    const auto *f32IeeeSimd = dl->getObject("f32_ieee_simd");
+    const auto *f32Tf32Simd = dl->getObject("f32_tf32_simd");
+    const auto *f32Simt = dl->getObject("f32_simt");
+    if (f32IeeeSimd && f32Simt) {
+      result->dotLdst.f32IeeeSimd = result->dotLdst.simd;
+      result->dotLdst.f32Simt = result->dotLdst.simt;
+      loadDotSimd(f32IeeeSimd, result->dotLdst.f32IeeeSimd);
+      loadDotSimt(f32Simt, result->dotLdst.f32Simt);
+      result->dotLdst.hasF32Ieee = true;
+    }
+    if (f32Tf32Simd && f32Simt) {
+      result->dotLdst.f32Tf32Simd = result->dotLdst.simd;
+      if (!result->dotLdst.hasF32Ieee) {
+        result->dotLdst.f32Simt = result->dotLdst.simt;
+        loadDotSimt(f32Simt, result->dotLdst.f32Simt);
+      }
+      loadDotSimd(f32Tf32Simd, result->dotLdst.f32Tf32Simd);
+      result->dotLdst.hasF32Tf32 = true;
+    }
+    const auto *i8Simd = dl->getObject("i8_simd");
+    const auto *i8Simt = dl->getObject("i8_simt");
+    if (i8Simd && i8Simt) {
+      result->dotLdst.int8Simd = result->dotLdst.simd;
+      result->dotLdst.int8Simt = result->dotLdst.simt;
+      loadDotSimd(i8Simd, result->dotLdst.int8Simd);
+      loadDotSimt(i8Simt, result->dotLdst.int8Simt);
+      result->dotLdst.hasInt8 = true;
     }
   }
   result->redFirstWaveRampNs =
@@ -1903,8 +1937,10 @@ double ContiguousMemoryCostModel::evaluateDotLdstKernel(
   const double W = static_cast<double>(std::max<int64_t>(1, q.numWarps));
   const double cold = q.isCold ? 1.0 : 0.0;
   const double flops = 2.0 * BM * BN * BK;
-  const double bA = BM * BK * 2.0;
-  const double bB = BK * BN * 2.0;
+  const double inElemBytes =
+      static_cast<double>(std::max<int64_t>(1, q.inElemBytes));
+  const double bA = BM * BK * inElemBytes;
+  const double bB = BK * BN * inElemBytes;
   const double bOut =
       BM * BN * static_cast<double>(std::max<int64_t>(1, q.outElemBytes));
   const double bBias = q.hasBiasLoad ? q.biasBytes : 0.0;
@@ -1920,7 +1956,16 @@ double ContiguousMemoryCostModel::evaluateDotLdstKernel(
       (1024.0 * 1024.0);
 
   if (mode == StageMode::SIMD) {
-    const auto &p = params.dotLdst.simd;
+    const ContiguousMemoryParameters::DotLdstSimdParams &p =
+        (q.inDtype == DotInputDtype::F32Ieee && params.dotLdst.hasF32Ieee)
+            ? params.dotLdst.f32IeeeSimd
+            : ((q.inDtype == DotInputDtype::F32Tf32 &&
+                params.dotLdst.hasF32Tf32)
+                   ? params.dotLdst.f32Tf32Simd
+                   : ((q.inDtype == DotInputDtype::Int8 &&
+                       params.dotLdst.hasInt8)
+                          ? params.dotLdst.int8Simd
+                          : params.dotLdst.simd));
     const double mcFrac = (g <= 1.0) ? 0.0 : std::min(1.0, (g - 1.0) / 27.0);
     const double waves56 = std::max(1.0, std::ceil(g / 56.0));
     const double coreLoadScale = (g <= 1.0) ? 0.0 : std::min(1.0, g / 56.0);
@@ -1997,7 +2042,15 @@ double ContiguousMemoryCostModel::evaluateDotLdstKernel(
   }
 
   // ---- SIMT (AIV Vector Cores, F=1/2/4, W=4/8/16) ----
-  const auto &p = params.dotLdst.simt;
+  const bool isF32OrInt8 = (q.inDtype != DotInputDtype::F16);
+  const ContiguousMemoryParameters::DotLdstSimtParams &p =
+      ((q.inDtype == DotInputDtype::F32Ieee ||
+        q.inDtype == DotInputDtype::F32Tf32) &&
+       (params.dotLdst.hasF32Ieee || params.dotLdst.hasF32Tf32))
+          ? params.dotLdst.f32Simt
+          : ((q.inDtype == DotInputDtype::Int8 && params.dotLdst.hasInt8)
+                 ? params.dotLdst.int8Simt
+                 : params.dotLdst.simt);
   const double nPhysProgs = std::ceil(g / F);
   const double waves = std::max(1.0, std::ceil(nPhysProgs / 56.0));
   const double cAct = std::min(56.0, nPhysProgs);
@@ -2013,7 +2066,9 @@ double ContiguousMemoryCostModel::evaluateDotLdstKernel(
                          mcFrac * p.mcSync + p.launchFStep * log2F;
 
   double tFmaF1 = 0.0;
-  if (flops <= 8192.0) {
+  const bool useSmallFma =
+      isF32OrInt8 ? (BM <= 16.0 && BK <= 16.0) : (flops <= 8192.0);
+  if (useSmallFma) {
     tFmaF1 = p.fmaC0 + flops * p.fmaPerFlop16;
   } else {
     const double aspect = std::max(0.0, BN / BM - 1.0);
@@ -2111,16 +2166,26 @@ double ContiguousMemoryCostModel::evaluateDotLdstKernel(
                         (1.0 + 0.18 * log2F) * overF4 *
                         (1.0 + 0.20 * cold * coldMcRamp);
   const double wsKb = F * (bA + bB + bOut) / 1024.0;
-  const double spillExcess = std::max(0.0, wsKb - 56.0);
+  const double spillThreshKb = isF32OrInt8 ? 64.0 : 56.0;
+  const double spillExcess = std::max(0.0, wsKb - spillThreshKb);
   const double spillMcFrac = std::min(1.0, std::max(0.0, (cAct - 14.0) / 42.0));
   const double spillRate =
       p.spillG1Slope * (1.0 - spillMcFrac) + p.spillMcSlope * spillMcFrac;
-  double tSpill = spillRate * spillExcess * (1.0 + 0.55 * (nStores - 1.0)) *
-                  (1.0 + 0.12 * cold);
-  if (q.isEpilogue && !q.hasBiasLoad)
-    tSpill *= 0.25;
-  else if (q.isEpilogue && q.hasBiasLoad)
-    tSpill *= 0.50;
+  double tSpill = 0.0;
+  if (isF32OrInt8) {
+    tSpill = spillRate * spillExcess * (1.0 + 0.12 * cold);
+    if (q.isEpilogue && !q.hasBiasLoad)
+      tSpill = 0.0;
+    else if (q.isEpilogue && q.hasBiasLoad)
+      tSpill *= 0.15;
+  } else {
+    tSpill = spillRate * spillExcess * (1.0 + 0.55 * (nStores - 1.0)) *
+             (1.0 + 0.12 * cold);
+    if (q.isEpilogue && !q.hasBiasLoad)
+      tSpill *= 0.25;
+    else if (q.isEpilogue && q.hasBiasLoad)
+      tSpill *= 0.50;
+  }
 
   const double storeMult = 1.0 + 0.15 * std::max(0.0, nStores - 1.0);
   double tD23Wave = storeMult * tStOne + tSpill;

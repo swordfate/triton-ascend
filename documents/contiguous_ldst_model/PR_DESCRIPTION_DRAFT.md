@@ -19,10 +19,10 @@
 
 ### 1.2 本 PR 替换与扩展了什么
 
-本 PR 用一套**统一、按物理机制分层的紧凑连续访存模型**替换了基线 P1–P12 连续访存逻辑，并补齐了 **`tl.dot` 关联连续访存（D1/D2/D3）模型**（纯向量连续访存 **164 参数**，较中间查表版 654 参数缩减 **74.9%**，全程无分数次幂/开立方根；Dot 关联连续访存 **55 参数** = 21 SIMD + 34 SIMT），同时 **100% 保留** `StridedShort`、`StridedWide`、`IndirectGather`、`Atomic`、`PrefixScan`、`Sort` 以及 `grid-stride dot` / `gather_dot` / `fze_default` 等既有特化模块：
+本 PR 用一套**统一、按物理机制分层的紧凑连续访存模型**替换了基线 P1–P12 连续访存逻辑，并补齐了 **`tl.dot` 关联连续访存（D1/D2/D3，全支持 `fp16 / bf16 / f32(ieee & tf32) / int8`）模型**（纯向量连续访存 **164 参数**，较中间查表版 654 参数缩减 **74.9%**，全程无分数次幂/开立方根；Dot 关联连续访存共用同一套物理方程：`fp16/bf16` 55 参 + `f32(ieee/tf32)` 76 参 + `int8` 55 参），同时 **100% 保留** `StridedShort`、`StridedWide`、`IndirectGather`、`Atomic`、`PrefixScan`、`Sort` 以及 `grid-stride dot` / `gather_dot` / `fze_default` 等既有特化模块：
 
 - **纯向量连续访存覆盖**：`{SIMD, SIMT} × {load, store, 混合读写} × {直线, 循环} × {cold, hot} × {无 mask, 静态部分 mask, 动态全 true / 部分 mask} × {1D flat c1, 2D runtime-stride c2} × {fp32, fp16, bf16, int8, int64} × {F=1, 2, 4, 8} × {grid=1..448}`；
-- **Dot 关联连续访存覆盖**：`{SIMD (AIC+Fixpipe+AIV), SIMT (AIV F=1/2/4, W=4/8/16)} × {D1: GM→L1→L0→dot (直线/K-loop, fresh_ab/hoist_b/hoist_ab), D2: dot→GM (f32/dual-store/f16-cast/F=4 spill), D3: dot→UB→vector→GM epilogue (muladd/relu/bias+relu/K-loop+bias+relu)} × {fp16, bf16} × {cold, hot} × {grid=1..448}`；
+- **Dot 关联连续访存覆盖**：`{SIMD (AIC+Fixpipe+AIV), SIMT (AIV F=1/2/4, W=4/8/16)} × {D1: GM→L1→L0→dot (直线/K-loop, fresh_ab/hoist_b/hoist_ab), D2: dot→GM (f32/i32/dual-store/f16-cast/F=4 spill), D3: dot→UB→vector→GM epilogue (muladd/relu/bias+relu/i32→f32 dequant+bias+relu/K-loop+bias+relu)} × {fp16, bf16, f32(ieee/tf32), int8} × {cold, hot} × {grid=1..448}`；
 - **代码落点**：
   - 新增统一模型与独立参数表：`ContiguousMemoryCostModel.{h,cpp}`、`profiles/contiguous_memory/ascend_950pr_v1.json`（由 `ascend_950pr_simd_simt_v1.json` 通过可选字段 `contiguous_memory_profile` 引用，向后兼容旧 profile）；
   - TTIR 事实补全：`StagePartitioner.cpp` 与 `StageRouteCostModel.h` 新增 `basePointerId`、`hasMaskOther`、`isDynamicMask`、`isRuntimeRowContiguous()`，以及 Dot 路径追踪字段 `feedsDotOperand` / `dotOperandIndex` / `dotStoreKind`（支持穿透 `scf.for` yield 准确区分直写 `Direct`、纯类型转换 `CastOnly` 与向量后处理 `Epilogue`）；
@@ -39,8 +39,8 @@
 | 采集环境 | `ascend-950pr-63` 卡 1（全程 0% 外部占用，每轮前后跑金丝雀探针 36/36 `OK`） |
 | 计时口径 | SIMD 用双 `tl.debug_barrier()` + `SYS_CNT`；SIMT 用核内 `CLOCK64` ÷ 当次 `g=1` 实测频率；取每程序窗口 `ppmax_ns`；生产态 UB 双缓冲阈值另以 NPU Profiler（`AutoBlockify=True`）核对 |
 | 测量重复性 | 正式标定 3 遍全量测量（第 1 遍剔除编译抖动，取稳态遍）；循环 Suite C 重复性 99.88% (<10%)，Suite D 99.5% (<10%) |
-| 标定规模 | 共 **9,490 条** 硬件实测：纯向量连续访存 **7,692 条**（F=1 六大套件 5,277 + 超级块 SB01/SB02 2,250 + Suite E 99 + Suite F 66）+ **Dot 关联连续访存 1,798 条**（NPU Profiler 精确批次采集：D1 756 + D2/D3 776 + D4 266，`0` 噪声剔除） |
-| 参数化策略 | 不采用高维死表，将 `W`、`I = bytes/(128·W)`、寄存器/共享内存溢出量、HBM/L2 带宽天花板、AIC/AIV 流水重叠显式解析化（纯向量端全部采用线性/对数/分段 + 标准 `max()` 屋顶线，零 `cbrt` / 分数次幂）：纯向量 **164 参数** + Dot 关联 **55 参数**（21 SIMD + 34 SIMT） |
+| 标定规模 | 共 **11,738 条** 硬件实测：纯向量连续访存 **7,692 条**（F=1 六大套件 5,277 + 超级块 SB01/SB02 2,250 + Suite E 99 + Suite F 66）+ **Dot 关联连续访存 4,046 条**（NPU Profiler 精确批次采集：`fp16/bf16` 1,798 条 + `f32(ieee/tf32)` 1,456 条 + `int8` 792 条） |
+| 参数化策略 | 不采用高维死表，将 `W`、`I = bytes/(128·W)`、寄存器/共享内存溢出量、HBM/L2 带宽天花板、AIC/AIV 流水重叠显式解析化（纯向量端全部采用线性/对数/分段 + 标准 `max()` 屋顶线，零 `cbrt` / 分数次幂）：纯向量 **164 参数** + Dot 关联复用同一方程（`fp16/bf16` 55 参、`f32` 76 参含共用 SIMT、`int8` 55 参） |
 
 测试覆盖范围：
 
@@ -107,7 +107,7 @@ T_sb_straight= T_core(R_eff, bytes_core, grid_phys) * (1 + 0.18 * log2(F))
 | 13 | **D1: `GM→L2→L1→L0→dot`**（直线 & K-loop，`hoist_ab / hoist_b / fresh_ab`） | **SIMD**：AIC 核组同步（`g>=28` 约 `+3.39 µs`）+ 逐 K 轮 `max(T_mac, lat_l1 + B_ld/bw_l1)`（热 118 B/ns ≈ 6.6 TB/s L2，冷 30 B/ns ≈ 1.7 TB/s HBM）；<br>**SIMT**：波次 `ceil(ceil(g/F)/56)` ×（FMA 吞吐 + 连续 `A` 隐藏加载 + 非对称 `B[K,N]` 按 K 行跨步加载与共享内存转置 `BK·per_krow(BN)`，`F>4` 按 `F/4` 线性外推） | 756 | 热 **5.10% / 4.20%**<br>冷 **7.55% / 4.96%** | 热 **5.31% / 4.51%**<br>冷 **7.60% / 5.90%** | **`16×16×16` 直线小块（`g=224`）：SIMT `F=4` 快 SIMD 1.54×**（3.05 vs 4.69 µs，免 AIC 多核启动）；<br>**`>=32×32×32` 或 K-loop（`K>=4`）：SIMD 快 SIMT 1.5×~15×**（Cube 算力 + MTE2 流水压倒性优势） |
 | 14 | **D2: `dot → GM` 直写**（单写 `f32` / 双写 `st2_f32` / `f16` 转换写 / SIMT `F=4` 溢出） | **SIMD**：Fixpipe `L0C→GM` 每波 `127 ns + B_out/350`，`f32→f16` cast 一次性叠加 CV 转换 `197 ns`；<br>**SIMT**：`fma_to_row_major→GM`（`B_out/21`），双写复用布局转换仅增 `+15%`；当单核工作集 `F·(b_A+b_B+b_out) > 56 KB` 时触发共享内存/UB 溢出断崖（`64×64×32 f32 F=4` = 96 KB 激增至 35.4 µs，而 `f16out` = 64 KB 仅 20.7 µs） | 360 | 热 **5.31% / 3.73%**<br>冷 **7.90% / 6.00%** | 热 **4.61% / 4.08%**<br>冷 **7.36% / 5.04%** | `32×32+` 写出 **SIMD Fixpipe 快 1.5×~7×**；`64×64 f32 F=4` 下 SIMT 触发 56KB 溢出比 `F=2` 更慢（35.4 vs 24.3 µs），模型准确捕捉该反拐点 |
 | 15 | **D3: `dot → UB → vector → GM` Epilogue**（`muladd / relu / bias+relu / kloop+bias+relu`） | **SIMD**：Fixpipe 基础上叠加 CV 交接 `min(1, B_out/4096)·119 ns + B_out/500` 及按字节缩放的 AIV bias 读（热 95 / 冷 26 B/ns）；<br>**SIMT**：无 CV 交接！寄存器融合 epilogue 反而免除独立临时重排（`epi_hot_credit = 105 ns`），仅按字节叠加 bias 读；大 tile K-loop+epilogue 在 `F=2` 触发 8-warp 寄存器档位跳变（`×1.13`）而 `F=1/4` 略降（`×0.94`） | 416 | 热 **6.78% / 4.51%**<br>冷 **8.36% / 6.35%** | 热 **5.21% / 4.22%**<br>冷 **7.84% / 5.65%** | **`16×16×16` bias+ReLU（`g=224`）：SIMT `F=4` 快 SIMD 1.84×**（2.60 vs 4.80 µs，零 CV 交接）；<br>**`32×32+` 或 K-loop+epilogue：SIMD 快 SIMT 1.4×~6.7×**（`dg10`：7.59 vs 20.6~50.7 µs） |
-| 16 | **D4: 泛化验证**（`bf16` vs `fp16` / `grid=1..448` / `W=4..16`） | 实测证实 `bf16` 与 `fp16` 在 SIMD/SIMT 下耗时比 `0.99~1.02`（共用同一套公式）；`W` 按 `1/(1 + 0.10·log2(W/4))` 平滑缩放 | 266 | `bf16` 热 **2.59% / 2.11%**<br>全集 **6.99% / 4.87%** | `bf16` 热 **4.51% / 3.02%**<br>全集 **6.80% / 5.00%** | `bf16` 与 `fp16` 选路结论完全一致 |
+| 16 | **D4: 多数据类型与泛化**（`bf16` / `f32(ieee & tf32)` / `int8` / `grid=1..448` / `W=4..16`） | `bf16` 与 `fp16` 比值 `0.99~1.02` 零参共用；`f32` 实测 SIMT 侧 `ieee == tf32`（中位比 `1.000`）共用 1 套 SIMT 参数、SIMD 区分 `ieee/tf32`（Cube `mac_sqrt_flop` 0.791 vs 0.168）；`int8` 与 `f32` 共用 `BM<=16&&BK<=16` 小块 FMA 与 `64 KB` 溢出门槛；`W` 按 `1/(1 + g·log2(W/4))` 缩放 | 2,514 | `bf16` 热 **2.59%**<br>`f32_ieee` **6.61%** / `tf32` **6.80%**<br>`int8` **8.01%** | `bf16` 热 **4.51%**<br>`f32` 共用 **8.15%**<br>`int8` **7.76%** | `16×16` 直线下全类型均 **SIMT `F=4` 快 1.2×~1.8×**；`>=32×32` 或 K-loop 下均 **SIMD 快 1.4×~15×** |
 
 ### 2.3 适用条件（不满足则不认领，零干扰非连续模块）
 
@@ -117,7 +117,7 @@ T_sb_straight= T_core(R_eff, bytes_core, grid_phys) * (1 + 0.18 * log2(F))
   - 排除已被 `irregularMaskedTileFloor` 接管的 rank≥2 不规则掩码 Stage。
 - **Dot 连续访存整核准入（`StageRouteCostModel.cpp::applyRuntimeSchedule`）**：
   - 仅在 `AllSIMD` / `AllSIMT` 路线且未被 `whole_simd_completion` / `whole_simt_completion`（如 `fze_default`）接管时启用；
-  - 要求整核仅含 1 个 `f16/bf16` 静态单 batch `tt.dot`（直线或确定 trip-count 的 K-loop），无 `IndirectMemory`（保护 `gather_dot_*`）、无 `GridStrideLoop`（保护 `grid_stride_dot_*`）、无 `Atomic`/`Reduction`/`PrefixScan`/分支，且全部 load/store 为无 mask 连续访存；
+  - 要求整核仅含 1 个 `f16 / bf16 / f32(ieee & tf32) / i8` 静态单 batch `tt.dot`（直线或确定 trip-count 的 K-loop），无 `IndirectMemory`（保护 `gather_dot_*`）、无 `GridStrideLoop`（保护 `grid_stride_dot_*`）、无 `Atomic`/`Reduction`/`PrefixScan`/分支，且全部 load/store 为无 mask 连续访存；
   - 保留 `g=1, K=1, flops<=16384` 的单核直写极小点乘（如 100-case `pytest_dot_bf16_16x32x16`）沿用既有 `TinyCubeRoofline` 微基准标定（`+0.1%` 误差）。
 - **Access 级准入（`ContiguousMemoryCostModel::isAccessEligible`）**：
   - 仅认领 `isFlatContiguous()`（`c1`）或 `isRuntimeRowContiguous()`（`c2`）；
@@ -318,10 +318,23 @@ T_sb_straight= T_core(R_eff, bytes_core, grid_phys) * (1 + 0.18 * log2(F))
 | `dg12_sl_64x64x32_f32out_g224` | D1+D2 | simt_f2 | 24.281 | 40.984 (+68.8%) | 22.160 | **-8.74%** | 是 |
 | `dg12_sl_64x64x32_f32out_g224` | D1+D2 | simt_f4 | 35.392 | 39.074 (+10.4%) | 36.574 | **+3.34%** | 是 |
 
+#### 3.3.1 FP32 (`ieee` / `tf32`) 与 INT8 Dot 连续访存守护验证（16 算子 × 4 路，63 合法路）
+
+新增独立 `f32`/`int8` Dot 守护集 [guard_dot_f32_i8.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/guard_dot/guard_dot_f32_i8.py)（16 个均通过 PyTorch 数值校验的算子：8 例 `f32` 覆盖 `ieee`/`tf32` 的直线、`K=4/6/8`、`hoist_b`、双写与 `bias+ReLU`；8 例 `int8` 覆盖 `i8×i8→i32` 直线、`K=4/6/8`、`hoist_b`、双写与反量化 `i32→f32+bias+ReLU`；其中 `df03_f32_tf32_sl_64x64x32_g224 simt_f4` 工作集 128KB 被合法性剪枝，其余 63 合法路端到端 C++ 评测结果存档于 `guard_dot/runs/f32_i8_after/`）：
+
+| 评测模式与分组 | 标定前 PASS `<10%` | 标定前 MAPE / MedAPE | **标定后 PASS `<10%`** | **标定后 MAPE / MedAPE** | 16 算子选路 Regret |
+|---|---:|---:|---:|---:|---:|
+| **热态全部（63 合法路）** | 2 / 63 (3.2%) | 45.85% / 37.86% | **54 / 63 (85.7%)** | **4.57% / 3.53%** | **0.00% (16/16 全对)** |
+| — 热态 FP32（31 合法路） | 0 / 31 (0.0%) | 44.22% / 40.99% | **30 / 31 (96.8%)** | **3.42% / 2.99%** | **0.00% (8/8 全对)** |
+| — 热态 INT8（32 路） | 2 / 32 (6.2%) | 47.44% / 35.23% | **24 / 32 (75.0%)** | **5.68% / 4.06%** | **0.00% (8/8 全对)** |
+| **冷态全部（63 合法路）** | 11 / 63 (17.5%) | 26.24% / 24.75% | **48 / 63 (76.2%)** | **7.22% / 5.15%** | **0.00% (16/16 全对)** |
+| — 冷态 FP32（31 合法路） | 5 / 31 (16.1%) | 24.04% / 25.73% | **28 / 31 (90.3%)** | **4.88% / 3.16%** | **0.00% (8/8 全对)** |
+| — 冷态 INT8（32 路） | 6 / 32 (18.8%) | 28.37% / 22.58% | **20 / 32 (62.5%)** | **9.50% / 6.94%** | **0.00% (8/8 全对)** |
+
 ---
 
 ## 四、遗留问题与已知边界
 
 1. **编译期冷/热态不可静态预知外部复用**：本模型对“单次 kernel 内部的无递进循环复用（工作集 `<=64 MiB`）”可自动判热，但无法静态预知外部 Python 是否反复对同一小张量连续 launch（如 100-case 压测与 `g30`/`sb08` 热态守护）。默认 `auto` 按真实线上首次冷态估价，同时提供 `ASCEND_COSTMODEL_CONTIGUOUS_RESIDENCY=auto|cold|hot` 开关供热态基准显式切换。
-2. **Dot 模型准入边界**：当前 Dot 连续访存模型覆盖无 mask 连续单 `f16/bf16` `tt.dot`（直线与确定 trip-count K-loop，含 D1/D2/D3）；带掩码（boundary check）、`f32` TF32 点乘、多层嵌套循环（如 `grid_stride_dot`）、间接访存（`gather_dot`）以及 `g=1, K=1` 极小单核点乘继续沿用既有专用模型，确保零冲突。
+2. **Dot 模型准入边界**：当前 Dot 连续访存模型已覆盖 Triton-Ascend 全部常用连续单 `f16 / bf16 / f32(ieee & tf32) / int8` `tt.dot`（直线与确定 trip-count K-loop，含 D1/D2/D3）；`int64` 不被 Triton `tl.dot` 语言规范支持；带掩码（boundary check）、多层嵌套循环（如 `grid_stride_dot`）、间接访存（`gather_dot`）以及 `g=1, K=1` 极小单核点乘继续沿用既有专用模型，确保零冲突。
 3. **已知弱点边界**：180 路冷态向量守护中 5 路超过 25%（`g26_loop_dyn_mask_50` SIMT `W=16` 因动态 50% 掩码实际活跃率无法静态确知、`g14_copy_2d_c2_16k_g56` SIMT 在移除静态 flat 访问的 2D 惩罚后偏低、`e07` 多流动态 mask 及 `g27` 4 流边界），52 例冷态算子自动选路平均 Regret 仅 **0.64%**（49/52 精确命中最优）；48 路 Dot 守护冷态下 `dg01 simt_f1`（`-22.3%`）与 `dg07 simd`（`-18.9%`）偏小系小工作集（0.22 MB）L2 预取与纯冷环缓冲差异所致，不影响 12/12 选路（Regret **0.00%**）。
