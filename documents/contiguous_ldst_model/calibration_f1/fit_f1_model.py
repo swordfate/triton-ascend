@@ -213,7 +213,7 @@ class ContigF1CostModel:
                         rate = sd[4]
                 b_term = max(1.0, base)
                 r_term = max(0.1, rate) * w * iv
-                val = (b_term ** 3 + r_term ** 3) ** (1.0 / 3.0)
+                val = max(b_term, r_term)
             else:
                 lw, li = math.log2(w), math.log2(iv)
                 wi_lo = w * min(iv, 2.0)
@@ -655,8 +655,7 @@ class ContigF1CostModel:
                     w_scale = (1.0 - l2_frac) + l2_frac * (bw / l2_bw)
                     eff_tot_b = read_bytes_per_core + write_bytes_per_core * w_scale
             t_bw = (ga * eff_tot_b) / bw
-            p_exp = rf["smooth_p"]
-            return (t_local ** p_exp + t_bw ** p_exp) ** (1.0 / p_exp)
+            return max(t_local, t_bw)
 
         t_wave_window = _one_wave(g_act)
         if grid <= 56:
@@ -1618,10 +1617,10 @@ def compress_to_w_factored(table_params):
         cd = _solve_wls(Xd, yd, wd)
         ld_param[f"dyn_delta_{res}"] = [round(v, 4) for v in cd]
 
-    # 3. SIMT single_param: store_sus (W*I 屋顶线公式)
+    # 3. SIMT single_param: store_sus (W*I 硬屋顶线 max 公式，无开根号)
     def _eval_sus_n(p, w, iv):
         rate = p[1] if iv <= 2 else (p[1] + (p[2] - p[1]) * min(1.0, (iv - 2.0) / 2.0))
-        return (p[0] ** 3 + (rate * w * iv) ** 3) ** (1.0 / 3.0)
+        return max(p[0], rate * w * iv)
 
     def _eval_sus_d(p, w, iv):
         base = p[0] + p[1] * max(0.0, iv - 1.0)
@@ -1633,7 +1632,7 @@ def compress_to_w_factored(table_params):
             rate = p[3] + (p[4] - p[3]) * ((iv - 2.0) / 2.0)
         else:
             rate = p[4]
-        return (base ** 3 + (rate * w * iv) ** 3) ** (1.0 / 3.0)
+        return max(base, rate * w * iv)
 
     pts_sn = [(w, iv, simt_t["single"]["store_sus"][res]["none"][str(w)][str(iv)])
               for res in ("cold", "hot") for w in ws for iv in is_list]

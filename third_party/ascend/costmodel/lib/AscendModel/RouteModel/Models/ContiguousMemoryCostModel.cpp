@@ -432,7 +432,7 @@ static double simtSingle(const ContiguousMemoryParameters &p, SimtOpKind kind,
       }
       const double bTerm = std::max(1.0, base);
       const double rTerm = std::max(0.1, rate) * wClamped * iClamped;
-      val = std::cbrt(bTerm * bTerm * bTerm + rTerm * rTerm * rTerm);
+      val = std::max(bTerm, rTerm);
     } else {
       const double lw = std::log2(wClamped);
       const double li = std::log2(iClamped);
@@ -859,10 +859,7 @@ static double oneWaveRoofline(const ContiguousMemoryParameters &p,
     }
   }
   const double tBw = (static_cast<double>(ga) * effTotB) / std::max(1.0, bw);
-  const double pExp = rf.smoothP;
-  return std::pow(std::pow(std::max(0.0, tLocal), pExp) +
-                      std::pow(std::max(0.0, tBw), pExp),
-                  1.0 / pExp);
+  return std::max(std::max(0.0, tLocal), std::max(0.0, tBw));
 }
 
 static double sbLoopMult(const ContiguousMemoryParameters &p, int64_t factor,
