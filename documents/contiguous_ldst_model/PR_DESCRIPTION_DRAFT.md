@@ -122,9 +122,8 @@ T_sb_straight= T_core(R_eff, bytes_core, grid_phys) * (1 + 0.18 * log2(F))
 - **Access 级准入（`ContiguousMemoryCostModel::isAccessEligible`）**：
   - 仅认领 `isFlatContiguous()`（`c1`）或 `isRuntimeRowContiguous()`（`c2`）；
   - 排除 `addressDependsOnLoadedIndex`（间接 gather/scatter）、非线性地址计算、控制流地址选择、`fromDotAccumulator` 及专用 FP16 2D masked RMW 残差路径。
-- **L2 冷/热驻留判定（`inferIsCold`）**：
-  - 默认 `auto`：仅凭静态 TTIR 结构，若为循环内无指针递进复用且工作集 `<=64 MiB` 判 `hot`，其余按真实线上首次执行判 `cold`；
-  - 支持环境变量 `ASCEND_COSTMODEL_CONTIGUOUS_RESIDENCY=auto|cold|hot` 显式覆写（用于微基准热态压测与冷态线上场景对照，无需修改任何测试源码）。
+- **L2 冷/热驻留判定（`inferIsCold`，零新增环境变量）**：
+  - 与上游 `ascend_950pr_simd_simt_v1.json` 的 `resident_direct_memory.maximum_total_bytes = 64 MiB` 完全统一：`workingSetBytes <= 64 MiB` 自动走 L2 热态（`hot`），`workingSetBytes > 64 MiB` 自动走片外 HBM 冷态（`cold`）；不引入任何新环境变量。
 
 ---
 
@@ -132,9 +131,9 @@ T_sb_straight= T_core(R_eff, bytes_core, grid_phys) * (1 + 0.18 * log2(F))
 
 ### 3.1 100-case 综合回归集对比（零破坏性验证）
 
-在 `ascend-950pr-63` 上对全量 100-case 回归集（`generalization_matrix_v140_all_100.json`）分别验证默认 `auto`（冷态）与 `hot`（匹配 100-case 同张量重复执行测时的 L2 热态）两种模式，并与基线 `4902ae4a1` 逐例对比：
+在 `ascend-950pr-63` 上对全量 100-case 回归集（`generalization_matrix_v140_all_100.json`）在**零新增环境变量默认模式**（`workingSetBytes <= 64 MiB` 判热、`> 64 MiB` 判冷）下验证，并与基线 `4902ae4a1` 逐例对比（下表同时保留移除环境变量前全冷态对照列作物理参考）：
 
-| 指标 | 基线 `4902` | 本 PR（`hot` 模式，匹配 100-case 测时口径） | 本 PR（默认 `auto` 冷态模式） | 说明 |
+| 指标 | 基线 `4902` | **本 PR（默认零环境变量，`<=64 MiB` L2 驻留）** | 参考：强行全冷态对照 | 说明 |
 |---|---:|---:|---:|---|
 | 逐位未变动 case 数 | 基准 | **67 / 100** | **67 / 100** | 全部非连续/Dot/Strided/Atomic/Scan 零变动 |
 | 新连续模型接管 case 数 | 0 | **33 / 100** | **33 / 100** | 仅接管纯连续或含连续访存的 Stage |
@@ -335,6 +334,6 @@ T_sb_straight= T_core(R_eff, bytes_core, grid_phys) * (1 + 0.18 * log2(F))
 
 ## 四、遗留问题与已知边界
 
-1. **编译期冷/热态不可静态预知外部复用**：本模型对“单次 kernel 内部的无递进循环复用（工作集 `<=64 MiB`）”可自动判热，但无法静态预知外部 Python 是否反复对同一小张量连续 launch（如 100-case 压测与 `g30`/`sb08` 热态守护）。默认 `auto` 按真实线上首次冷态估价，同时提供 `ASCEND_COSTMODEL_CONTIGUOUS_RESIDENCY=auto|cold|hot` 开关供热态基准显式切换。
+1. **单算子静态 L2 驻留判定的物理边界**：本模型已彻底移除自定义环境变量，统一采用与上游 `resident_direct_memory` 一致的 `workingSetBytes <= 64 MiB` 判热、`> 64 MiB` 判冷策略（零配置直过 100-case 81/100，且 54 例向量守护选路 Regret 仅 **0.60%**、`51/54` 精确命中最优）。在真实多算子图执行中，若某 `<= 64 MiB` 小算子消费的是早已被前序大算子挤出 L2 的冷参数，静态单算子 IR 无法预知跨算子缓存状态（但对选路决策影响极小）；对 `> 64 MiB` 大张量则 100% 自动切入冷 HBM 模型。
 2. **Dot 模型准入边界**：当前 Dot 连续访存模型已覆盖 Triton-Ascend 全部常用连续单 `f16 / bf16 / f32(ieee & tf32) / int8` `tt.dot`（直线与确定 trip-count K-loop，含 D1/D2/D3）；`int64` 不被 Triton `tl.dot` 语言规范支持；带掩码（boundary check）、多层嵌套循环（如 `grid_stride_dot`）、间接访存（`gather_dot`）以及 `g=1, K=1` 极小单核点乘继续沿用既有专用模型，确保零冲突。
 3. **已知弱点边界**：180 路冷态向量守护中 5 路超过 25%（`g26_loop_dyn_mask_50` SIMT `W=16` 因动态 50% 掩码实际活跃率无法静态确知、`g14_copy_2d_c2_16k_g56` SIMT 在移除静态 flat 访问的 2D 惩罚后偏低、`e07` 多流动态 mask 及 `g27` 4 流边界），52 例冷态算子自动选路平均 Regret 仅 **0.64%**（49/52 精确命中最优）；48 路 Dot 守护冷态下 `dg01 simt_f1`（`-22.3%`）与 `dg07 simd`（`-18.9%`）偏小系小工作集（0.22 MB）L2 预取与纯冷环缓冲差异所致，不影响 12/12 选路（Regret **0.00%**）。

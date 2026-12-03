@@ -3864,6 +3864,7 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
 
     int64_t contigRuns = 0;
     double contigTotalCycles = 0.0;
+    bool anyColdRun = false;
 
     // 1) Looped contiguous stages: exact wave-by-wave (fullWaves + tailWave)
     //    HBM roofline and kernel-wide L2 residency.
@@ -3887,6 +3888,7 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
       const bool isCold = ContiguousMemoryCostModel::inferIsCold(
           kernelWsInt, /*isLoop=*/true, st.iterationCount,
           st.features.hasPointerInduction);
+      anyColdRun = anyColdRun || isCold;
       auto eval = ContiguousMemoryCostModel::evaluateStageOps(
           cParams, impl.mode, sel->contiguousOps, gLogical, pCores, baseWarps,
           stFactor, st.iterationCount, /*isLoop=*/true,
@@ -4029,6 +4031,7 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
               : ContiguousMemoryCostModel::inferIsCold(
                     kernelWsInt, evalIsLoop, evalIters,
                     /*hasPointerInduction=*/true);
+      anyColdRun = anyColdRun || isCold;
 
       auto eval = ContiguousMemoryCostModel::evaluateStageOps(
           cParams, impl.mode, runOps, evalPrograms, pCores, baseWarps, stFactor,
@@ -4157,6 +4160,7 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
                       {"contiguous_memory_v2_owns_boundary",
                        !hasSpecializedNonContigStage &&
                            !hasUnclaimedGlobalMemoryStage},
+                      {"contiguous_memory_v2_is_cold", anyColdRun},
                       {"contiguous_memory_v2_runs", contigRuns},
                       {"contiguous_memory_v2_total_system_cycles",
                        contigTotalCycles}});
@@ -4329,10 +4333,6 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
                                    ? std::max<int64_t>(1, plan.routeSuperblockFactor)
                                    : 1;
           q.numWarps = std::max<int64_t>(1, costTable.baseSimtWarpCount);
-          const char *resEnv =
-              std::getenv("ASCEND_COSTMODEL_CONTIGUOUS_RESIDENCY");
-          q.isCold =
-              !(resEnv && llvm::StringRef(resEnv).equals_insensitive("hot"));
           q.inDtype = dotInDtype;
           q.inElemBytes = dotInElemBytes;
           if (kIters == 1) {
@@ -4352,6 +4352,18 @@ static bool applyRuntimeSchedule(StageRoutePlan &plan,
           q.isEpilogue = isEpilogue;
           q.hasBiasLoad = hasBiasLoad;
           q.biasBytes = biasBytes;
+          const int64_t dotWsBytes = static_cast<int64_t>(std::min(
+              1e15,
+              static_cast<double>(gLogical) *
+                  (static_cast<double>(q.nHoistA + q.nLoopA * kIters) * bm *
+                       bk * dotInElemBytes +
+                   static_cast<double>(q.nHoistB + q.nLoopB * kIters) * bk *
+                       bn * dotInElemBytes +
+                   static_cast<double>(nStores) * bm * bn * outElemBytes +
+                   (hasBiasLoad ? static_cast<double>(biasBytes) : 0.0))));
+          q.isCold = ContiguousMemoryCostModel::inferIsCold(
+              dotWsBytes, /*isLoop=*/(kIters > 1), kIters,
+              /*hasPointerInduction=*/(kIters > 1));
 
           const StageMode mode =
               (plan.candidate == StageKernelRouteKind::AllSIMD)

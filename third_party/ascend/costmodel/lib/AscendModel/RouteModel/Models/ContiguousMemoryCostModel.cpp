@@ -1460,20 +1460,14 @@ ContiguousMemoryCostModel::describeOp(const StageMemoryAccess &access) {
 }
 
 bool ContiguousMemoryCostModel::inferIsCold(int64_t workingSetBytes,
-                                            bool isLoop, int64_t iterations,
-                                            bool hasPointerInduction) {
-  if (const char *env = std::getenv("ASCEND_COSTMODEL_CONTIGUOUS_RESIDENCY")) {
-    llvm::StringRef mode(env);
-    if (mode.equals_insensitive("hot"))
-      return false;
-    if (mode.equals_insensitive("cold"))
-      return true;
-  }
-  constexpr int64_t kL2ReuseLimitBytes = 64LL * 1024 * 1024;
-  if (isLoop && iterations > 1 && !hasPointerInduction &&
-      workingSetBytes <= kL2ReuseLimitBytes)
-    return false;
-  return true;
+                                            bool /*isLoop*/,
+                                            int64_t /*iterations*/,
+                                            bool /*hasPointerInduction*/) {
+  // Align with upstream resident_direct_memory threshold (64 MiB):
+  // working sets <= 64 MiB stay resident in Ascend 950PR's ~128 MiB L2 cache
+  // (hot), while working sets > 64 MiB evict and stream from HBM (cold).
+  constexpr int64_t kL2ResidentLimitBytes = 64LL * 1024 * 1024;
+  return workingSetBytes > kL2ResidentLimitBytes;
 }
 
 ContiguousMemoryCostModel::EvalResult

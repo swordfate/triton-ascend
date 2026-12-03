@@ -325,8 +325,8 @@ public:
   /// Convert a claimed StageMemoryAccess into a lightweight ContiguousOpDesc.
   static ContiguousOpDesc describeOp(const StageMemoryAccess &access);
 
-  /// Infer L2 cold/hot residency purely from TTIR loop-reuse structure and
-  /// working-set size (<= 64 MiB).
+  /// Infer L2 cold/hot residency from working-set size (<= 64 MiB resident in
+  /// L2 hot, > 64 MiB cold HBM), aligned with upstream resident_direct_memory.
   static bool inferIsCold(int64_t workingSetBytes, bool isLoop,
                           int64_t iterations, bool hasPointerInduction);
 

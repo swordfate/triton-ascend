@@ -28,14 +28,10 @@
 - **物理含义**：
   - **cold（冷态）**：数据不在 128 MB L2 Cache 里，每次读写都要穿透到片外 HBM 显存（真实线上首次运行大张量算子的常态，延迟高、总带宽受 HBM 限制）。
   - **hot（热态）**：数据已经驻留在芯片 128 MB L2 Cache 中（如循环内反复读同一块数据，或压测框架对同一块小张量连续 launch 100 次），延迟低 2~4×、片上聚合带宽可达 **5500 GB/s**。
-- **C++ 判定逻辑**（见 [ContiguousMemoryCostModel.cpp#L1431-L1451](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L1431-L1451) 的 `inferIsCold`）：
-  1. **最高优先级：环境变量显式覆盖**：检查 `ASCEND_COSTMODEL_CONTIGUOUS_RESIDENCY`：
-     - 设为 `hot` → 强制判热态（`isCold = false`）；
-     - 设为 `cold` → 强制判冷态（`isCold = true`）。
-  2. **默认 `auto` 模式（纯编译期静态结构判定）**：
-     - 如果满足 **3 个条件**：`isLoop == true`（有循环） **且** `iterations > 1` **且** `!hasPointerInduction`（循环体里指针地址不变，反复读同一块地址） **且** `workingSetBytes <= 64 MiB` → 自动判定为 **`hot`（L2 命中）**。
-  3. **编译期无法判断时（兜底策略）**：
-     - 对于直线算子，或指针随循环不断推进的流式算子，编译器根本不可能知道外部 Python 调用者是不是连续 launch 了 50 次同一块 tensor。此时模型**保守兜底为 `cold`**（按真实线上大张量首次访存计价，避免低估真实 HBM 瓶颈）。
+- **C++ 判定逻辑**（见 [ContiguousMemoryCostModel.cpp#L1462-L1471](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L1462-L1471) 的 `inferIsCold`，**不引入任何新环境变量**）：
+  - 与上游 `ascend_950pr_simd_simt_v1.json` 的 `resident_direct_memory.maximum_total_bytes = 64 MiB (67,108,864 B)` 保持完全一致：
+    - **`workingSetBytes <= 64 MiB` → `hot`（L2 驻留热态，`isCold = false`）**：950PR 片上 L2 约 128 MiB，实测 `<= 48 MiB` 稳态全命中 L2，`96 MiB` 掉回冷 HBM，取中间值 64 MiB 作为驻留拐点。
+    - **`workingSetBytes > 64 MiB` → `cold`（片外 HBM 冷态，`isCold = true`）**：装不进 L2，无论是否重复 launch 都必然流式穿透到 HBM。
 
 ---
 
@@ -294,9 +290,9 @@ $$
 - 只要 `maskKind` 是 `DynAllTrue` 或 `DynPart`，`dynMask` 就为 `true`。
 - 关键物理发现：**SIMT 不需要像 SIMD 那样先调一条 `linalg.fill` 铺满整个 UB**，每个线程只需用一条寄存器级 `sel` 指令处理 `other=0`。
 
-#### 5. SIMD vs SIMT 实测数据对比
-- **动态全 True（`offs < N` 全不越界）**：`16KB` 冷态 SIMD `512.5 ns` vs SIMT `W=16` `1287.7 ns`（SIMD 快 **2.5×**）；`W=64, I=4 (32KB)` SIMT 因 24B 私栈溢出达 `1897.7 ns`。
-- **半有效动态 Mask 带 `other=0`（如循环中 `dyn_mask_50`）**：SIMD 既要 `linalg.fill` 又被打断双缓冲（4KB 循环 `b` 从 `226 ns` 暴涨至 `470 ns`），在整核守护 `g26_loop_dyn_mask_50` 上 **SIMT（18.3 µs）反超 SIMD（20.0 µs）**！
+#### 5. SIMD vs SIMT 实测数据对比（单条 Load，无循环）
+- **动态全 True（`offs < N` 全不越界）**：`16KB` 冷态 SIMD `518.5 ns` vs SIMT `W=16` `1287.7 ns`（SIMD 快 **2.5×**）；`W=64, I=4 (32KB)` SIMT 因 24B 私栈溢出达 `1897.7 ns`。
+- **单条半有效动态 Mask 带 `other=0`（`dyn_50`）**：单条场景下**不存在双缓冲**，`16KB` 冷态 SIMD 为 `551.0 ns`（仅比无 mask 的 `493.5 ns` 多 `+57.5 ns` 的 `linalg.fill`），单条仍快于 SIMT（`W=16` 约 `~1280 ns`）；**只有在循环中（见公式 #9）**，`scf.if` 内插的 `PIPE_V(fill) → wait_flag[PIPE_V→PIPE_MTE2]` 才会打断 SIMD 跨轮流水重叠，导致整核守护 `g26_loop_dyn_mask_50` 上 SIMT（`18.32 µs`）反超 SIMD（`19.97 µs`）。
 
 ---
 
@@ -499,48 +495,106 @@ $$
 
 ---
 
-### 公式 #9：SIMD 循环稳态 `a + b·K`（L3，`g=1`，9 子场景）
+### 公式 #9：SIMD 循环稳态 `a + b·K`（L3，`g=1`，全 dtype + 1D/2D-c2，统一流程覆盖 9 子场景）
 
 #### 1. 适用场景与触发条件
-- **场景**：单核（`g=1`）、SIMD 模式下带 `for k in range(K)`（`K > 1`）的连续访存循环，覆盖全部 9 种子场景：`carry`（读+累加）、`store_dep`（读+算+写）、`store_only`（纯写）、`red_max`（循环归约）、`red_store`（循环归约+写）、`dyn_mask_100` / `dyn_mask_50`、`l1s2_diff` / `l1s2_same`、`multi_ld`、`loop_2d_c2`。
+- **适用范围**：
+  - 模式与核数：单核（`g=1`）、SIMD 模式下带 `for i in range(K)`（`K > 1`）的连续访存循环；`grid > 1` 时将算出的 `(a, b)` 送进公式 #11（L4 多核屋顶线与 56 核分波次调度）；
+  - 数据类型与布局：**全 dtype 通用（`fp32 / fp16 / bf16 / int8 / int64`）**，同时覆盖 1D-c1 与 2D-c2（SIMD 循环内 2D-c2 零惩罚，比率 `1.002×`）；
+  - 归约识别：`StagePartitioner.cpp#L3570` 对所有降低为 `tt.reduce` / `linalg.reduce` 的归约（`tl.sum / tl.min / tl.max / tl.argmax` 等）统一置 `hasReduction = true`（`tt.scan`、多结果归约及 `rank>=2` 复杂行归约循环在准入层单独排除给专用模型）；
+  - 覆盖 9 类高频循环子场景（由 Q4TritonKernel / 100-case 扫描 + 正交硬件因子拆解确定）及其任意组合：**不是 9 套独立公式，而是下面这 1 套统一算法**。
 - **C++ 入口**：`loopABG1()` SIMD 分支（[ContiguousMemoryCostModel.cpp#L536-L613](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L536-L613)）。
 
 #### 2. 标定测试脚本与核函数路径
 - 标定脚本：[suite_c_loop.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_f1/suite_c_loop.py) → 核函数 `c_loop_core`、`c_loop_multistream`、`c_loop_l1s2`、`c_loop_2d_c2`、`c_simd_noclk_prof`（生产态 `AutoBlockify=True` Profiler 核对 UB 双缓冲阈值）
 - 原始实测：[cal_f1_c_loop_20261128_171328.jsonl](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_f1/runs/raw_jsonl_20261128/cal_f1_c_loop_20261128_171328.jsonl)（56 点，MedAPE **6.62%**；生产态 29 路 SIMD 循环守护 MAPE **5.41%**、**93.1% <10%**）
 
-#### 3. 完整展开公式与逐项含义
+#### 3. 完整展开公式：唯一通用计算流程（总耗时 `T(K) = a + b · K`）
 
-总耗时为 $T(K) = a + b \cdot K$。令单轮总读字节 $B_{\text{tot}} = n_L \cdot B$：
+输入：单条块字节 `B`、等价读流数 `n_L`、等价写流数 `n_S`，以及 4 个布尔特征：`hasStore`（有无写）、`samePtr`（多写是否同指针）、`hasRed`（有无归约）、`simdDynFill = (!hasStore) && dynMask && hasOther`（是否纯读 + 动态 mask + 带 `other`）。
 
-1. **纯写循环（`isStoreOnly`）**：
-   - 单流写斜率 $b_1(B) = b_{0,\text{st}} + B / \text{bw}_{\text{st}}$（冷 `185.46 + B/178.6`，热 `79.87 + B/181.8`）；
-   - 异指针多写折叠总字节 $b = b_1(n_S \cdot B)$，**同指针多写串行** $b = n_S \cdot b_1(B)$；截距 $a = 179.2\text{ ns}$。
-2. **UB 双缓冲与流水重叠开关判定（核心物理规律，已通过真实 HIVM IR 与 `AscendNPU-IR` 源码核实！）**：
-   - `simdDynFill = (!hasStore) && (dynMask) && hasOther`
-   - `dbOn = (!hasRed) && (!simdDynFill) && (B_tot <= 32768)`
-   - **真实编译器机制（非硬编码字节判断）**：
-     1. **`<=32KB` vs `>=64KB` 的物理根因**：Ascend 950PR 单核可用 UB 容量为 **`248 KB`（`2,031,616 bits`）**。`MarkMultiBuffer` 默认给循环内 `load`/`store` 均标 `hivm.multi_buffer = 2`，一个循环体（如 `load + acc` 或 `load + store`）双缓冲共需 `4 × B`：
-        - `B <= 32 KB`：`4 × 32 KB = 128 KB <= 248 KB` → `PlanMemory` 分配 4 块独立 UB，`PIPE_MTE2 || PIPE_V || PIPE_MTE3` 三级流水全开；
-        - `B = 64 KB`：`4 × 64 KB = 256 KB (2,097,152 bits) > 248 KB` → 撞穿 UB 上限！`loop_carry` 触发 `ub overflow` 由 `BiShengIRCompileMain.cpp` 回退关闭 UB 双缓冲（`disableMultiBufferOnUB = true`）；`loop_copy` 则被 `PlanMemory` 强制将读写原地复用到同一 UB 偏移（`0 / 64KB`），同步退化为 `wait_flag[PIPE_MTE3 → PIPE_MTE2]`，打断三级流水，导致每轮耗时跳升 ~3×。
-     2. **半有效动态 Mask 带 `other=0` 的物理根因**：HIVM IR 证实编译器静态仍保留 `multi_buffer = 2`，但在循环内插了运行时分支 `scf.if (cut < BLOCK)`——当全 true（`dyn_mask_100`）时跳过该分支，双缓冲重叠照常生效（`226.1 ns`）；当半有效（`dyn_mask_50`）时每轮进入分支，在 `hivm.hir.load`（`PIPE_MTE2`）之前先执行 `PIPE_V` 清零 `vf_0` 并插 **`set_flag/wait_flag[PIPE_V → PIPE_MTE2, EVENT_ID0]`**，由于 `PIPE_V` 顺序执行，把跨轮 `PIPE_MTE2 || PIPE_V` 强行串行化（跳升至 `469.9 ns`）！
-3. **读路径斜率 `b_ld` 与截距 `a_ld`（四选一）**：
-   - **含归约（`hasRed`）**：双缓冲被打断，叠加归约向量开销 `T_red = 210 + B/155`：
-     $$b_{\text{ld}} = T_{\text{simd\_ld}}(B_{\text{tot}}) + (n_L - 1)\cdot 30.5 + (210 + B/155) + T_{\text{fill}},\quad a_{\text{ld}} = 106.3\text{ (冷)} / 84.2\text{ (热)}$$
-   - **半有效动态 mask 打断双缓冲（`simdDynFill`）**：退化为逐轮无重叠单条读 + `linalg.fill`：
-     $$b_{\text{ld}} = T_{\text{simd\_ld}}(B_{\text{tot}}, \text{DynPart}, \text{other=true}),\quad a_{\text{ld}} = 30.0\text{ ns}$$
-   - **双缓冲打开（`dbOn == true`，`<= 32 KB`）**：读和计算高度重叠：
-     $$b_{\text{ld}} = b_0 + \frac{B_{\text{tot}}}{\text{bw}} \quad (\text{冷 } 211.35 + B_{\text{tot}}/189.7,\;\text{热 } 53.33 + B_{\text{tot}}/140.1),\quad a_{\text{ld}} = \max(25, T_{\text{ld,1}} - 0.85 b_{\text{ld}})$$
-   - **双缓冲关闭（`> 32 KB`，64 KB 断崖！）**：UB 装不下两份 ping-pong 缓冲，耗时暴涨 **3.15×**：
-     $$b_{\text{ld}} = b_{64\text{K}} \cdot \frac{B_{\text{tot}}}{65536} \quad (\text{冷 } 1159.8\text{ ns},\;\text{热 } 831.0\text{ ns}),\quad a_{\text{ld}} = 150.0\text{ ns}$$
-4. **若循环内同时有 Store（`hasStore`）**：
-   - `b_st`：单写为 `T_st1`；同指针多写串行 `n_S · T_st1`；异指针多写折叠 `T_st(n_S·B) + (n_S-1)·12`；
-   - 归约+写：$b = (b_{\text{ld}} + 0.15 b_{\text{st}}) \times 0.88\text{ (冷) / }1.0\text{ (热)}$；
-   - `>= 64 KB`（双缓冲关）：单流冷态 `b = 967.6 ns`，其余 `b = b_ld + w64 · b_st`（`w64 = 0.97` 冷 / `0.37` 热）；
-   - `< 64 KB`（双缓冲开）：写被完美藏在读后 `b = max(b_ld, b_st) + leakW · b_st`（单流或热态 `leakW = 0`，冷态多流 `0.22`；**同指针 2 写因 `b_st` 翻倍导致 `max(b_ld, b_st)` 直接跳升**）。
+**分支 0：如果循环里只有写、没有读（`isStoreOnly`，即 `n_L == 0`）**：
+```text
+单写斜率 b1(x) = (冷: 185.46 + x / 178.6) 或 (热: 79.87 + x / 181.8)
+if 同指针多写:   b = n_S × b1(B)        # MTE3 屏障串行
+else:            b = b1(n_S × B)        # 异指针合并总字节
+a = 179.2 ns
+→ 直接返回 (a, b)
+```
+
+**否则（只要循环里有读，令单轮总读字节 `B_tot = n_L × B`，统一走下面 2 步）**：
+
+1. **第 1 步：算“读侧”的 `(a_ld, b_ld)`（按优先级 4 选 1）**：
+   ```text
+   ① if hasRed:                         # 有归约 → 双缓冲被打断，叠归约向量耗时 T_red = 210 + B/155
+         b_ld = T_simd_ld(B_tot) + (n_L - 1)×30.5 + (210 + B/155) [+ T_fill(B_tot) 若 simdDynFill]
+         a_ld = 106.3 (冷) / 84.2 (热)
+
+   ② else if simdDynFill:               # 纯读 + 动态 mask + other=0 → 运行时 scf.if 串行打断双缓冲
+         b_ld = T_simd_ld(B_tot) + T_fill(B_tot)
+         a_ld = 30.0
+
+   ③ else if B_tot <= 32 KB:            # 双缓冲开（4×B_tot <= 248KB UB，正常三级流水）
+         b_ld = (冷: 211.35 + B_tot / 189.7) 或 (热: 53.33 + B_tot / 140.1)
+         a_ld = max(25, T_simd_ld(B_tot) - 0.85 × b_ld)
+
+   ④ else (B_tot > 32 KB):              # >=64 KB 撞穿 248KB UB → 双缓冲关 / 原地复用断崖（跳升 ~3.15×）
+         b_ld = (冷: 1159.8 或 热: 831.0) × (B_tot / 65536)
+         a_ld = 150.0
+   ```
+
+2. **第 2 步：若无写（`!hasStore`）直接返回 `(a_ld, b_ld)`；若有写（`hasStore == true`），再叠“写侧”**：
+   ```text
+   # 先算写侧单轮耗时 b_st（复用公式 #2 与公式 #7 规则）：
+   if n_S == 1:            b_st = T_simd_st(B)
+   else if samePtr:        b_st = n_S × T_simd_st(B)                  # 同指针串行翻倍
+   else (异指针):           b_st = T_simd_st(n_S × B) + (n_S - 1)×12.0 # 异指针折叠
+
+   # 再把 b_ld 和 b_st 合成最终 (a, b)（同样 4 选 1）：
+   Ⓐ if hasRed:                         # 归约 + 写
+         b = (b_ld + 0.15 × b_st) × (0.88 冷 / 1.0 热)
+         a = a_ld + 0.50 × T_simd_st(B)
+
+   Ⓑ else if samePtr and n_S >= 2:      # 同指针多写
+         b = max(b_ld, b_st)                      if B_tot < 64 KB
+             b_ld + (0.97 冷 / 0.37 热) × b_st    if B_tot >= 64 KB
+         a = T_simd_st(B) + 0.8 × a_ld
+
+   Ⓒ else if B_tot >= 64 KB:            # 大块 64 KB 读写（UB 不够双缓冲）
+         b = 967.6                                if (冷态且 1L+1S 单流)
+             b_ld + (0.97 冷 / 0.37 热) × b_st    otherwise
+         a = T_simd_st(B) + 0.8 × a_ld
+
+   Ⓓ else (常规 < 64 KB 读写，双缓冲开):
+         leakW = 0      if (1L+1S 单流 或 热态)
+                 0.22   if (冷态多流)
+         b = max(b_ld, b_st) + leakW × b_st
+         a = T_simd_st(B) + 0.8 × a_ld
+   ```
+   *(外层唯一特例：若循环内写完全不依赖读，即 `indep_rw`，外层会分别调一次纯读和纯写再按 `max(b_ld, b_st) + 0.15 × min(b_ld, b_st)` 合并。)*
+
+> **真实编译器机制（已通过真实 HIVM IR 与 `AscendNPU-IR` 源码核实）**：
+> 1. **`<=32KB` vs `>=64KB` 的物理根因**：Ascend 950PR 单核可用 UB 容量为 **`248 KB`（`2,031,616 bits`）**。`MarkMultiBuffer` 默认给循环内 `load`/`store` 均标 `hivm.multi_buffer = 2`，一个循环体（如 `load + acc` 或 `load + store`）双缓冲共需 `4 × B`：
+>    - `B <= 32 KB`：`4 × 32 KB = 128 KB <= 248 KB` → `PlanMemory` 分配 4 块独立 UB，`PIPE_MTE2 || PIPE_V || PIPE_MTE3` 三级流水全开；
+>    - `B = 64 KB`：`4 × 64 KB = 256 KB (2,097,152 bits) > 248 KB` → 撞穿 UB 上限！`loop_carry` 触发 `ub overflow` 由 `BiShengIRCompileMain.cpp:412` 回退关闭 UB 双缓冲（`disableMultiBufferOnUB = true`）；`loop_copy` 则被 `PlanMemory` 强制将读写原地复用到同一 UB 偏移（`0 / 64KB`），同步退化为 `wait_flag[PIPE_MTE3 → PIPE_MTE2]`，打断三级流水。
+> 2. **半有效动态 Mask 带 `other=0` 的物理根因**：HIVM IR 证实编译器静态仍保留 `multi_buffer = 2`，但在循环内插了运行时分支 `scf.if (cut < BLOCK)`——当全 true（`dyn_mask_100`）时跳过该分支，双缓冲重叠照常生效（`226.1 ns`）；当半有效（`dyn_mask_50`）时每轮进入分支，在 `hivm.hir.load`（`PIPE_MTE2`）之前先执行 `PIPE_V` 清零 `vf_0` 并插 **`set_flag/wait_flag[PIPE_V → PIPE_MTE2, EVENT_ID0]`**，由于 `PIPE_V` 顺序执行，把跨轮 `PIPE_MTE2 || PIPE_V` 强行串行化（跳升至 `469.9 ns`）！
+
+#### 3.1 九种子场景核心伪代码与走法对照表
+
+| 子场景 | 最简 Triton 循环体伪代码 | 走上述流程的路径 | 冷态算例 vs Suite C 实测 |
+|---|---|---|---|
+| 1. `carry` | `for i: acc += tl.load(X + off)` | 第 1 步 **③**(`<=32K`) / **④**(`>=64K`)，无写返回 | 4KB `232.9` vs `226.3 ns`；64KB 跳至 `1159.8 ns` |
+| 2. `store_dep` | `for i: x = tl.load(X+off); tl.store(Y+off, x+1)` | **③→Ⓓ**(`<=32K`) 或 **④→Ⓒ**(`>=64K`) | 4KB `max(232.9, 217.3)=232.9` vs `228.2 ns`（写藏在读后） |
+| 3. `store_only` | `for i: tl.store(Y + off, val)` | **分支 0** 直接返回 | 4KB `208.4` vs `217.1 ns` |
+| 4. `red_max` | `for i: m = tl.maximum(m, tl.max(tl.load(X+off)))` | 第 1 步 **①**，无写返回 | 16KB `498.6 + 315.7 = 814.3` vs `844.4 ns` |
+| 5. `red_store` | `for i: x=load(X); m=tl.max(x); store(Y, x-m)` | 第 1 步 **① → Ⓐ** | 归约读 + `15%` 写泄露，冷态 `×0.88` |
+| 6. `dyn_mask` | `for i: acc += tl.load(X+off, mask=ar<cut, other=0)` | 全 true 走 **③**；半有效纯读走 **②** | 4KB `dyn_50`: `422.5 + 46.8 = 469.3` vs **`469.9 ns`** |
+| 7. `l1s2_diff/same` | `for i: x=load(X); store(Y0,x); store(Y1或Y0+B,x)` | 异指针 **③→Ⓓ**；同指针 **③→Ⓑ** | 4KB 异指针 `234.4 ns` vs 同指针 `434.6`（实测 **`431.4 ns`**） |
+| 8. `multi_ld` | `for i: acc += load(X0)+load(X1)+load(X2)+load(X3)` | `B_tot = n_L·B` 代入 **③** 或 **④** | 4×4KB=`16KB` 开双缓冲 `297.7 ns`；4×16KB=`64KB` 进断崖 |
+| 9. `loop_2d_c2` | `for i: acc += tl.load(X + row[:,None]*stride_m + col)` | 与 1D 完全同路径（乘子 `1.0`） | 4KB 实测 `226.8 ns` vs 1D `226.3 ns`（零惩罚） |
 
 #### 4. 冷/热态与 Mask 处理
-- 所有子分支均有独立冷/热系数；动态全 true（不带 `other` 或有写覆盖）保留双缓冲，带 `other` 的动态读强制关闭双缓冲。
+- 所有子分支均有独立冷/热系数；动态全 true（跳过 `scf.if`）或有写覆盖保留双缓冲，纯读带 `other` 的动态 mask 走 **②** 串行分支。
 
 #### 5. SIMD vs SIMT 实测数据对比（`g=1` 循环每轮斜率 `b`，Suite C 实测）
 
@@ -549,78 +603,103 @@ $$
 | 常规读累加 `carry` | 4 KB / 16 KB | **226.3 ns** / **293.5 ns** | `W=16`: 423.2 ns / `W=64`: 475.7 ns | **SIMD 双缓冲开，快 1.62× ~ 1.87×** |
 | 常规读算写 `store_dep` | 4 KB / 16 KB | **228.2 ns** / **285.5 ns** | `W=16`: 434.7 ns / `W=64`: 533.2 ns | **SIMD 把写藏在双缓冲里，快 1.87× ~ 1.90×** |
 | 64 KB `carry`（双缓冲关） | 64 KB | **1159.8 ns**（比 32KB 跳升 3.15×） | 整核 `g17`：SIMD **18.79 µs** vs SIMT 49.4~70.5 µs | 虽跳升 3×，但 SIMT 64KB 溢出更严重，SIMD 仍快 2.6× |
-| 半有效动态 Mask (`dyn_mask_50`) | 4 KB | 469.9 ns（双缓冲被打断，翻 2.08×） | 整核 `g26`：SIMT **18.3 µs** vs SIMD 20.0 µs | **SIMT 反超 SIMD！** |
+| 半有效动态 Mask (`dyn_mask_50`) | 4 KB | 469.9 ns（运行时串行，翻 2.08×） | 整核 `g26`：SIMT **18.3 µs** vs SIMD 20.0 µs | **SIMT 反超 SIMD！** |
 | 2D 运行时行步长 (`loop_2d_c2`) | 4 KB / 16 KB | **226.8 ns** / **~294 ns**（零惩罚） | `W=4`: 926.5 ns / `W=16`: 958.0 ns（暴涨 ~2×） | **SIMD 快 3.2× ~ 4.1×** |
 | 同指针双写 (`l1s2_same`) | 4 KB | 431.4 ns（较异指针 234.4 ns 翻 1.84×） | `W=16` 无同指针屏障 | SIMD 优势被大幅削弱 |
 | **多波次小块循环（`g=224`, `F=4/8`）** | 1–4 KB | `sb02`: 25.07 µs；`sb07`: 49.14 µs；`e16`: 32.16 µs | `F=4/8`: **20.61 µs** / **26.10 µs** / **12.56 µs** | **SIMT 靠 `F>1` 削减波次全面反超 1.22× ~ 2.56×！** |
 
 ---
 
-### 公式 #10：SIMT 循环稳态 `a + b·K`（L3，`g=1`，9 子场景）
+### 公式 #10：SIMT 循环稳态 `a + b·K`（L3，`g=1`，全 dtype + 1D/2D-c2，统一流程覆盖 9 子场景）
 
 #### 1. 适用场景与触发条件
-- **场景**：单核（`g=1`）、SIMT 模式任意 `W` 与 `I` 下的 9 类循环体每轮稳态耗时 `b` 和截距 `a`（`F>1` 时传入 `R_eff = W·F`、`bytes_core = F·B` 直接复用）。
+- **适用范围**：
+  - 模式与核数：单核（`g=1`）、SIMT 模式任意 `W`（1–64）与 `I` 下的连续访存循环；超级块 `F > 1` 时传入 `W_eff = W·F`、`B_core = F·B` 直接复用；`grid > 1` 时送进公式 #12（L4 多核屋顶线与分波次调度）；
+  - 数据类型与布局：**全 dtype 通用（`fp32 / fp16 / bf16 / int8 / int64`）**，同时覆盖 1D-c1 与 2D-c2；覆盖全部 9 类循环子场景及其组合（同样是 **1 套统一算法**）。
 - **C++ 入口**：`loopABG1()` SIMT 分支（[ContiguousMemoryCostModel.cpp#L615-L757](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L615-L757)）。
 
 #### 2. 标定测试脚本与核函数路径
 - 标定脚本：[suite_c_loop.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_f1/suite_c_loop.py) → `c_loop_core`、`c_loop_multistream`、`c_loop_l1s2`、`c_loop_2d_c2`
 - 原始实测：[cal_f1_c_loop_20261128_171328.jsonl](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_f1/runs/raw_jsonl_20261128/cal_f1_c_loop_20261128_171328.jsonl)（99 点，MAPE **10.25%** / MedAPE **5.47%**；57 路 SIMT 循环守护 MAPE **7.59%** / MedAPE **6.40%**）
 
-#### 3. 完整展开公式与逐项含义
+#### 3. 完整展开公式：唯一通用计算流程（分支 0 + 3 步）
 
-有效字节 $B_{\text{eff}} = B \cdot (0.70 \text{ if DynPart else } 1.0)$，$I = \max(1, B_{\text{eff}} / (128 W))$：
+**前置**：若为半有效动态 mask（`DynPart`），有效字节折算为 $B_{\text{eff}} = 0.70 B$，否则 $B_{\text{eff}} = B$；算出 $I = \max(1, B_{\text{eff}} / (128 W))$。
 
-1. **纯写循环（`isStoreOnly`）**：完美印证双口径公式：
-   $$a = \max(0, T_{\text{comp}} - T_{\text{sus}}), \qquad b = n_S \cdot T_{\text{sus}}$$
-2. **读循环基准（跨轮重叠效率 $\eta(W, I) \in [0.45, 1.0]$）**：
+**分支 0：如果循环里只有写、没有读（`isStoreOnly`，即 `n_L == 0`）**：
+```text
+b = n_S × T_sus(W, I)                 # 每多跑 1 轮只付持续发射耗时 T_sus（公式 #6）
+a = max(0, T_comp(W, I) - T_sus)      # 最后 1 轮等落盘的排空尾巴
+→ 直接返回 (a, b)
+```
+- *算例（4 KB、`W=16` 冷态单写 `I=2`）*：`T_sus ≈ 63 ns`、`T_comp ≈ 373 ns` → `b = 63 ns`（Suite C 实测 **`63.1 ns`**），`a = 310 ns`。
+
+**否则（只要循环里有读，统一走下面 3 步）**：
+
+1. **第 1 步：算单条读循环基准 `(a_ld, b_ld)`（跨轮重叠效率 $\eta(W, I) \in [0.45, 1.0]$）**：
+   $$T_{\text{ld},1} = \text{simtSingle}(\text{Load}, W, I, \text{isCold}, \text{dynMask}, \text{dtype}, \text{stride2d=false})$$
    $$\eta = \text{clamp}\!\Big(e_0 + e_1 \log_2 W + e_2 \log_2 \min(8, I) + e_3 \cdot \max(0, 14 + \min(8,I) - 1024/W),\; 0.45, 1.0\Big)$$
-   - 冷态系数 `[1.1552, -0.0998, -0.0701, 0.0763]`；热态系数 `[0.8950, -0.0732, -0.0324, 0.1295]`。
-   - $b_{\text{ld}} = \eta \cdot T_{\text{simt\_ld}}$，$a_{\text{ld}} = \max(30, 1.15 \cdot (1 - \eta) \cdot T_{\text{simt\_ld}})$。
-3. **五项正交修饰器依次作用于 `b_ld`**：
-   - **(a) 2D-c2 修饰**：标定态按 `W = 4/16/64` 插值乘 `[1.927, 1.867, 2.297]`；生产态（`AutoBlockify=True` 向量化寻址优化）收敛为 `1 + 0.12 · (m2d - 1)`；
-   - **(b) 多流读乘子 `ml`**：有写常规流 `1 + 0.35·(nl - 1)`；纯多读按 `W <= 8`（2流 `1.112` / 4流 `3.842`）、`W=16..32`（`1.631` / `4.053`）、`W >= 64 & nl·I >= 12` 溢出区（`2.051` / `8.854`）；
-   - **(c) 动态 Mask 放大（无归约时）**：常规 `× 1.12`；`W >= 64, I <= 2` 为 `× 0.96`；`W >= 64, I >= 4` 溢出区为 **`× 1.65`**；
-   - **(d) 归约打断跨轮重叠（`hasRed`）**：`T_red = max(142.0, 11.7 · W)` ns，`b_ld = max(b_ld, T_ld1 · ml) + T_red`，`a_ld = max(a_ld, 120.0)`；
-   - **(e) 寄存器溢出惩罚（`estRegs > 1024 / W`）**：估算寄存器数 `estRegs = 10 + (nl + 1 + (0 if hasStore&&!hasRed else 1))·I + 4·hasDyn + 4·hasRed`；若超出 `capRegs = 1024/W`，乘 `1 + slope · min(2.5, (estRegs - capRegs)/capRegs)`（`W<64` 斜率 `1.35`，`W>=64` 斜率 `0.55`）。
-4. **叠加 Store（`hasStore`）**：主写按 `(W, I, hasRed)` 在 `T_sus` 与 `T_comp` 间加权得 `b_st1`（如高 `I` 常规流 `0.98·T_sus`，归约写 `W>=64` 为 `1.05·T_comp`），额外每条写加 `T_sus`（同指针循环为 `T_comp`）：$b = b_{\text{ld}} + b_{\text{st1}} + (n_S - 1) T_{\text{extra}}$。
+   $$b_{\text{ld}} = \eta \cdot T_{\text{ld},1}, \qquad a_{\text{ld}} = \max\!\big(30,\; 1.15 \cdot (1 - \eta) \cdot T_{\text{ld},1}\big)$$
+   - 冷态系数 `[1.1552, -0.0998, -0.0701, +0.0763]`；热态系数 `[0.8950, -0.0732, -0.0324, +0.1295]`。
+   - **物理含义**：`W`、`I` 越大，warp 轮换越能把每轮读藏在上一轮后（`η` 最小降到 `0.45`）；但一旦到 `W=64` 撞上 `1024/64=16` 寄存器墙，最后一项变正把 `η` 拉回 `1.0`（藏不住）。
+
+2. **第 2 步：依次叠乘 5 个正交修饰器（无对应特征即跳过）**：
+   - **(a) 2D-c2 修饰**：标定态按 `W = 4/16/64` 插值乘 `[1.927, 1.867, 2.297]`；生产态（`AutoBlockify=True` 向量化寻址优化）收敛为 `1 + 0.12 · (m2d - 1)`，同时乘到 `b_ld` 和 `a_ld`；
+   - **(b) 多流读乘子 `ml`（`n_L >= 2`）**：有写常规流 `1 + 0.35·(n_L - 1)`；纯多读按 `W <= 8`（2流 `1.112` / 4流 `3.842`）、`W=16..32`（`1.631` / `4.053`）、`W >= 64 & n_L·I >= 12` 溢栈区（`2.051` / `8.854`）；
+   - **(c) 动态 Mask 放大（无归约时）**：常规 `× 1.12`；`W >= 64, I <= 2` 为 `× 0.96`；`W >= 64, I >= 4` 溢栈区为 **`× 1.65`**；
+   - **(d) 归约打断跨轮重叠（`hasRed`）**：跨轮重叠失效且叠跨 warp 归约树开销 `T_red = max(142.0, 11.7 · W)` ns → `b_ld = max(b_ld, T_ld1 · ml) + T_red`，`a_ld = max(a_ld, 120.0)`；
+   - **(e) 循环寄存器溢出惩罚（`estRegs > 1024 / W`）**：估活寄存器 `estRegs = 10 + (n_L + 1 + (0 if hasStore&&!hasRed else 1))·I + 4·hasDyn + 4·hasRed`；在大 `I > 8` 或 `W >= 64` 触发溢出时，乘 `1 + slope · min(2.5, (estRegs - capRegs)/capRegs)`（`W<64` 斜率 `1.35`，`W>=64` 斜率 `0.55`）。
+
+3. **第 3 步：若无写直接返回 `(a_ld, b_ld)`；若有写（`hasStore`），叠加上写侧**：
+   - 调公式 #5/#6 算单写 `T_comp` 和 `T_sus`；
+   - 主写 `b_st1` 按 `(W, I, n_L, hasRed)` 在 `T_sus` 与 `T_comp` 间加权（高 `I` 常规流 `0.98·T_sus`、小 `I<=2` 为 `T_sus + 0.35·(T_comp - T_sus)`、低 `W<=8` 高 `I>=8` 为 `0.96·T_comp`、归约+写 `W>=64` 为 `1.05·T_comp`）；
+   - 其余第 `2..n_S` 条写每条加 `T_sus`（同指针循环为 `T_comp`）：$b = b_{\text{ld}} + b_{\text{st1}} + (n_S - 1) T_{\text{extra}}$，$a = a_{\text{ld}} + (0.35\sim 0.65) T_{\text{comp}}$。
+   - *算例（16 KB、`W=16` 冷态 `store_dep`，`I=8`）*：`b_ld ≈ 520 ns`（`carry` 实测 `523.3 ns`）+ `0.98 × T_sus (476 ns)` ≈ **`986 ns`**（Suite C `store_dep` 实测 **`983.2 ns`**）。
 
 #### 4. 冷/热态与 Mask 处理
 - 冷/热切换 `T_simt_ld/T_comp/T_sus` 与 `eta_carry_param`；`DynPart` 既减有效字节（`×0.70`）又启 `dynMask=true` + `dynBoost`。
 
 #### 5. SIMD vs SIMT 实测数据对比
-- 见 #9 表格及 §2.1 超级块对比：单核大块 SIMD 快，但**4KB 纯写循环、半有效动态 mask 循环、以及所有多波次小块循环开启 `F=2/4/8` 后 SIMT 全面胜出**。
+- 见 #9 表格及 §2.1 超级块对比：单核大块 SIMD 快，但 **4KB 纯写循环、半有效动态 mask 循环、以及所有多波次小块循环开启 `F=2/4/8` 后 SIMT 全面胜出**。
 
 ---
 
-### 公式 #11：SIMD 多核并发屋顶线与波次调度（L4，`g = 2..448`）
+### 公式 #11：SIMD 多核并发屋顶线与波次调度（L4，`g = 2..448`，全 dtype + 1D/2D-c2）
 
 #### 1. 适用场景与触发条件
-- **场景**：多核并发运行（`g >= 2`，Ascend 950PR 共 `56` 个物理向量核）。当大量核同时读/写 HBM 或 L2 时，所有核竞争芯片级聚合总带宽；当 `g > 56` 时，拆成 `floor(g/56)` 个满核波次（56 核）+ 1 个尾波次（`g % 56` 核）串联执行。
-- **C++ 入口**：`oneWaveRoofline()` SIMD 分支（[ContiguousMemoryCostModel.cpp#L760-L866](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L760-L866)）。
+- **适用范围**：多核并发运行（`g >= 2`，Ascend 950PR 共 **`56` 个物理向量核**），将公式 #1/#2/#7/#9 算出的单核本地耗时 `t_g1` 推广到任意网格数 `g`（全 dtype、直线与循环通用）。
+- **核心变量 `ga` 的含义**：`ga` **不是总 `grid`**，而是 **“当前这一波次里同时在线并发的活跃物理核数（`g_active`）”**，永远满足 **`1 <= ga <= 56`**（例如 `g=16` → 1 波 `ga=16`；`g=112` → 2 波各 `ga=56`；`g=97` → 满核波 `ga=56` + 尾波 `ga=41`）。
+- **C++ 入口**：`oneWaveRoofline()` SIMD 分支（[ContiguousMemoryCostModel.cpp#L760-L863](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L760-L863)）及波次汇总 `#L1605-L1682` / `#L1742-L1754`。
 
 #### 2. 标定测试脚本与核函数路径
-- 标定脚本：[suite_d_grid_bw.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_f1/suite_d_grid_bw.py) → 核函数 `d_grid_kernel`（测 `grid = 1, 2, 4, 8, 16, 28, 56, 112`）；多波次验证：[suite_e_multiwave.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_f1/suite_e_multiwave.py)
+- 标定脚本：[suite_d_grid_bw.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_f1/suite_d_grid_bw.py) → 核函数 `d_grid_kernel`（测 `grid = 1, 2, 4, 8, 16, 28, 56, 112`）；多波次验证：[suite_e_multiwave.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_f1/suite_e_multiwave.py)；L2 热态聚合带宽标定：[suite_f_targeted.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_f1/suite_f_targeted.py)（`G6_hot_bw`）
 - 原始实测：[cal_f1_d_grid_bw_20261128_171554.jsonl](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_f1/runs/raw_jsonl_20261128/cal_f1_d_grid_bw_20261128_171554.jsonl)（63 点，MAPE **9.83%** / MedAPE **5.46%**）
 
-#### 3. 完整展开公式与逐项含义
+#### 3. 完整展开公式与逐项含义（分波次 + 单波标准 Roofline 直接 `max`）
 
-设单波次活跃核数 $g_a \in [2, 56]$，单核单次读/写字节 $r_B, w_B$，总字节 $B_{\text{tot}} = r_B + w_B$：
-
-- **热态（`!isCold`，命中 128 MB L2）**：
-  $$T_{\text{wave,hot}} = \max\!\left(t_{\text{local}} \cdot \big(1 + 0.001(g_a - 1)\big),\; \frac{g_a \cdot B_{\text{tot}}}{5500\text{ GB/s}}\right)$$
-- **冷态（`isCold`，打穿至片外 HBM）**：
-  1. **片内拓扑台阶**：当 `ga >= 4` 且 `B_tot >= 32 KB` 且冷态循环时，`t_local *= 1.352`（跨 die/片内环网跳变）；
-  2. **片级带宽天花板 `BW`**：
-     - 纯读：`1411.5 GB/s`；读写混合：`1506.3 GB/s`；
-     - 纯写：芯片总写量 `chipW <= 4 MiB` 落入 L2 写缓冲按 `3400 GB/s`，`>= 16 MiB` 落回 HBM 按 `1565.6 GB/s`，`4~16 MiB` 线性过渡；
-     - **非纯写小块突发效率打折**：`B_tot = 4KB / 16KB / >=32KB` 分别乘 `[0.42 (多波次 0.48), 0.96, 1.00]`（小请求无法打满 HBM burst）；
-     - 直线读写混合小写量 `chipW <= 16 MiB` 时，写字节按 L2 写缓冲比例折减 `effTotB = r_B + w_B · wScale`；
-  3. **标准 Roofline 直接取大（无分数次幂）**：
+1. **多波次拆解**（直线对 `T_1` 调 1 次 `T_wave`；循环分别对 `a_1, b_1` 调 `oneWaveRoofline` 得 `T_wave(ga) = a_wave + b_wave · K`）：
+   $$T_{\text{total}} = \lfloor g / 56 \rfloor \cdot T_{\text{wave}}(56) + \mathbb{I}[g \bmod 56 > 0] \cdot T_{\text{wave}}(g \bmod 56)$$
+2. **单波耗时（设单波活跃核数 $g_a \in [2, 56]$，单核单次读/写字节 $r_B, w_B$，总字节 $B_{\text{tot}} = r_B + w_B$）**：
+   - **热态（`!isCold`，数据已复用且整片工作集装在 128 MB L2 内，见 §0.2 `inferIsCold`）**：
+     $$T_{\text{wave,hot}} = \max\!\left(t_{\text{local}} \cdot \big(1 + 0.001(g_a - 1)\big),\; \frac{g_a \cdot B_{\text{tot}}}{5500\text{ GB/s}}\right)$$
+     - **左边 `t_local · (1 + 0.001(g_a - 1))`**：单核热态本地耗时叠加极轻微的片上多核 L2 仲裁/尾核尾巴（56 核时仅 `+5.5%`）；
+     - **右边 `g_a · B_tot / 5500`**：`ga` 核并发竞争全片 **5500 GB/s** L2 聚合带宽上限（当前模型对 SIMD/SIMT、读/写统一采用该硬件 L2 聚合天花板，由 `Suite F G6` 与 100-case 热态多流标定）。
+   - **冷态（`isCold`，打穿至片外 HBM）——标准 Roofline 直接取大（无分数次幂）**：
      $$T_{\text{wave,cold}} = \max\!\left(t_{\text{local}},\; \frac{g_a \cdot \text{effTotB}}{\text{BW}}\right)$$
-  4. **多波次总耗时**：$T_{\text{total}} = \lfloor g / 56 \rfloor \cdot T_{\text{wave}}(56) + \mathbb{I}[g \bmod 56 > 0] \cdot T_{\text{wave}}(g \bmod 56)$。
+     1. **片内拓扑台阶**：冷态循环、`ga >= 4` 且 `B_tot >= 32 KB` 时，`t_local *= 1.352`（实测 `g=2→4` 跨 die/环网跳变）；
+     2. **片级带宽天花板 `BW`**：
+        - 纯读：**`1411.5 GB/s`**；读写混合：**`1506.3 GB/s`**；
+        - 纯写：芯片总写量 `chipW <= 4 MiB` 落入 L2 写缓冲按 **`3400 GB/s`**，`>= 16 MiB` 落回 HBM 按 **`1565.6 GB/s`**，`4~16 MiB` 线性过渡；
+        - **非纯写小块突发效率打折**：`B_tot = 4KB / 16KB / >=32KB` 分别乘 `[0.42 (多波次 0.48), 0.96, 1.00]`（小请求打不满 HBM burst）；
+     3. **`effTotB` vs `B_tot` 的区别（直线小总写量 L2 吸收折减）**：
+        - 仅在 **冷态 + 直线算子 + 同时有读写** 且整片总写量 `chipW <= 16 MiB` 时生效：此时读穿透到慢速 HBM，但极小的写直接被 L2 写缓冲（`3400 GB/s`）吸收，故按带宽比折减写字节 `effTotB = r_B + w_B · wScale`（`chipW <= 4 MiB` 时 `wScale = BW / 3400 ≈ 0.44`；`chipW >= 16 MiB` 回到 `1.0`）；
+        - 其他所有场景（纯读、纯写、所有循环、所有热态），`effTotB == B_tot`。
+   - **算例**：
+     - `16 KB store_dep` 循环 `g=56` 冷态（`B_tot = 32 KB`）：`t_local = 285.5 × 1.352 = 386 ns`，`t_bw = 56 × 32768 / 1506.3 = 1218 ns` → `max(386, 1218) = 1218 ns/轮`（Suite D 实测 **`1227.4 ns/轮`**，带宽受限）；
+     - `4 KB carry` 循环 `g=4` 冷态：`t_local ≈ 233 ns`，`t_bw = 4 × 4096 / (1411.5 × 0.42) = 28 ns` → `max(233, 28) = 233 ns/轮`（本地延迟受限）。
 
 #### 4. 冷/热态与 Mask 处理
-- 热态直接用 `5500 GB/s` L2 屋顶线（精确命中 100-case 中 `memory_stream_l4_n2097152` 等 32/33 例！）；冷态走 HBM + L2 写缓冲分界。
+- 热态走 `5500 GB/s` L2 屋顶线（精确命中 100-case 中 `memory_stream_l4_n2097152` 等 32/33 例！）；冷态走 HBM + L2 写缓冲分界；纯读归约循环在冷态 `g>=48, K>=8, B<=8KB` 时叠加首波爬坡 `+1800 ns`。
 
 #### 5. SIMD vs SIMT 实测数据对比（满核 `g=56` 冷态芯片总有效带宽，Suite D 实测）
 
@@ -633,29 +712,33 @@ $$
 
 ---
 
-### 公式 #12：SIMT 多核并发屋顶线与波次调度（L4，`g = 2..448`）
+### 公式 #12：SIMT 多核并发屋顶线与波次调度（L4，`g = 2..448`，全 dtype + 1D/2D-c2）
 
 #### 1. 适用场景与触发条件
-- **场景**：多核并发运行下的 SIMT HBM / L2 带宽屋顶线（独立于 SIMD 的 ~1.5 TB/s，且带宽天花板随 `I = opBytes/(128·W)` 变化）。
-- **C++ 入口**：`oneWaveRoofline()` SIMT 分支（[ContiguousMemoryCostModel.cpp#L787-L866](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L787-L866)）。
+- **适用范围**：多核并发运行下的 SIMT HBM / L2 带宽屋顶线与 56 核波次调度（独立于 SIMD 的 ~1.5 TB/s，且带宽天花板随 `I = opBytes/(128·W_eff)` 衰减）。配合超级块 `F > 1` 时，物理任务块数先压缩为 **`g_phys = ceil(g / F)`**，再拆 56 核波次（每波活跃核数 `1 <= ga <= 56`）。
+- **C++ 入口**：`oneWaveRoofline()` SIMT 分支（[ContiguousMemoryCostModel.cpp#L787-L863](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L787-L863)）。
 
 #### 2. 标定测试脚本与核函数路径
 - 标定脚本：[suite_d_grid_bw.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_f1/suite_d_grid_bw.py) → `d_grid_kernel`（`mode="simt"`, `W=16/64`）
 - 原始实测：[cal_f1_d_grid_bw_20261128_171554.jsonl](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_f1/runs/raw_jsonl_20261128/cal_f1_d_grid_bw_20261128_171554.jsonl)（28 点，MAPE **6.79%** / MedAPE **4.59%**）
 
-#### 3. 完整展开公式与逐项含义
+#### 3. 完整展开公式与逐项含义（与 #11 结构完全对称，均为标准 `max` Roofline）
 
-- **热态**：同样适用 `5500 GB/s` 片上 L2 聚合屋顶线。
-- **冷态片级 HBM 带宽 `BW(I)`**（按 `I ∈ {2, 4, 8}` 分段线性插值）：
-  - **纯读**：`I=2 → 1100`、`I=4 → 1074.7`、`I=8 → 1020 GB/s`；若单核读 `>= 64 KB` 且低 `I`，最高可达 `1280 GB/s`；
-  - **读写混合**：直线固定 `1050 GB/s`；循环按 `I=2 → 1200`、`I=4 → 833.3`、`I=8 → 780 GB/s`（`>=64 KB` 保底 `920 GB/s`）；
-  - **纯写**：`I=2 → 1450`、`I=4 → 640`、`I=8 → 620 GB/s`；芯片总写量 `chipW` 在 `2~8 MiB` 区间从 L2 写缓冲 `2400 GB/s` 过渡至 HBM；
-  - **直线 2D-c2 HBM 突发效率打折**：乘 **`0.58`**（行间跳跃破坏 HBM 突发合并！）；
-- **标准 Roofline 直接取大（无分数次幂）**：
-  $$T_{\text{wave,cold}} = \max\!\left(t_{\text{local}},\; \frac{g_a \cdot \text{effTotB}}{\text{BW}}\right)$$
+1. **多波次拆解**：先按超级块因子算物理任务块数 $g_{\text{phys}} = \lceil g / F \rceil$，再按 56 核分波：
+   $$T_{\text{total}} = \lfloor g_{\text{phys}} / 56 \rfloor \cdot T_{\text{wave}}(56) + \mathbb{I}[g_{\text{phys}} \bmod 56 > 0] \cdot T_{\text{wave}}(g_{\text{phys}} \bmod 56)$$
+2. **热态**：与公式 #11 完全一致，直接用 `5500 GB/s` 片上 L2 聚合屋顶线：$T_{\text{wave,hot}} = \max\!\big(t_{\text{local}}(1 + 0.001(g_a - 1)),\; g_a B_{\text{tot}} / 5500\big)$。
+3. **冷态片级 HBM 带宽 `BW(I)`**（无跨 die 拓扑台阶；按 `I ∈ {2, 4, 8}` 分段线性插值）：
+   - **纯读**：`I=2 → 1100`、`I=4 → 1074.7`、`I=8 → 1020 GB/s`；若单核读 `>= 64 KB` 且低 `I`，最高可达 `1280 GB/s`；
+   - **读写混合**：直线固定 `1050 GB/s`；循环按 `I=2 → 1200`、`I=4 → 833.3`、`I=8 → 780 GB/s`（`>=64 KB` 保底 `920 GB/s`）；
+   - **纯写**：`I=2 → 1450`、`I=4 → 640`、`I=8 → 620 GB/s`；芯片总写量 `chipW` 在 `2~8 MiB` 区间从 L2 写缓冲 **`2400 GB/s`** 过渡至 HBM；
+   - **直线读写小总写量 `effTotB` 折减**：同 #11 机制，门槛为 `chipW ∈ [0, 8 MiB]`；
+   - **直线 2D-c2 HBM 突发效率打折**：乘 **`0.58`**（行间跳跃破坏 HBM 突发合并；1D 不做小块额外打折）；
+4. **标准 Roofline 直接取大（无分数次幂）**：
+   $$T_{\text{wave,cold}} = \max\!\left(t_{\text{local}},\; \frac{g_a \cdot \text{effTotB}}{\text{BW}}\right)$$
+   - *算例（16 KB `store_dep` 循环、`W=16`、`g=56` 冷态，`I=8`）*：`BW = 780 GB/s`，`t_local ≈ 986 ns`，`t_bw = 56 × 32768 / 780 = 2352 ns` → `max(986, 2352) = 2352 ns/轮`（Suite D 实测 **`2255.3 ns/轮`**）。
 
 #### 4. 冷/热态与 Mask 处理
-- 同 #11；同时配合 `F>1` 超级块映射（见 §2.1），`grid_phys = ceil(grid_logical / F)` 直接减少满核波次数！
+- 同 #11；同时配合 `F>1` 超级块映射（见 §2.1），`g_phys = ceil(g / F)` 直接减少满核波次数（冷态 `F>1` 最后再乘残差乘子 `sbLoopMult` / `1 + 0.18·log2(F)`）。
 
 #### 5. SIMD vs SIMT 实测数据对比
 - **单波次大块带宽受限（如 `g=56, 64KB` 循环拷贝 `g19`）**：SIMD `83.69 µs` vs SIMT `138.3~143.0 µs`（**SIMD 快 1.65×**）；
@@ -737,7 +820,7 @@ $$
 - **D1 单波总耗时**：`K > 1` 时 `tHoist + K · (tFma + [ldA] + [ldB])`；`K = 1` 时 `tFma + slAHide·319.8·wColdHide·... + ldB(sl)`。
 
 #### 4. 冷/热态与 Mask 处理
-- 冷/热由 `inferIsCold`（或 `ASCEND_COSTMODEL_CONTIGUOUS_RESIDENCY`）统一控制，并带小工作集自动 L2 吸收斜坡（`totReadMb < 0.08~0.10 MB` 自动衰减冷态惩罚）。当前 Dot 模型仅认领无 mask 连续点乘（带 mask 边界检查自动回退原有模型）。
+- 冷/热由 `inferIsCold(dotWsBytes)` 统一按 `<= 64 MiB` 判热、`> 64 MiB` 判冷（无环境变量开关），并带小工作集自动 L2 吸收斜坡（`totReadMb < 0.08~0.10 MB` 自动衰减冷态惩罚）。当前 Dot 模型仅认领无 mask 连续点乘（带 mask 边界检查自动回退原有模型）。
 
 #### 5. SIMD vs SIMT 实测数据对比（独立 Dot 守护实测，热态 `g=224`）
 
