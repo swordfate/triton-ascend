@@ -748,28 +748,108 @@ a = max(0, T_comp(W, I) - T_sus)      # 最后 1 轮等落盘的排空尾巴
 
 ## 二、补充层：SIMT Superblock（`F > 1`）物理映射律（L5）
 
+#### 1. 物理直觉与适用范围
+- **什么是超级块（Superblock Factor `F > 1`）**：仅 **SIMT 模式**支持的“拼单合并”机制（SIMD 模式恒有 `F = 1`）。当单个逻辑 program 很小（如 `W=4, B=4KB`）而 `grid` 很大（如 `g=224`）时，直接 1-to-1 映射到 56 核会导致单核槽位吃不满、却要串行跑 4 波；开启 `F=2/4/8` 后，编译器把相邻 **`F` 个逻辑 program 合并打包到 1 个物理核** 上并发执行，直接把波次数压缩至 `1/F`。
+- **C++ 入口**：参数代换 [ContiguousMemoryCostModel.cpp#L1507-L1533](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L1507-L1533)、循环残差 `sbLoopMult()`（[#L865-L894](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L865-L894)）、直线残差（[#L1918-L1924](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L1918-L1924)）。
+
+#### 2. 标定测试与守护验证
 - **标定脚本**：[sb01_single_equiv.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_sb/sb01_single_equiv.py)（`sb_load`, `sb_st_comp`, `sb_st_sus`）、[sb02_loop_equiv.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_sb/sb02_loop_equiv.py)（`sb_loop_core`），共 **2,250 条实测**；
 - **守护验证**：[guard_sb_f.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/guard_f1/guard_sb_f.py)（`sb01`–`sb07` 共 28 路冷态，MAPE **7.58%**，`<=15%` 达 **92.9%**）+ [guard_ext_p0p1.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/guard_f1/guard_ext_p0p1.py)（`e16` 外推至 `F=8`，误差仅 **`-7.2%`**）。
-- **完整映射公式**（`sbLoopMult()`，[ContiguousMemoryCostModel.cpp#L868-L897](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L868-L897)）：
-  $$R_{\text{eff}} = W \cdot F,\qquad B_{\text{core}} = F \cdot B_{\text{prog}},\qquad g_{\text{phys}} = \lceil g_{\text{logical}} / F \rceil$$
-  - **直线冷态残差乘子**：$M_{\text{sl}} = 1 + 0.18 \cdot \log_2 F$；
-  - **生产态循环冷态残差乘子**（`store_only` 与 `hasReduction` 为 `1.0`；热态恒为 `1.0`）：
-    - `B_prog <= 4KB`：`slope = 0.12 · (B_prog / 4096)`；
-    - `4KB < B_prog <= 8KB`：`slope = 0.12 · (8192 - B_prog) / 4096`；
-    - `B_prog > 8KB`：`slope = 0`；
-    - $M_{\text{loop}} = \text{clamp}(1 + \text{slope} \cdot \log_2 F,\; 0.85, 1.45)$。
+
+#### 3. 两步计算流程（参数代换复用 L1–L4 + 冷态残差微调）
+
+1. **第 1 步：3 个物理代换，直接喂回公式 #3~#6、#8、#10、#12（L1–L4 一行不用改）**：
+   $$R_{\text{eff}} = W \cdot F,\qquad B_{\text{core}} = F \cdot B_{\text{prog}},\qquad g_{\text{phys}} = \lceil g_{\text{logical}} / F \rceil$$
+   - **关键不变量**：每线程搬运量 $I = \dfrac{B_{\text{core}}}{128 \cdot R_{\text{eff}}} = \dfrac{F \cdot B_{\text{prog}}}{128 \cdot (W \cdot F)} = \dfrac{B_{\text{prog}}}{128 \cdot W}$ **完全不变**（每个线程干的活不变，只是单核常驻 warp 扩大 `F` 倍）。
+   - **自动捕捉正反两面**：代换后 L1–L4 自动算出 **缩减波次的收益**，也自动算出 **`F` 过大的反噬**——① `R_eff = W·F` 逼近 `32/64` 撞穿 `1024/R_eff` 寄存器墙触发溢栈；② `g_phys <= 56` 已压成 1 波后再增大 `F` 只会闲置物理核；③ 总数据量守恒，顶满 HBM 带宽时无法突破屋顶线。
+
+2. **第 2 步：冷态残差乘子（仅 SIMT、`F > 1` 且冷态时生效；热态恒为 `1.0`）**：
+   - *物理原因*：第 1 步把 `F` 个 program 等价为 1 整块大连续访存，但真实硬件上 `F` 个逻辑 program 各自算地址、带边界/同步，冷态穿透到 HBM 时会有轻微的分散请求/尾延迟碎片（热态全在片上 L2，无此残差）。
+   - **直线算子（`!isLoop`）**：无跨轮掩盖，碎片直接暴露：
+     $$M_{\text{sl}} = 1 + 0.18 \cdot \log_2 F \qquad (\text{即 } F=2 \to 1.18\times,\; F=4 \to 1.36\times,\; F=8 \to 1.54\times)$$
+   - **循环算子（`isLoop`，生产态 `AutoBlockify=True`）**：
+     - `store_only`（纯写）或 `hasReduction`（归约）直接返回 **`1.0`**；
+     - 其余常规读写循环按单个逻辑 program 字节数 `B_prog = B_core / F` 走“4 KB 封顶三角形斜率窗”：
+       ```text
+       if B_prog <= 4 KB:        slope = 0.12 × (B_prog / 4096)        # 极小块如 1KB → 0.03（F=4 仅 +6%）
+       else if B_prog <= 8 KB:   slope = 0.12 × (8192 - B_prog) / 4096 # 4KB→8KB 线性归零
+       else (B_prog > 8 KB):     slope = 0.0                           # >8KB 已被 HBM 带宽屋顶线压死
+       M_loop = clamp(1.0 + slope × log2(F), 0.85, 1.45)
+       ```
+     - *(非生产标定态 `productionAutoBlockify=false` 保留基于 `B_core = 4K/16K/32K` 的旧分段斜率 `[-0.075, +0.11, +0.015]`，仅用于对齐早期微基准。)*
+
+#### 4. 两个直观算例（什么时候赚、什么时候反噬）
+- **`sb02`（`4 KB` `loop_carry`, `K=16`, `g=224`, `W=4`, 冷态）——`F=4` 完美反超 SIMD**：`F=1→2→4` 把 `g_phys` 从 `224 → 112 → 56`（4 波压成 1 波），`R_eff` 仅 `4 → 8 → 16`（零溢出），乘 `M_loop = 1.24` 后实测 **`20.61 µs`**，反超跑 4 波的 SIMD（`25.07 µs`）。
+- **`sb05`（`8 KB` `loop_copy`, `K=16`, `g=224`, `W=16`, 冷态）——`F=4` 撞寄存器墙反噬**：`F=2` 时 `R_eff=32`（32 regs/thread）压成 2 波且 `M_loop=1.0`，收益明显；但 `F=4` 时 `R_eff=64`（仅 16 regs/thread）且 `B_core=32KB`，撞穿公式 #10 寄存器墙严重溢栈，模型自动判断 `F=2` 优于 `F=4`。
 
 ---
 
 ## 三、Dot 关联连续访存公式（#13 ~ #16）
 
-> **为什么要与纯向量分开建模？**
-> - **SIMD 侧**：带 `tl.dot` 的算子不再走向量核 AIV 的 `GM→L2→UB`，而是走 **Cube 核（AIC）通路**：输入 `GM → L2 → L1 → L0A/L0B → Cube MAC`，结果由 **Fixpipe（`L0C → GM`）** 直接写出，或经 **CV 核间交接（AIC→AIV）** 进 `UB → Vector → MTE3 → GM` 做后处理（epilogue）。
-> - **SIMT 侧**：没有 Cube 单元，由 **AIV 向量核用 FMA 指令模拟矩阵乘**！这会带来两个纯向量绝对没有的硬件特征：① `A[M,K]` 连续加载可与 FMA 隐藏，但 **`B[K,N]` 必须按 `K` 行跨步加载并在共享内存里转置**，开销极大；② 超级块合并后若单核工作集 `F·(b_A + b_B + b_out) > 56 KB`，立刻触发 **共享内存/UB 溢出断崖**！
->
-> **统一 C++ 入口**：`ContiguousMemoryCostModel::evaluateDotLdstKernel()`（[ContiguousMemoryCostModel.cpp#L1930-L2200](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L1930-L2200)），支持 **`fp16 / bf16`（共用 55 参）、`f32`（`ieee` SIMD 21 参 + `tf32/hf32` SIMD 21 参 + 共用 `f32` SIMT 34 参 = 76 参）、以及 `int8`（SIMD 21 参 + SIMT 34 参 = 55 参）**，全部复用同一套物理方程，仅按输入字节宽度 `inElemBytes ∈ {1, 2, 4}` 与实测硬件系数切换。
->
+### 3.0 读公式前先懂 5 个硬件背景与 TTIR 判定机制
+
+1. **Cube vs FMA，以及片上各级缓冲（L1 / L0 / UB / SIMT 共享内存）**：
+   - **FMA（Fused Multiply-Add，融合乘加）**：即普通标量/向量指令 `c = a × b + c`。
+   - **SIMD 走 AIC（Cube 核）**：有专用 **Cube 矩阵脉动阵列**，一拍可算整块矩阵乘。通路为 `GM(HBM) → L2(128 MB) → L1 → L0A/L0B → Cube 阵列 → L0C → Fixpipe 直写 GM`（或经 **CV 核间交接** 进 AIV 的 UB 做后处理）。达芬奇架构典型容量：L1 ~512 KB（装 A/B 大 tile，常规 `64×64×32` 远撞不到上限）、L0A/L0B 各 ~64 KB、L0C ~128 KB。
+   - **SIMT 走 AIV（向量核）**：**没有 Cube 硬件单元**，只能靠线程用普通 FMA 指令循环模拟矩阵乘。AIV 片上缓冲在 SIMD 下为 248 KB UB，在纯 SIMT 模式下划出可用共享内存/本地缓冲 **`usable_ub_bytes = 122,880 B ≈ 120 KB`**（见 [ascend_950pr_simd_simt_v1.json#L1738](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/profiles/simd_simt/ascend_950pr_simd_simt_v1.json#L1738) 与 [compiler.py#L1456](file:///d:/work_wj/contiguous-recalib/third_party/ascend/backend/compiler.py#L1456)），由单核上所有 `F` 个超级块共同瓜分。
+
+2. **SIMT 两大独特硬件特征（以及证据来源说明）**：
+   - **特征 ①：左矩阵 `A[M,K]` 读廉价可隐藏，右矩阵 `B[K,N]` 按 `BK` 行开销极大**：
+     - *源码/IR 边界说明*：纯 SIMT 路线在 [compiler.py#L1439-L1483](file:///d:/work_wj/contiguous-recalib/third_party/ascend/backend/compiler.py#L1439-L1483) 绕过 `TritonToLinalg`，直接把 TTIR 交给下游 `bishengir-compile`，因此在 `ttadapter` 的 TTIR 层看不到底层共享内存转置指令。但该物理现象由 3 份硬证据共同锁定：① 上游 TritonGPU FMA lowering 源码（[TritonToTritonGPUPass.cpp#L211-L278](file:///d:/work_wj/contiguous-recalib/lib/Conversion/TritonToTritonGPU/TritonToTritonGPUPass.cpp#L211-L278) 插入 `ttg.convert_layout` 将行优先 `#blocked` 转为 `#ttg.dot_op<opIdx=0/1>`，[FMADotUtility.cpp#L137-L162](file:///d:/work_wj/contiguous-recalib/lib/Conversion/TritonGPUToLLVM/DotOpToLLVM/FMADotUtility.cpp#L137-L162) 展开沿 `k=0..BK-1` 的标量 FMA）；② 950PR 官方微基准 profile（[ascend_950pr_simd_simt_v1.json#L1999-L2039](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/profiles/simd_simt/ascend_950pr_simd_simt_v1.json#L1999-L2039)）实测 `rhs=gm`（读 `B`）净增 `+1298 cycles` 正好是 `lhs=gm`（读 `A`）`+658 cycles` 的 **2 倍**，且写出 `fma_to_row_major` 明确记录经共享内存重排与两次 barrier；③ [suite_dot_cal.py#L40-L95](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/calibration_dot/suite_dot_cal.py#L40-L95) 的 `hoist_ab / hoist_b / fresh_ab` 配对差分实测证实 `fresh_ab - hoist_b`（读 `B`）严格按 `BK` 行数线性增长（`BN=16/32/64` 每行 `14.2 / 34.3 / 41.0 ns`）。
+     - *极简源码与 IR 对照*：
+       ```mlir
+       // TTIR（CostModel 直接分析的 IR，尚无底层布局/转置指令）
+       %a = tt.load %a_ptrs : tensor<16x16x!tt.ptr<f32>>
+       %b = tt.load %b_ptrs : tensor<16x16x!tt.ptr<f32>>
+       %c = tt.dot %a, %b, %zero, inputPrecision = ieee : tensor<16x16xf32> * tensor<16x16xf32> -> tensor<16x16xf32>
+
+       // SIMD（TritonToLinalg, TritonOpConverter.cpp#L2690-L2751）→ Cube 矩阵乘
+       %c = linalg.matmul {input_precision = "ieee"} ins(%a, %b) outs(%zero)
+
+       // SIMT/TritonGPU（TritonToTritonGPUPass.cpp#L258-L276）→ 布局转换 + 标量 FMA
+       %a_dot = ttg.convert_layout %a : tensor<16x16xf32, #blocked> -> tensor<16x16xf32, #ttg.dot_op<{opIdx=0, parent=#blocked}>>
+       %b_dot = ttg.convert_layout %b : tensor<16x16xf32, #blocked> -> tensor<16x16xf32, #ttg.dot_op<{opIdx=1, parent=#blocked}>>
+       %c     = tt.dot %a_dot, %b_dot, %zero
+       ```
+   - **特征 ②：`F · (b_A + b_B + b_out) > 56 KB`（`f32/int8` 为 `64 KB`）溢出断崖的来历**：单核可用共享内存约 `120 KB`，但编译器须为 `B` 转置、`fma_to_row_major` 输出重排及双缓冲对齐预留约一半临时空间，因此当 `F` 个超级块的活跃工作集 `wsKb = F·(b_A + b_B + b_out)/1024` 超过 `56 KB`（`fp16/bf16`）或 `64 KB`（`f32/int8`）时，中间结果被迫溢写至慢速本地内存/GM，实测耗时瞬间暴涨（见下方算例 `dg12`）。
+
+3. **TTIR 层看不到 `L0C → UB` 指令，模型怎么判断走 D2 直写还是 D3 Epilogue（CV 交接 → UB）？**
+   - 靠 [StagePartitioner.cpp#L1557-L1640](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/Analysis/StagePartitioner.cpp#L1557-L1640) 的 `classifyDotStoreSource()` **从 `tt.store` 写出值反向追踪 SSA def-use 链至 `tt.dot`**（自动穿透 `scf.for` 的 `iter_arg/yield`、`tt.reshape`、`tt.trans`）：
+     - 中间无任何计算 → 标为 **`Direct`** → 下游走 Fixpipe `L0C → GM`（**公式 #14 D2**）；
+     - 中间仅经过 `arith.truncf / extf / tt.fp_to_fp` → 标为 **`CastOnly`** → 走 D2 + 一次性 `castF16Cv`（`+197.3 ns`）；
+     - 中间经过任意 tensor 计算指令（`arith.addf / mulf / maximumf / select / math.*` 等）或 dot 后存在 `bias` 加载（`hasBiasLoad=true`，[StageRouteCostModel.cpp#L4314-L4315](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/StageRouteCostModel.cpp#L4314-L4315)）→ Cube 核无法直接计算通用向量操作，下游必然走 `AIC → CV 交接 → AIV UB → MTE3` → 标为 **`Epilogue`（公式 #15 D3）**！
+
+4. **什么是 `f32` 的 `ieee` 与 `tf32 / hf32`？怎么从 IR 区分？**
+   - 三者输入/输出内存都是 32 位 `float32`（1 符号 + 8 指数 + 23 尾数）。**`ieee`** 保留全部 23 位尾数（Cube 需多次低精度仿真拼凑，较慢）；**`tf32`（NVIDIA） / `hf32`（昇腾 HiFloat-32）** 保留 8 位指数、把尾数截短到 10 位（19-bit）直接进 Cube 硬算，长 K-loop 快近 2 倍（[TritonOpConverter.cpp#L2701-L2704](file:///d:/work_wj/contiguous-recalib/third_party/ascend/lib/TritonToLinalg/TritonOpConverter.cpp#L2701-L2704) 自动把 `TF32` 映射为 `HF32`）；SIMT AIV 核原生跑 32 位标量 FMA，故 SIMT 下 `ieee` 与 `tf32/hf32` 耗时完全一致（中位比 `1.000`）。
+   - CostModel 直接在 [StagePartitioner.cpp#L458-L465](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/Analysis/StagePartitioner.cpp#L458-L465) 调 **`dot.getInputPrecision()`** 从 TTIR 的 `tt.dot` 属性读取，再由 [StageRouteCostModel.cpp#L4219-L4237](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/StageRouteCostModel.cpp#L4219-L4237) 自动切 `F32Tf32` / `F32Ieee` 参数组。
+
+5. **#13 ~ #16 的关系与精确准入边界（`StageRouteCostModel.cpp#L4172-L4375`）**：
+   - **不是 4 套独立公式，而是 1 个 Dot 算子的“三笔账单串联 + 多类型扩展”**，统一在 `ContiguousMemoryCostModel::evaluateDotLdstKernel()`（[ContiguousMemoryCostModel.cpp#L1928-L2198](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L1928-L2198)）中计算：
+     $$T_{\text{total}} = \underbrace{T_{\text{launch}}}_{\text{① 启动+多核同步}} + \text{波次数} \times \Big(\underbrace{T_{\text{D1}}}_{\text{② 读 A/B + 算 Dot (\#13)}} + \underbrace{T_{\text{D2 或 D3}}}_{\text{③ 直写或后处理 (\#14/\#15)}}\Big)$$
+   - | 维度 | 精确适用边界 |
+     |---|---|
+     | **数据类型（#16 D4）** | `fp16` / `bf16`（共用 55 参）、`f32`（`ieee` SIMD 21 参 + `tf32/hf32` SIMD 21 参 + 共用 `f32` SIMT 34 参 = 76 参）、`int8`（55 参）；`batch==1`，单核 1 个 `tl.dot`，`BM, BN, BK >= 16`（`int64` 不被 Triton `tl.dot` 支持） |
+     | **是否支持 Mask？** | **不支持**（`#L4265` 凡任意 load/store 带 `masked` 或含间接/原子/归约/条件分支即退出并回退原有模型） |
+     | **适用 `grid`** | 标定覆盖 **`g = 1 .. 448`**（任意 `g >= 1` 按波次外推）；唯一例外：`g=1, K=1, flops<=16384` 纯单核直写保留原 `TinyCubeRoofline` |
+     | **冷态 / 热态** | 调用 `inferIsCold(dotWsBytes)` 按 `<= 64 MiB` 判热、`> 64 MiB` 判冷，并内置小工作集 L2 自动吸收斜坡（全片总读 `< 80~100 KB` 时冷态 HBM 惩罚自动衰减至 `0`） |
+
 > **通用几何量**：$\text{flops} = 2 \cdot BM \cdot BN \cdot BK$，$b_A = BM \cdot BK \cdot \text{inElemBytes}$，$b_B = BK \cdot BN \cdot \text{inElemBytes}$，$b_{\text{out}} = BM \cdot BN \cdot \text{outElemBytes}$，$b_{\text{loop}} = n_{\text{loopA}} b_A + n_{\text{loopB}} b_B$，$b_{\text{hoist}} = n_{\text{hoistA}} b_A + n_{\text{hoistB}} b_B$，$\text{totReadMb} = g \cdot (b_{\text{hoist}} + \mathbb{I}[K>1] K b_{\text{loop}} + b_{\text{bias}}) / 2^{20}$。
+
+### 3.1 三个真实算例一步步代入（看懂每一项怎么驱动最终 `µs`）
+
+1. **算例 1（极小直线 `dg01`：`fp16→f32`, `16×16×16, K=1, g=224, W=4`, 热态）——为什么 SIMT `F=4` 赢？**
+   - 几何量：`flops = 8192`，`bA = bB = 512 B`，`bOut = 1024 B`，`bHoist = 1024 B`。
+   - **SIMD 代入**：`mcFrac=1, waveEff=4` → `T_launch = 811.6 + 3388.0 = 4199.6 ns`（占总耗时 88%！）；`T_mac = 137.9 ns`，`gmToL1(1024) = 148.2 + 1024/118.3 = 156.9 ns` → `T_D1 = 0.1 × max(137.9, 156.9) = 15.7 ns`；`T_D2 = 127.3 + 1024/349.5 = 130.2 ns` → 总计 `4199.6 + 4×(15.7 + 130.2) =` **`4.78 µs`**（NPU 实测 **`4.69 µs`**）。
+   - **SIMT `F=4` 代入**：`nPhys = 224/4 = 56 → waves = 1`（4 波压 1 波）→ `T_launch = 716.5 + 917.5 + 163.8×2 = 1961.6 ns`（比 SIMD 省 `2.24 µs`！）；小块 FMA `tFma = (78.3 + 8192×0.004535)×1.970 = 227.4 ns`，`ldA(sl) = 319.8×1.30 = 415.8 ns`，`ldB(sl) = 16×14.24×0.851 = 194.0 ns` → `T_D1 = 837.2 ns`；`T_D2 = (1024/20.95)×1.36 = 66.5 ns`（`wsKb = 8 KB <= 56 KB`，零溢出）→ 总计 `1961.6 + 1×(837.2 + 66.5) =` **`2.87 µs`**（NPU 实测 **`3.05 µs`**）。
+
+2. **算例 2（中大块循环 `dg06`：`fp16→f32`, `32×32×32, K=6, hoist_b, g=224, W=4`, 热态）——为什么 SIMD 瞬间反杀 3×？**
+   - 几何量：`flops = 65536`（涨 8 倍），`bA = bB = 2048 B`，`bOut = 4096 B`。
+   - **SIMD 代入**：`T_mac = 137.9 + 0.001073×(256 - 90.5) = 138.1 ns`（Cube 按 $\sqrt{\text{flops}}$ 几乎不涨！）；`gmToL1(2048) = 165.5 ns` → 每轮 `max(138.1, 165.5) = 165.5 ns`；`T_D1 = 0.25×165.5 + 6×165.5 = 1034.4 ns`；`T_D2 = 139.0 ns`；`4` 波循环体 `4693.6 ns` 减去多核同步重叠 `0.35×3388` → 总计 `4199.6 + 3507.8 =` **`7.71 µs`**（NPU 实测 **`8.08 µs`**）。
+   - **SIMT `F=4` 代入**：`flops > 8192` 掉入大块 FMA 线性斜率 `tFma = (78.3 + 65536×0.023986) × 2.146 = 3541 ns/轮`！加每轮隐藏后 `ldA = 147.4 ns` 与循环外 `tHoistB = 1461 ns` → `T_D1 = 1461 + 6×(3541 + 147.4) = 23592 ns`（光 6 轮 FMA 烧掉 `21.2 µs`）；`T_D2 = 266 ns`（`wsKb = 32 KB <= 56 KB`）→ 总计 `1961.6 + 23592 + 266 =` **`25.82 µs`**（NPU 实测 **`26.29 µs`**）。
+
+3. **算例 3（溢出断崖 `dg12`：`64×64×32, fp16→f32, K=1, g=224, F=4`）**：
+   - `bA = 4 KB, bB = 4 KB, bOut = 16 KB` → `wsKb = 4×(4+4+16) = 96 KB`，超出 `56 KB` 门槛 `40 KB`；
+   - 满核 `spillRate = 479.45 ns/KB` → **`T_spill = 479.45 × 40 = +19.18 µs`！** 单这一项溢出惩罚就把 `F=4` 推高至 **`36.57 µs`**（实测 `35.39 µs`），反而不如零溢出的 `F=2`（`wsKb = 48 KB`，实测 `24.28 µs`）。
 
 ---
 
@@ -957,6 +1037,6 @@ $$
 | 纯向量满核大块（`>=16KB`, `g=56`）带宽受限 | **SIMD** | 满核 HBM 带宽 1.4~1.5 TB/s vs SIMT 0.85~1.28 TB/s（快 **1.2~1.8×**） |
 | 2D 运行时行步长（`c2`）或 `bf16`/`int64` 纯向量访存 | **SIMD** | SIMD 几乎零额外惩罚；SIMT 乘 `1.4~2.0×` 且 2D HBM 效率仅 `0.58×` |
 | **纯向量多波次小块循环（`g>=112, B<=4KB`）** | **SIMT (`F=2/4/8`)** | 超级块将波次数从 4~8 波压到 1 波，**反超 SIMD 1.22× ~ 2.56×** |
-| **纯向量 4KB 纯写循环 / 同基址多写 / 半有效动态 Mask 循环** | **SIMT** | SIMT 无同指针 MTE3 串行、无 `linalg.fill` 打断双缓冲、写持续发射极快（反超 **1.1~3.4×**） |
+| **低并发/小 `grid`（未触及 HBM 写带宽上限）的 4KB 纯写循环 / 同基址多写 / 半有效动态 Mask 带 `other` 纯读循环** | **SIMT** | SIMT 无同指针 MTE3 串行、无 `linalg.fill` 打断双缓冲、小块写持续发射 `T_sus` 极快（反超 **1.1~3.4×**；注：全 true 动态 Mask 及满核高总写量纯写循环仍为 SIMD 更快） |
 | **Dot 极小块直线（`16×16×16, K=1`，含 bias+ReLU epilogue）** | **SIMT (`F=4`)** | 免除 AIC `3.39 µs` 多核同步与 CV 交接，**反超 SIMD 1.54× ~ 1.84×** |
 | **Dot 中大块（`>=32×32×32`）或任何 K-loop（`K>=4`）** | **SIMD (Cube)** | Cube 算力 + MTE2 流水重叠 + Fixpipe 写出压倒性占优，**快 SIMT 1.5× ~ 15×** |
