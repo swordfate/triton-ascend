@@ -820,7 +820,6 @@ static bool blockPointerCanUseFlatMemoryCurve(Value pointer, Type valueType);
 static StageMemoryAccess describeMemoryAccess(Operation *operation,
                                               Value pointer, Type valueType,
                                               bool store);
-static int8_t findDirectDotOperandIndex(Value value, unsigned depth = 0);
 
 static double getNonNegativeNumericAttr(Operation *operation,
                                         llvm::ArrayRef<llvm::StringRef> names) {
@@ -1100,13 +1099,6 @@ static void accumulateOneOperation(
     work.memoryAccesses.push_back(
         describeMemoryAccess(operation, operation->getOperand(0),
                              result.getType(), /*store=*/false));
-    if (name == "tt.load") {
-      const int8_t dotIdx = findDirectDotOperandIndex(result);
-      if (dotIdx >= 0) {
-        work.memoryAccesses.back().feedsDotOperand = true;
-        work.memoryAccesses.back().dotOperandIndex = dotIdx;
-      }
-    }
     // Credit a load only if all consumers use a supported dot operand path
     // in the same dynamic region. An escape or non-dot use retains GM cost.
     auto &paths = work.memoryAccesses.back().dotConsumerPaths;
@@ -1554,126 +1546,6 @@ static bool fromDotAccumulator(Value value, unsigned depth = 0) {
   return foundDot;
 }
 
-static StageMemoryAccess::DotStoreKind
-classifyDotStoreSourceImpl(Value value,
-                           llvm::SmallPtrSetImpl<const void *> &visited,
-                           unsigned depth = 0) {
-  using Kind = StageMemoryAccess::DotStoreKind;
-  if (!value || depth >= 24)
-    return Kind::None;
-  if (!visited.insert(value.getAsOpaquePointer()).second)
-    return Kind::None;
-
-  if (auto arg = dyn_cast<BlockArgument>(value)) {
-    Operation *parent = arg.getOwner() ? arg.getOwner()->getParentOp() : nullptr;
-    if (parent && parent->getName().getStringRef() == "scf.for" &&
-        parent->getNumRegions() > 0 && !parent->getRegion(0).empty()) {
-      const unsigned idx = arg.getArgNumber();
-      if (idx >= 1) {
-        Block &body = parent->getRegion(0).front();
-        Operation *term = body.getTerminator();
-        if (term && idx - 1 < term->getNumOperands()) {
-          Kind k = classifyDotStoreSourceImpl(term->getOperand(idx - 1),
-                                              visited, depth + 1);
-          if (k != Kind::None)
-            return k;
-        }
-        if (2 + idx < parent->getNumOperands())
-          return classifyDotStoreSourceImpl(parent->getOperand(2 + idx),
-                                            visited, depth + 1);
-      }
-    }
-    return Kind::None;
-  }
-
-  Operation *def = value.getDefiningOp();
-  if (!def)
-    return Kind::None;
-  const llvm::StringRef name = def->getName().getStringRef();
-  if (isDotOperationName(name))
-    return Kind::Direct;
-  if (name == "scf.for" && def->getNumRegions() > 0 &&
-      !def->getRegion(0).empty()) {
-    if (auto res = dyn_cast<OpResult>(value)) {
-      const unsigned resIdx = res.getResultNumber();
-      Block &body = def->getRegion(0).front();
-      Operation *term = body.getTerminator();
-      if (term && resIdx < term->getNumOperands())
-        return classifyDotStoreSourceImpl(term->getOperand(resIdx), visited,
-                                          depth + 1);
-    }
-    return Kind::None;
-  }
-  if (name == "tt.load" || name == "tt.gather" || name == "tt.store" ||
-      name.starts_with("tt.atomic") || name == "arith.constant")
-    return Kind::None;
-  if (name == "arith.truncf" || name == "arith.extf" || name == "tt.fp_to_fp") {
-    if (def->getNumOperands() >= 1) {
-      Kind inner =
-          classifyDotStoreSourceImpl(def->getOperand(0), visited, depth + 1);
-      if (inner == Kind::Direct || inner == Kind::CastOnly)
-        return Kind::CastOnly;
-      return inner;
-    }
-    return Kind::None;
-  }
-  if (name == "tt.reshape" || name == "tt.trans" ||
-      name == "unrealized_conversion_cast") {
-    if (def->getNumOperands() >= 1)
-      return classifyDotStoreSourceImpl(def->getOperand(0), visited, depth + 1);
-    return Kind::None;
-  }
-  // Any other tensor-valued compute op (addf, mulf, maximumf, select, math.*, etc.)
-  for (Value operand : def->getOperands()) {
-    if (!isa<RankedTensorType>(operand.getType()))
-      continue;
-    Kind inner = classifyDotStoreSourceImpl(operand, visited, depth + 1);
-    if (inner != Kind::None)
-      return Kind::Epilogue;
-  }
-  return Kind::None;
-}
-
-static StageMemoryAccess::DotStoreKind classifyDotStoreSource(Value value) {
-  llvm::SmallPtrSet<const void *, 32> visited;
-  return classifyDotStoreSourceImpl(value, visited, 0);
-}
-
-static int8_t findDirectDotOperandIndex(Value value, unsigned depth) {
-  if (!value || depth >= 6)
-    return -1;
-  int8_t found = -1;
-  for (OpOperand &use : value.getUses()) {
-    Operation *consumer = use.getOwner();
-    if (!consumer)
-      continue;
-    const llvm::StringRef name = consumer->getName().getStringRef();
-    if (isDotOperationName(name)) {
-      const unsigned opNo = use.getOperandNumber();
-      if (opNo < 2) {
-        if (found == -1)
-          found = static_cast<int8_t>(opNo);
-        else if (found != static_cast<int8_t>(opNo))
-          return -1;
-      }
-      continue;
-    }
-    if ((name == "arith.truncf" || name == "arith.extf" ||
-         name == "tt.fp_to_fp" || name == "tt.reshape" || name == "tt.trans" ||
-         name == "unrealized_conversion_cast") &&
-        consumer->getNumResults() == 1) {
-      int8_t sub = findDirectDotOperandIndex(consumer->getResult(0), depth + 1);
-      if (sub >= 0) {
-        if (found == -1)
-          found = sub;
-        else if (found != sub)
-          return -1;
-      }
-    }
-  }
-  return found;
-}
-
 static Value stripPredicateShapeOps(Value value) {
   for (unsigned depth = 0; depth < 16; ++depth) {
     Operation *definition = value.getDefiningOp();
@@ -1933,10 +1805,6 @@ static StageMemoryAccess describeMemoryAccess(Operation *operation,
   access.fromDotAccumulator =
       store && operation->getName().getStringRef() == "tt.store" &&
       fromDotAccumulator(operation->getOperand(1));
-  if (store && operation->getName().getStringRef() == "tt.store" &&
-      operation->getNumOperands() > 1) {
-    access.dotStoreKind = classifyDotStoreSource(operation->getOperand(1));
-  }
   access.elementBits = getElementBits(valueType);
   if (auto shaped = dyn_cast<ShapedType>(valueType))
     if (shaped.hasStaticShape())

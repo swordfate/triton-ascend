@@ -4362,8 +4362,6 @@ static double routeFixedSystemCycles(const CandidateProfile &profile,
                                      const StageRoutePlan &plan,
                                      int64_t kernelArgumentCount,
                                      bool routeHasGlobalLoad) {
-  if (plan.diagnostic<bool>("dot_ldst_owns_full_elapsed"))
-    return 0.0;
   double cycles = profile.kernelTiming.boundarySystemCycles(
       route, plan.routeSuperblockFactor, plan.runtimePhysicalProgramCount);
   if (plan.diagnostic<bool>("contiguous_memory_v2_owns_boundary")) {
@@ -4398,24 +4396,19 @@ completeCandidateCosts(const SimdSimtCostReport &report,
       routeFixedSystemCycles(profile, kAllSimtOnly, report.stageModel.allSimt,
                              kernelArgumentCount, routeHasGlobalLoad);
   if (!report.stageModel.allSimt.diagnostic<bool>(
-          "contiguous_memory_v2_applied") &&
-      !report.stageModel.allSimt.diagnostic<bool>(
-          "dot_ldst_owns_full_elapsed")) {
+          "contiguous_memory_v2_applied")) {
     if (auto adjustment = tinyStraightLineSimtMemoryAdjustment(
             report.stageModel, report.stageModel.allSimt,
             profile.kernelTiming.tinyStraightLineSimtMemoryCompletion))
       scores.allSimtOnly = std::max(0.0, scores.allSimtOnly + *adjustment);
   }
-  if (!report.stageModel.allSimt.diagnostic<bool>(
-          "dot_ldst_owns_full_elapsed")) {
-    if (auto adjustment = simtNonAffineRank1MemoryAdjustment(
-            report.stageModel, report.stageModel.allSimt,
-            report.sourceLogicalProgramCountHint > 0
-                ? report.sourceLogicalProgramCountHint
-                : report.logicalProgramCountHint,
-            profile.kernelTiming.simtNonAffineRank1MemoryCompletion))
-      scores.allSimtOnly = std::max(0.0, scores.allSimtOnly + *adjustment);
-  }
+  if (auto adjustment = simtNonAffineRank1MemoryAdjustment(
+          report.stageModel, report.stageModel.allSimt,
+          report.sourceLogicalProgramCountHint > 0
+              ? report.sourceLogicalProgramCountHint
+              : report.logicalProgramCountHint,
+          profile.kernelTiming.simtNonAffineRank1MemoryCompletion))
+    scores.allSimtOnly = std::max(0.0, scores.allSimtOnly + *adjustment);
   scores.mixedSimdSimt +=
       routeFixedSystemCycles(profile, kMixedSimdSimt, report.stageModel.mixed,
                              kernelArgumentCount, routeHasGlobalLoad);
@@ -4481,8 +4474,7 @@ populateSelectedRouteElapsedPrediction(SimdSimtCostReport &report,
   prediction.fixedSystemCycles =
       routeFixedSystemCycles(profile, prediction.candidate, *plan,
                              kernelArgumentCount, routeHasGlobalLoad);
-  if (report.decision == SimdSimtCandidateKind::AllSIMTOnly &&
-      !plan->diagnostic<bool>("dot_ldst_owns_full_elapsed")) {
+  if (report.decision == SimdSimtCandidateKind::AllSIMTOnly) {
     if (!plan->diagnostic<bool>("contiguous_memory_v2_applied")) {
       if (auto adjustment = tinyStraightLineSimtMemoryAdjustment(
               report.stageModel, *plan,

@@ -238,22 +238,9 @@ struct StageMemoryAccess {
   bool maskedStoreHasMatchingLoadDependency = false;
   /// Fraction of statically provable active elements in the memory mask.
   double activeElementRatio = 1.0;
-  enum class DotStoreKind {
-    None,
-    Direct,
-    CastOnly,
-    Epilogue,
-  };
   /// TTIR provenance only, not an unconditional layout/ISA claim. A measured
   /// lowering contract must additionally match shape, dtype and launch shape.
   bool fromDotAccumulator = false;
-  /// True when this load directly feeds operand 0 (lhs) or operand 1 (rhs) of
-  /// a tt.dot (either in the same block or across an enclosing scf.for).
-  bool feedsDotOperand = false;
-  int8_t dotOperandIndex = -1;
-  /// Exact TTIR provenance of a tt.store from a tt.dot result (including
-  /// scf.for loop-carried dot accumulators).
-  DotStoreKind dotStoreKind = DotStoreKind::None;
   /// Nonempty only when every use is a direct dot input in the same block.
   /// A composite dot profile may then own this load instead of the GM model.
   std::vector<std::string> dotConsumerPaths;

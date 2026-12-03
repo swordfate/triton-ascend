@@ -208,81 +208,6 @@ public:
     double straightLineLog2fSlope = 0.18;
   };
 
-  struct DotLdstSimdParams {
-    double launch1Hot = 811.645885;
-    double launch1Cold = 766.498112;
-    double mcSyncHot = 3387.956472;
-    double mcSyncCold = 3488.711065;
-    double macG1 = 59.214836;
-    double macMc = 137.934095;
-    double macSqrtFlop = 0.001073;
-    double l1LatG1Hot = 45.435361;
-    double l1LatG1Cold = 153.914982;
-    double l1LatMcHot = 148.198512;
-    double l1LatMcCold = 309.702321;
-    double l1BwHotPerWave = 118.337357;
-    double l1BwColdPerWave = 29.983236;
-    double fixLat = 127.269916;
-    double fixBw = 349.530194;
-    double castF16Cv = 197.324634;
-    double epiCvLat = 118.758922;
-    double epiCvBw = 500.0;
-    double epiBiasColdMult = 0.677453;
-    double slColdWaveLat = 116.818232;
-    double k1WaveScale = 0.1;
-  };
-
-  struct DotLdstSimtParams {
-    double launchHot = 716.475442;
-    double launchCold = 702.574094;
-    double mcSync = 917.499989;
-    double fmaC0 = 78.282094;
-    double fmaPerFlop16 = 0.004535;
-    double fmaPerFlopBig = 0.023986;
-    double fmaF2Mult = 1.122396;
-    double fmaF4Mult = 1.970232;
-    double fmaWGain = 0.101942;
-    double ldaHot0 = 80.887278;
-    double ldaHotBw = 3.567711;
-    double ldaColdAdd = 80.0;
-    double ldbKrow16 = 14.24474;
-    double ldbKrow32 = 34.298647;
-    double ldbKrow64 = 41.031387;
-    double ldbF2Mult = 0.709608;
-    double ldbF4Mult = 0.851341;
-    double ldbCold56Mult = 3.383574;
-    double stLat = 0.0;
-    double stBw = 20.954386;
-    double spillG1Slope = 83.43177;
-    double spillMcSlope = 479.44957;
-    double epiBiasHotBw = 11.254601;
-    double epiBiasColdBw = 18.487594;
-    double slALat = 319.841259;
-    double slBColdMult = 2.704227;
-    double fmaN32Extra = 0.149427;
-    double fmaSizeF2Slope = 0.062275;
-    double fmaSizeF4Slope = 0.087784;
-    double epiSlColdDiscount = 0.543055;
-    double epiHotCredit = 104.754401;
-    double launchFStep = 163.819551;
-    double epiKloopF2Mult = 1.127494;
-    double epiKloopF14Mult = 0.939927;
-  };
-
-  struct DotLdstParams {
-    bool enabled = false;
-    DotLdstSimdParams simd;
-    DotLdstSimtParams simt;
-    bool hasF32Ieee = false;
-    bool hasF32Tf32 = false;
-    bool hasInt8 = false;
-    DotLdstSimdParams f32IeeeSimd;
-    DotLdstSimdParams f32Tf32Simd;
-    DotLdstSimtParams f32Simt;
-    DotLdstSimdParams int8Simd;
-    DotLdstSimtParams int8Simt;
-  };
-
   std::string version;
   std::string hardware;
   std::string contentSha256;
@@ -292,7 +217,6 @@ public:
   RooflineModeParams rooflineSimd;
   RooflineModeParams rooflineSimt;
   SuperblockParams sb;
-  DotLdstParams dotLdst;
   double redFirstWaveRampNs = 1800.0;
 
   static llvm::Expected<std::shared_ptr<const ContiguousMemoryParameters>>
@@ -341,38 +265,6 @@ public:
                                      bool hasReduction, bool isCold,
                                      bool productionAutoBlockify = true,
                                      bool multiWaveHint = false);
-
-  /// Calibrated contiguous dot load/store query covering D1 (GM->L1->L0->dot),
-  /// D2 (dot->GM direct/cast/dual store), and D3 (dot->UB->vector->GM epilogue).
-  enum class DotInputDtype { F16 = 0, F32Ieee = 1, F32Tf32 = 2, Int8 = 3 };
-
-  struct DotLdstQuery {
-    int64_t bm = 16;
-    int64_t bn = 16;
-    int64_t bk = 16;
-    int64_t kIters = 1;
-    int64_t grid = 1;
-    int64_t superblockFactor = 1;
-    int64_t numWarps = 4;
-    bool isCold = true;
-    DotInputDtype inDtype = DotInputDtype::F16;
-    int64_t inElemBytes = 2;
-    int64_t nHoistA = 1;
-    int64_t nHoistB = 1;
-    int64_t nLoopA = 0;
-    int64_t nLoopB = 0;
-    int64_t nStores = 1;
-    int64_t outElemBytes = 4;
-    bool isCastF16 = false;
-    bool isEpilogue = false;
-    bool hasBiasLoad = false;
-    double biasBytes = 0.0;
-  };
-
-  /// Evaluate whole-kernel elapsed time (ns/cycles) for a contiguous dot kernel.
-  static double evaluateDotLdstKernel(const ContiguousMemoryParameters &params,
-                                      StageMode mode,
-                                      const DotLdstQuery &query);
 };
 
 } // namespace mlir::ascend
