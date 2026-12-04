@@ -1,0 +1,90 @@
+START 2026-11-27 12:52:11 card=2 script=s00_basics/s00_residency.py args=--out-dir /root/work/ldst_runs/chain_20261127_1250/s00_residency
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== s00_residency == host=c00946898 device=0 time=2026-11-27 12:52:15 residency=cold n_launch=10 quick=False passes=4 dry_run=False
+[WARNING] AutoBlockify disabled for kernel 's00b_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/load/1024B/hot                       ppmax=       131.0 ns  pmed=       131.0 ns  ticks=    131.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+  simd/W4/load/1024B/cold                      ppmax=       405.5 ns  pmed=       405.5 ns  ticks=    405.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+[WARNING] AutoBlockify disabled for kernel 's00b_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/store/1024B/hot                      ppmax=       110.0 ns  pmed=       110.0 ns  ticks=    110.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  simd/W4/store/1024B/cold                     ppmax=       221.0 ns  pmed=       221.0 ns  ticks=    221.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+[WARNING] AutoBlockify disabled for kernel 's00b_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/load/4096B/hot                       ppmax=       141.0 ns  pmed=       141.0 ns  ticks=    141.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+  simd/W4/load/4096B/cold                      ppmax=       405.0 ns  pmed=       405.0 ns  ticks=    405.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+[WARNING] AutoBlockify disabled for kernel 's00b_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/store/4096B/hot                      ppmax=       119.5 ns  pmed=       119.5 ns  ticks=    119.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  simd/W4/store/4096B/cold                     ppmax=       236.5 ns  pmed=       236.5 ns  ticks=    236.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+[WARNING] AutoBlockify disabled for kernel 's00b_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/load/16384B/hot                      ppmax=       198.0 ns  pmed=       198.0 ns  ticks=    198.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+  simd/W4/load/16384B/cold                     ppmax=       503.0 ns  pmed=       503.0 ns  ticks=    503.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+[WARNING] AutoBlockify disabled for kernel 's00b_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/store/16384B/hot                     ppmax=       172.0 ns  pmed=       172.0 ns  ticks=    172.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  simd/W4/store/16384B/cold                    ppmax=       250.0 ns  pmed=       250.0 ns  ticks=    250.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+[WARNING] AutoBlockify disabled for kernel 's00b_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/load/65536B/hot                      ppmax=       488.0 ns  pmed=       488.0 ns  ticks=    488.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+  simd/W4/load/65536B/cold                     ppmax=       766.0 ns  pmed=       766.0 ns  ticks=    766.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+[WARNING] AutoBlockify disabled for kernel 's00b_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/store/65536B/hot                     ppmax=       403.0 ns  pmed=       403.0 ns  ticks=    403.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  simd/W4/store/65536B/cold                    ppmax=       484.5 ns  pmed=       484.5 ns  ticks=    484.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+[WARNING] AutoBlockify disabled for kernel 's00b_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/load/131072B/hot                     ppmax=       884.0 ns  pmed=       884.0 ns  ticks=    884.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+  simd/W4/load/131072B/cold                    ppmax=      1173.5 ns  pmed=      1173.5 ns  ticks=   1173.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+[WARNING] AutoBlockify disabled for kernel 's00b_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/store/131072B/hot                    ppmax=       715.0 ns  pmed=       715.0 ns  ticks=    715.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  simd/W4/store/131072B/cold                   ppmax=       809.0 ns  pmed=       809.0 ns  ticks=    809.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+[2026-11-27 12:53:08] [WARNING] [433636] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 12:53:08] [WARNING] [433636] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 12:53:08] [WARNING] [433636] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 12:53:13] [INFO] [434212] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_atmitlki/c00946898_433636_20261127125308242_ascend_pt
+|/-\|/-\|/-[2026-11-27 12:53:24] [INFO] [434221] profiler.py: CANN profiling data parsed in a total time of 0:00:10.529701
+\[2026-11-27 12:53:25] [INFO] [434212] profiler.py: All profiling data parsed in a total time of 0:00:12.011303
+[2026-11-27 12:53:30] [WARNING] [433636] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 12:53:30] [WARNING] [433636] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 12:53:30] [WARNING] [433636] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 12:53:36] [INFO] [434518] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_g6o3yqyf/c00946898_433636_20261127125330167_ascend_pt
+|/-\|/-\|/-[2026-11-27 12:53:47] [INFO] [434527] profiler.py: CANN profiling data parsed in a total time of 0:00:10.519967
+\[2026-11-27 12:53:48] [INFO] [434518] profiler.py: All profiling data parsed in a total time of 0:00:11.873363
+  simt/W4/load/1024B/hot                       ppmax=       228.1 ns  pmed=       228.1 ns  ticks=    375.0  rate=1644  {'stack_bytes': 0, 'used_regs': 15, 'op': 'load', 'bytes': 1024}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+  simt/W4/load/1024B/cold                      ppmax=       476.3 ns  pmed=       476.3 ns  ticks=    783.0  rate=1644  {'stack_bytes': 0, 'used_regs': 15, 'op': 'load', 'bytes': 1024}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+  simt/W4/store/1024B/hot                      ppmax=       192.8 ns  pmed=       192.8 ns  ticks=    317.0  rate=1644  {'stack_bytes': 0, 'used_regs': 16, 'op': 'store', 'bytes': 1024}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  simt/W4/store/1024B/cold                     ppmax=       304.2 ns  pmed=       304.2 ns  ticks=    500.0  rate=1644  {'stack_bytes': 0, 'used_regs': 16, 'op': 'store', 'bytes': 1024}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  simt/W4/load/4096B/hot                       ppmax=       355.6 ns  pmed=       355.6 ns  ticks=    584.5  rate=1644  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+  simt/W4/load/4096B/cold                      ppmax=       622.9 ns  pmed=       622.9 ns  ticks=   1024.0  rate=1644  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+  simt/W4/store/4096B/hot                      ppmax=       360.1 ns  pmed=       360.1 ns  ticks=    592.0  rate=1644  {'stack_bytes': 0, 'used_regs': 24, 'op': 'store', 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  simt/W4/store/4096B/cold                     ppmax=       622.0 ns  pmed=       622.0 ns  ticks=   1022.5  rate=1644  {'stack_bytes': 0, 'used_regs': 24, 'op': 'store', 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  simt/W16/load/4096B/hot                      ppmax=       349.2 ns  pmed=       349.2 ns  ticks=    574.0  rate=1644  {'stack_bytes': 0, 'used_regs': 15, 'op': 'load', 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+  simt/W16/load/4096B/cold                     ppmax=       610.4 ns  pmed=       610.4 ns  ticks=   1003.5  rate=1644  {'stack_bytes': 0, 'used_regs': 15, 'op': 'load', 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+  simt/W16/store/4096B/hot                     ppmax=       271.6 ns  pmed=       271.6 ns  ticks=    446.5  rate=1644  {'stack_bytes': 0, 'used_regs': 16, 'op': 'store', 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  simt/W16/store/4096B/cold                    ppmax=       380.2 ns  pmed=       380.2 ns  ticks=    625.0  rate=1644  {'stack_bytes': 0, 'used_regs': 16, 'op': 'store', 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  simt/W16/load/16384B/hot                     ppmax=       966.0 ns  pmed=       966.0 ns  ticks=   1588.0  rate=1644  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 16384}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+  simt/W16/load/16384B/cold                    ppmax=      1190.2 ns  pmed=      1190.2 ns  ticks=   1956.5  rate=1644  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 16384}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat,tt.load
+  simt/W16/store/16384B/hot                    ppmax=       727.2 ns  pmed=       727.2 ns  ticks=   1195.5  rate=1644  {'stack_bytes': 0, 'used_regs': 21, 'op': 'store', 'bytes': 16384}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  simt/W16/store/16384B/cold                   ppmax=       950.5 ns  pmed=       950.5 ns  ticks=   1562.5  rate=1644  {'stack_bytes': 0, 'used_regs': 21, 'op': 'store', 'bytes': 16384}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+
+== cold / hot（ppmax ns）==
+mode    W op       bytes  grid         hot        cold  cold/hot
+simd    0 load      1024     1       131.0       405.5      3.10
+simd    0 store     1024     1       110.0       221.0      2.01
+simd    0 load      4096     1       141.0       405.0      2.87
+simd    0 store     4096     1       119.5       236.5      1.98
+simd    0 load     16384     1       198.0       503.0      2.54
+simd    0 store    16384     1       172.0       250.0      1.45
+simd    0 load     65536     1       488.0       766.0      1.57
+simd    0 store    65536     1       403.0       484.5      1.20
+simd    0 load    131072     1       884.0      1173.5      1.33
+simd    0 store   131072     1       715.0       809.0      1.13
+simt    4 load      1024     1       228.1       476.3      2.09
+simt    4 store     1024     1       192.8       304.2      1.58
+simt    4 load      4096     1       355.6       622.9      1.75
+simt    4 store     4096     1       360.1       622.0      1.73
+simt   16 load      4096     1       349.2       610.4      1.75
+simt   16 store     4096     1       271.6       380.2      1.40
+simt   16 load     16384     1       966.0      1190.2      1.23
+simt   16 store    16384     1       727.2       950.5      1.31
+
+== s00_residency done: ok=36 error=0 -> /root/work/ldst_runs/chain_20261127_1250/s00_residency/results/s00_residency_20261127_125422.jsonl
+END 2026-11-27 12:54:28 RC=0

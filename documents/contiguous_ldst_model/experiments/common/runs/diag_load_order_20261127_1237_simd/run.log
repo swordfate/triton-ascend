@@ -1,0 +1,111 @@
+START 2026-11-27 12:37:15 card=2 script=common/diag_load_order.py args=--modes simd --out-dir /root/work/ldst_runs/diag_20261127/load_order_card2_simd
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== diag_load_order == host=c00946898 device=0 time=2026-11-27 12:37:20 residency=cold n_launch=10 quick=False passes=2 dry_run=False
+
+== simd 1024B（每程序；ns；冷：中位 [最小, 最大]；热：中位）==
+[WARNING] AutoBlockify disabled for kernel 'ld_plain'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   load/plain                     407.0  [  379.0,   435.0]   热     112.0
+[WARNING] AutoBlockify disabled for kernel 'ld_plain'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   load/pinned-to-t0              424.0  [  386.0,   450.0]   热     115.0
+[WARNING] AutoBlockify disabled for kernel 'ld_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   load/t0-stored-first           387.5  [  369.0,   429.0]   热     120.0
+[WARNING] AutoBlockify disabled for kernel 'ld_chain'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   load/chain(idx->block)         439.5  [  432.0,   465.0]   热     184.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S0/plain               401.0  [  379.0,   507.0]   热     112.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S0/pinned              410.0  [  367.0,   421.0]   热     115.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S0/t0-stored-first     415.5  [  371.0,   458.0]   热     120.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S0/t0first+pinned      400.5  [  381.0,   408.0]   热     121.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S0/plain               468.0  [  431.0,   588.0]   热     179.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S0/pinned              458.5  [  411.0,   574.0]   热     181.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S0/t0-stored-first     448.0  [  430.0,   546.0]   热     186.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S0/t0first+pinned      454.5  [  412.0,   488.0]   热     188.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L0S1/plain               216.0  [  191.0,   239.0]   热      89.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L0S1/pinned              207.0  [  188.0,   214.0]   热      89.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L0S1/t0-stored-first     211.0  [  191.0,   238.0]   热      96.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L0S1/t0first+pinned      213.0  [  198.0,   229.0]   热      97.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S1/plain               623.0  [  605.0,   699.0]   热     232.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S1/pinned              630.5  [  596.0,   684.0]   热     235.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S1/t0-stored-first     616.0  [  591.0,   726.0]   热     238.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S1/t0first+pinned      690.5  [  634.0,   707.0]   热     240.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S1/plain               662.0  [  638.0,   744.0]   热     265.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S1/pinned              682.5  [  625.0,   757.0]   热     269.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S1/t0-stored-first     630.5  [  600.0,   652.0]   热     273.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S1/t0first+pinned      651.0  [  625.0,   681.0]   热     274.0
+
+== simd 4096B（每程序；ns；冷：中位 [最小, 最大]；热：中位）==
+[WARNING] AutoBlockify disabled for kernel 'ld_plain'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   load/plain                     410.0  [  379.0,   486.0]   热     129.0
+[WARNING] AutoBlockify disabled for kernel 'ld_plain'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   load/pinned-to-t0              394.5  [  391.0,   483.0]   热     131.0
+[WARNING] AutoBlockify disabled for kernel 'ld_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   load/t0-stored-first           408.5  [  382.0,   506.0]   热     136.0
+[WARNING] AutoBlockify disabled for kernel 'ld_chain'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   load/chain(idx->block)         459.5  [  447.0,   548.0]   热     201.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S0/plain               414.5  [  404.0,   443.0]   热     128.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S0/pinned              404.5  [  395.0,   498.0]   热     131.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S0/t0-stored-first     413.5  [  400.0,   440.0]   热     136.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S0/t0first+pinned      428.5  [  397.0,   564.0]   热     138.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S0/plain               475.5  [  446.0,   513.0]   热     213.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S0/pinned              489.5  [  440.0,   608.0]   热     214.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S0/t0-stored-first     463.5  [  444.0,   494.0]   热     220.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S0/t0first+pinned      467.0  [  443.0,   537.0]   热     222.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L0S1/plain               223.0  [  217.0,   230.0]   热     106.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L0S1/pinned              220.0  [  209.0,   293.0]   热     106.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L0S1/t0-stored-first     225.0  [  214.0,   244.0]   热     114.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L0S1/t0first+pinned      219.5  [  209.0,   230.0]   热     115.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S1/plain               665.0  [  628.0,   706.0]   热     271.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S1/pinned              682.0  [  630.0,   700.0]   热     275.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S1/t0-stored-first     688.0  [  669.0,   716.0]   热     278.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S1/t0first+pinned      702.0  [  667.0,   741.0]   热     280.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S1/plain               692.0  [  676.0,   764.0]   热     324.0
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S1/pinned              727.0  [  701.0,   879.0]   热     326.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S1/t0-stored-first     722.0  [  668.0,   850.0]   热     330.0
+[WARNING] AutoBlockify disabled for kernel 'multi_t0first'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S1/t0first+pinned      701.5  [  690.0,   796.0]   热     332.0
+
+== diag_load_order done: ok=48 error=0 -> /root/work/ldst_runs/diag_20261127/load_order_card2_simd/results/diag_load_order_20261127_124145.jsonl
+END 2026-11-27 12:41:52 RC=0

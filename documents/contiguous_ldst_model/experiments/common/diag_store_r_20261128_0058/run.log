@@ -1,0 +1,133 @@
+START 2026-11-28 00:53:31 card=1 script=common/diag_store_r.py args=--out-dir /root/work/ldst_runs/diag3_20261127/store_r
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== diag_store_r == host=c00946898 device=0 time=2026-11-28 00:53:35 residency=cold n_launch=10 quick=False passes=4 dry_run=False
+变体 12 个，测量 4 遍
+[2026-11-28 00:53:43] [WARNING] [1407] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-28 00:53:43] [WARNING] [1407] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-28 00:53:44] [WARNING] [1407] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-28 00:53:47] [INFO] [1513] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_2mwlfzyl/c00946898_1407_20261128005343893_ascend_pt
+|/-\|/-\|/-\|[2026-11-28 00:54:00] [INFO] [1522] profiler.py: CANN profiling data parsed in a total time of 0:00:12.571575
+/[2026-11-28 00:54:01] [INFO] [1513] profiler.py: All profiling data parsed in a total time of 0:00:14.210403
+[2026-11-28 00:54:07] [WARNING] [1407] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-28 00:54:07] [WARNING] [1407] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-28 00:54:08] [WARNING] [1407] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-28 00:54:14] [INFO] [1813] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_gnllogwq/c00946898_1407_20261128005407570_ascend_pt
+|/-\|/-\|/-\|/-\|/[2026-11-28 00:54:33] [INFO] [1822] profiler.py: CANN profiling data parsed in a total time of 0:00:17.900933
+-[2026-11-28 00:54:34] [INFO] [1813] profiler.py: All profiling data parsed in a total time of 0:00:19.697403
+  [rate pass=0] load: med=1661.5 win/prof=0.889 | store: med=1646.8 win/prof=0.961
+  R4/W1_F4_E32                                 ppmax=        54.2 ns  pmed=        53.3 ns  ticks=     90.0  rate=1661  {'stack_bytes': 0, 'used_regs': 14, 'I': 1, 'bytes': 128}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R4/W2_F2_E64                                 ppmax=       279.0 ns  pmed=       224.8 ns  ticks=    463.5  rate=1661  {'stack_bytes': 0, 'used_regs': 14, 'I': 1, 'bytes': 256}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R4/W4_F1_E128                                ppmax=       278.7 ns  pmed=       228.0 ns  ticks=    463.0  rate=1661  {'stack_bytes': 0, 'used_regs': 14, 'I': 1, 'bytes': 512}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R8/W2_F4_E128                                ppmax=       338.6 ns  pmed=       319.1 ns  ticks=    562.5  rate=1661  {'stack_bytes': 0, 'used_regs': 17, 'I': 2, 'bytes': 512}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R8/W4_F2_E256                                ppmax=       331.3 ns  pmed=       318.5 ns  ticks=    550.5  rate=1661  {'stack_bytes': 0, 'used_regs': 16, 'I': 2, 'bytes': 1024}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R8/W8_F1_E512                                ppmax=       328.6 ns  pmed=       319.3 ns  ticks=    546.0  rate=1661  {'stack_bytes': 0, 'used_regs': 16, 'I': 2, 'bytes': 2048}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R16/W4_F4_E512                               ppmax=       805.0 ns  pmed=       755.8 ns  ticks=   1337.5  rate=1661  {'stack_bytes': 0, 'used_regs': 19, 'I': 4, 'bytes': 2048}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R16/W8_F2_E1024                              ppmax=       771.3 ns  pmed=       734.0 ns  ticks=   1281.5  rate=1661  {'stack_bytes': 0, 'used_regs': 19, 'I': 4, 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R16/W16_F1_E2048                             ppmax=       805.9 ns  pmed=       761.4 ns  ticks=   1339.0  rate=1661  {'stack_bytes': 0, 'used_regs': 18, 'I': 4, 'bytes': 8192}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R32/W8_F4_E2048                              ppmax=      2123.4 ns  pmed=      1990.9 ns  ticks=   3528.0  rate=1661  {'stack_bytes': 0, 'used_regs': 24, 'I': 8, 'bytes': 8192}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R32/W16_F2_E4096                             ppmax=      2071.4 ns  pmed=      1855.3 ns  ticks=   3441.5  rate=1661  {'stack_bytes': 0, 'used_regs': 20, 'I': 8, 'bytes': 16384}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R32/W32_F1_E8192                             ppmax=      3208.9 ns  pmed=      2952.1 ns  ticks=   5331.5  rate=1661  {'stack_bytes': 0, 'used_regs': 21, 'I': 8, 'bytes': 32768}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+[2026-11-28 00:56:28] [WARNING] [1407] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-28 00:56:28] [WARNING] [1407] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-28 00:56:30] [WARNING] [1407] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-28 00:56:38] [INFO] [3159] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_9wtgj0xi/c00946898_1407_20261128005628570_ascend_pt
+|/-\|/-\|/-\|/-\|/-\|/-\|/-\[2026-11-28 00:57:07] [INFO] [3169] profiler.py: CANN profiling data parsed in a total time of 0:00:27.956406
+|/[2026-11-28 00:57:09] [INFO] [3159] profiler.py: All profiling data parsed in a total time of 0:00:30.405331
+[2026-11-28 00:57:10] [WARNING] [1407] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-28 00:57:10] [WARNING] [1407] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-28 00:57:12] [WARNING] [1407] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-28 00:57:24] [INFO] [3478] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_55hvimd8/c00946898_1407_20261128005710643_ascend_pt
+|/-\|/-\|/-\|/-\|/-\[2026-11-28 00:57:44] [INFO] [3487] profiler.py: CANN profiling data parsed in a total time of 0:00:19.258585
+[2026-11-28 00:57:45] [INFO] [3478] profiler.py: All profiling data parsed in a total time of 0:00:21.068007
+  [rate pass=1] load: med=1642.6 win/prof=0.870 | store: med=1650.2 win/prof=0.960
+  R4/W1_F4_E32                                 ppmax=        54.8 ns  pmed=        53.9 ns  ticks=     90.0  rate=1643  {'stack_bytes': 0, 'used_regs': 14, 'I': 1, 'bytes': 128}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R4/W2_F2_E64                                 ppmax=       280.3 ns  pmed=       230.0 ns  ticks=    460.5  rate=1643  {'stack_bytes': 0, 'used_regs': 14, 'I': 1, 'bytes': 256}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R4/W4_F1_E128                                ppmax=       277.9 ns  pmed=       228.3 ns  ticks=    456.5  rate=1643  {'stack_bytes': 0, 'used_regs': 14, 'I': 1, 'bytes': 512}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R8/W2_F4_E128                                ppmax=       334.2 ns  pmed=       321.6 ns  ticks=    549.0  rate=1643  {'stack_bytes': 0, 'used_regs': 17, 'I': 2, 'bytes': 512}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R8/W4_F2_E256                                ppmax=       338.8 ns  pmed=       324.0 ns  ticks=    556.5  rate=1643  {'stack_bytes': 0, 'used_regs': 16, 'I': 2, 'bytes': 1024}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R8/W8_F1_E512                                ppmax=       331.5 ns  pmed=       322.2 ns  ticks=    544.5  rate=1643  {'stack_bytes': 0, 'used_regs': 16, 'I': 2, 'bytes': 2048}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R16/W4_F4_E512                               ppmax=       808.8 ns  pmed=       751.5 ns  ticks=   1328.5  rate=1643  {'stack_bytes': 0, 'used_regs': 19, 'I': 4, 'bytes': 2048}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R16/W8_F2_E1024                              ppmax=       782.0 ns  pmed=       742.4 ns  ticks=   1284.5  rate=1643  {'stack_bytes': 0, 'used_regs': 19, 'I': 4, 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R16/W16_F1_E2048                             ppmax=       809.4 ns  pmed=       771.5 ns  ticks=   1329.5  rate=1643  {'stack_bytes': 0, 'used_regs': 18, 'I': 4, 'bytes': 8192}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R32/W8_F4_E2048                              ppmax=      2119.5 ns  pmed=      1883.9 ns  ticks=   3481.5  rate=1643  {'stack_bytes': 0, 'used_regs': 24, 'I': 8, 'bytes': 8192}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R32/W16_F2_E4096                             ppmax=      2226.6 ns  pmed=      2046.3 ns  ticks=   3657.5  rate=1643  {'stack_bytes': 0, 'used_regs': 20, 'I': 8, 'bytes': 16384}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R32/W32_F1_E8192                             ppmax=      2931.9 ns  pmed=      2678.8 ns  ticks=   4816.0  rate=1643  {'stack_bytes': 0, 'used_regs': 21, 'I': 8, 'bytes': 32768}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+[2026-11-28 00:57:45] [WARNING] [1407] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-28 00:57:45] [WARNING] [1407] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-28 00:57:45] [WARNING] [1407] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-28 00:57:48] [INFO] [3930] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_71yrafdh/c00946898_1407_20261128005745541_ascend_pt
+|/-\|/-\[2026-11-28 00:57:55] [INFO] [3939] profiler.py: CANN profiling data parsed in a total time of 0:00:07.485512
+|[2026-11-28 00:57:56] [INFO] [3930] profiler.py: All profiling data parsed in a total time of 0:00:08.513436
+[2026-11-28 00:57:57] [WARNING] [1407] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-28 00:57:57] [WARNING] [1407] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-28 00:57:58] [WARNING] [1407] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-28 00:58:00] [INFO] [4270] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_2jh7tezp/c00946898_1407_20261128005757509_ascend_pt
+|/-\|[2026-11-28 00:58:05] [INFO] [4284] profiler.py: CANN profiling data parsed in a total time of 0:00:04.098241
+/[2026-11-28 00:58:06] [INFO] [4270] profiler.py: All profiling data parsed in a total time of 0:00:05.956916
+  [rate pass=2] load: med=1646.7 win/prof=0.896 | store: med=1648.3 win/prof=0.957
+  R4/W1_F4_E32                                 ppmax=        54.7 ns  pmed=        53.7 ns  ticks=     90.0  rate=1647  {'stack_bytes': 0, 'used_regs': 14, 'I': 1, 'bytes': 128}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R4/W2_F2_E64                                 ppmax=       285.7 ns  pmed=       231.1 ns  ticks=    470.5  rate=1647  {'stack_bytes': 0, 'used_regs': 14, 'I': 1, 'bytes': 256}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R4/W4_F1_E128                                ppmax=       276.3 ns  pmed=       227.9 ns  ticks=    455.0  rate=1647  {'stack_bytes': 0, 'used_regs': 14, 'I': 1, 'bytes': 512}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R8/W2_F4_E128                                ppmax=       333.7 ns  pmed=       320.5 ns  ticks=    549.5  rate=1647  {'stack_bytes': 0, 'used_regs': 17, 'I': 2, 'bytes': 512}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R8/W4_F2_E256                                ppmax=       334.6 ns  pmed=       323.8 ns  ticks=    551.0  rate=1647  {'stack_bytes': 0, 'used_regs': 16, 'I': 2, 'bytes': 1024}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R8/W8_F1_E512                                ppmax=       331.9 ns  pmed=       321.1 ns  ticks=    546.5  rate=1647  {'stack_bytes': 0, 'used_regs': 16, 'I': 2, 'bytes': 2048}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R16/W4_F4_E512                               ppmax=       903.0 ns  pmed=       804.6 ns  ticks=   1487.0  rate=1647  {'stack_bytes': 0, 'used_regs': 19, 'I': 4, 'bytes': 2048}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R16/W8_F2_E1024                              ppmax=       866.9 ns  pmed=       795.7 ns  ticks=   1427.5  rate=1647  {'stack_bytes': 0, 'used_regs': 19, 'I': 4, 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R16/W16_F1_E2048                             ppmax=       876.0 ns  pmed=       818.3 ns  ticks=   1442.5  rate=1647  {'stack_bytes': 0, 'used_regs': 18, 'I': 4, 'bytes': 8192}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R32/W8_F4_E2048                              ppmax=      3112.6 ns  pmed=      2883.2 ns  ticks=   5125.5  rate=1647  {'stack_bytes': 0, 'used_regs': 24, 'I': 8, 'bytes': 8192}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R32/W16_F2_E4096                             ppmax=      3215.8 ns  pmed=      2991.3 ns  ticks=   5295.5  rate=1647  {'stack_bytes': 0, 'used_regs': 20, 'I': 8, 'bytes': 16384}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R32/W32_F1_E8192                             ppmax=      3136.0 ns  pmed=      2924.6 ns  ticks=   5164.0  rate=1647  {'stack_bytes': 0, 'used_regs': 21, 'I': 8, 'bytes': 32768}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+[2026-11-28 00:58:07] [WARNING] [1407] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-28 00:58:07] [WARNING] [1407] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-28 00:58:07] [WARNING] [1407] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-28 00:58:10] [INFO] [4546] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_n3wubm93/c00946898_1407_20261128005807320_ascend_pt
+|/-\[2026-11-28 00:58:14] [INFO] [4555] profiler.py: CANN profiling data parsed in a total time of 0:00:03.780483
+|[2026-11-28 00:58:15] [INFO] [4546] profiler.py: All profiling data parsed in a total time of 0:00:05.031758
+[2026-11-28 00:58:16] [WARNING] [1407] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-28 00:58:16] [WARNING] [1407] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-28 00:58:16] [WARNING] [1407] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-28 00:58:16] [INFO] [4809] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_zuehoibe/c00946898_1407_20261128005816216_ascend_pt
+|/-[2026-11-28 00:58:20] [INFO] [4818] profiler.py: CANN profiling data parsed in a total time of 0:00:02.228336
+\[2026-11-28 00:58:21] [INFO] [4809] profiler.py: All profiling data parsed in a total time of 0:00:04.392644
+  [rate pass=3] load: med=1658.5 win/prof=0.865 | store: med=1656.6 win/prof=0.954
+  R4/W1_F4_E32                                 ppmax=        54.3 ns  pmed=        53.4 ns  ticks=     90.0  rate=1658  {'stack_bytes': 0, 'used_regs': 14, 'I': 1, 'bytes': 128}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R4/W2_F2_E64                                 ppmax=       280.7 ns  pmed=       224.5 ns  ticks=    465.5  rate=1658  {'stack_bytes': 0, 'used_regs': 14, 'I': 1, 'bytes': 256}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R4/W4_F1_E128                                ppmax=       276.8 ns  pmed=       228.8 ns  ticks=    459.0  rate=1658  {'stack_bytes': 0, 'used_regs': 14, 'I': 1, 'bytes': 512}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R8/W2_F4_E128                                ppmax=       336.8 ns  pmed=       319.9 ns  ticks=    558.5  rate=1658  {'stack_bytes': 0, 'used_regs': 17, 'I': 2, 'bytes': 512}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R8/W4_F2_E256                                ppmax=       334.3 ns  pmed=       320.5 ns  ticks=    554.5  rate=1658  {'stack_bytes': 0, 'used_regs': 16, 'I': 2, 'bytes': 1024}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R8/W8_F1_E512                                ppmax=       328.6 ns  pmed=       319.3 ns  ticks=    545.0  rate=1658  {'stack_bytes': 0, 'used_regs': 16, 'I': 2, 'bytes': 2048}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R16/W4_F4_E512                               ppmax=       847.2 ns  pmed=       783.7 ns  ticks=   1405.0  rate=1658  {'stack_bytes': 0, 'used_regs': 19, 'I': 4, 'bytes': 2048}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R16/W8_F2_E1024                              ppmax=       811.6 ns  pmed=       755.7 ns  ticks=   1346.0  rate=1658  {'stack_bytes': 0, 'used_regs': 19, 'I': 4, 'bytes': 4096}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R16/W16_F1_E2048                             ppmax=       833.3 ns  pmed=       792.6 ns  ticks=   1382.0  rate=1658  {'stack_bytes': 0, 'used_regs': 18, 'I': 4, 'bytes': 8192}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R32/W8_F4_E2048                              ppmax=      2625.3 ns  pmed=      2373.3 ns  ticks=   4354.0  rate=1658  {'stack_bytes': 0, 'used_regs': 24, 'I': 8, 'bytes': 8192}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R32/W16_F2_E4096                             ppmax=      2815.0 ns  pmed=      2633.0 ns  ticks=   4668.5  rate=1658  {'stack_bytes': 0, 'used_regs': 20, 'I': 8, 'bytes': 16384}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+  R32/W32_F1_E8192                             ppmax=      2893.3 ns  pmed=      2744.1 ns  ticks=   4798.5  rate=1658  {'stack_bytes': 0, 'used_regs': 21, 'I': 8, 'bytes': 32768}  window=tt.elementwise_inline_asm,arith.muli,tt.addptr,tt.store,tt.splat
+
+== 组内对比（各遍取中位选行；ticks = 每个逻辑程序 store 窗口的 ppmax）==
+group   W  F      E  I elems/core ppmax_ticks        ns  regs  stack  aggregate  chosen_pass
+R4      1  4     32  1        128        90.0      54.7    14      0  0.03 [ok]  2
+R4      2  2     64  1        128       465.5     280.7    14      0  0.00 [ok]  3
+R4      4  1    128  1        128       459.0     276.8    14      0  -  3
+  R4: 组内 (max-min)/mean = 111.0%（阈值 12%）→ 组内相差 111.0% → store 不能写成 f(字节数, R)（这一组拆法有影响）
+R8      2  4    128  2        512       549.0     334.2    17      0  0.00 [ok]  1
+R8      4  2    256  2        512       551.0     334.6    16      0  0.00 [ok]  2
+R8      8  1    512  2        512       544.5     331.5    16      0  -  1
+  R8: 组内 (max-min)/mean = 1.2%（阈值 12%）→ 组内一致 → store 也可写成 f(字节数, R)
+R16     4  4    512  4       2048      1405.0     847.2    19      0  0.00 [ok]  3
+R16     8  2   1024  4       2048      1346.0     811.6    19      0  0.00 [ok]  3
+R16    16  1   2048  4       2048      1382.0     833.3    18      0  -  3
+  R16: 组内 (max-min)/mean = 4.3%（阈值 12%）→ 组内一致 → store 也可写成 f(字节数, R)
+R32     8  4   2048  8       8192      4354.0    2625.3    24      0  0.00 [ok]  3
+R32    16  2   4096  8       8192      4668.5    2815.0    20      0  0.00 [ok]  3
+R32    32  1   8192  8       8192      4816.0    2931.9    21      0  -  1
+  R32: 组内 (max-min)/mean = 10.0%（阈值 12%）→ 组内一致 → store 也可写成 f(字节数, R)
+
+标频 8 次：rate_med 1643~1661 tick/us（换算统一用 load、grid=1、W=4 的 rate_med）
+
+== diag_store_r done: ok=48 error=0 -> /root/work/ldst_runs/diag3_20261127/store_r/results/diag_store_r_20261128_005822.jsonl
+END 2026-11-28 00:58:28 RC=0

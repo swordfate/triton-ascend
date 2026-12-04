@@ -1,0 +1,118 @@
+START 2026-11-27 10:43:55 card=2 script=s08_compute/s08_compute.py args=--out-dir /root/work/ldst_runs/chain_20261127_1016/s08_compute
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== s08_compute == host=c00946898 device=0 time=2026-11-27 10:44:05 residency=cold n_launch=10 quick=False passes=2 dry_run=False
+[2026-11-27 10:44:11] [WARNING] [344557] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:44:11] [WARNING] [344557] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:44:12] [WARNING] [344557] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:44:13] [INFO] [344711] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_ycj_ytcb/c00946898_344557_20261127104411928_ascend_pt
+|/-[2026-11-27 10:44:15] [INFO] [344720] profiler.py: CANN profiling data parsed in a total time of 0:00:02.380976
+\[2026-11-27 10:44:16] [INFO] [344711] profiler.py: All profiling data parsed in a total time of 0:00:03.486627
+  [rate g=1] load: med=1647.2 min=1647.2 max=1647.2 tick/us
+[2026-11-27 10:44:20] [WARNING] [344557] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:44:20] [WARNING] [344557] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:44:20] [WARNING] [344557] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:44:21] [INFO] [345020] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_kct80bog/c00946898_344557_20261127104420430_ascend_pt
+|/-[2026-11-27 10:44:23] [INFO] [345029] profiler.py: CANN profiling data parsed in a total time of 0:00:02.169450
+\[2026-11-27 10:44:24] [INFO] [345020] profiler.py: All profiling data parsed in a total time of 0:00:03.410125
+  [rate g=1] store: med=1649.0 min=1649.0 max=1649.0 tick/us
+[WARNING] AutoBlockify disabled for kernel 's08_compute_only'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/compute_only/C0                      ppmax=      2693.0 ns  pmed=      2693.0 ns  ticks=   2693.0  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's08_compute_only'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/compute_only/C1                      ppmax=      2694.0 ns  pmed=      2694.0 ns  ticks=   2694.0  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's08_compute_only'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/compute_only/C4                      ppmax=      3596.0 ns  pmed=      3596.0 ns  ticks=   3596.0  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's08_compute_only'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/compute_only/C16                     ppmax=      7347.5 ns  pmed=      7347.5 ns  ticks=   7347.5  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's08_compute_only'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/compute_only/C64                     ppmax=     22537.5 ns  pmed=     22537.5 ns  ticks=  22537.5  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's08_load_only'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/load_only/C0                         ppmax=      9466.5 ns  pmed=      9466.5 ns  ticks=   9466.5  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's08_full'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/full/C0                              ppmax=      9179.0 ns  pmed=      9179.0 ns  ticks=   9179.0  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's08_full'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/full/C1                              ppmax=      9423.5 ns  pmed=      9423.5 ns  ticks=   9423.5  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's08_full'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/full/C4                              ppmax=      9939.5 ns  pmed=      9939.5 ns  ticks=   9939.5  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's08_full'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/full/C16                             ppmax=     13833.5 ns  pmed=     13833.5 ns  ticks=  13833.5  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's08_full'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/full/C64                             ppmax=     28875.5 ns  pmed=     28875.5 ns  ticks=  28875.5  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+  simt/W4/g1/compute_only/C0                   ppmax=        48.0 ns  pmed=        48.0 ns  ticks=     79.0  rate=1647  {'stack_bytes': 0, 'used_regs': 31, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/compute_only/C1                   ppmax=        48.0 ns  pmed=        48.0 ns  ticks=     79.0  rate=1647  {'stack_bytes': 0, 'used_regs': 31, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/compute_only/C4                   ppmax=        48.0 ns  pmed=        48.0 ns  ticks=     79.0  rate=1647  {'stack_bytes': 0, 'used_regs': 41, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/compute_only/C16                  ppmax=        48.0 ns  pmed=        48.0 ns  ticks=     79.0  rate=1647  {'stack_bytes': 0, 'used_regs': 57, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/compute_only/C64                  ppmax=        44.9 ns  pmed=        44.9 ns  ticks=     74.0  rate=1647  {'stack_bytes': 0, 'used_regs': 105, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/load_only/C0                      ppmax=     11851.3 ns  pmed=     11851.3 ns  ticks=  19521.0  rate=1647  {'stack_bytes': 0, 'used_regs': 32, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/full/C0                           ppmax=     11944.5 ns  pmed=     11944.5 ns  ticks=  19674.5  rate=1647  {'stack_bytes': 0, 'used_regs': 32, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/full/C1                           ppmax=     11971.8 ns  pmed=     11971.8 ns  ticks=  19719.5  rate=1647  {'stack_bytes': 0, 'used_regs': 33, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/full/C4                           ppmax=     12208.6 ns  pmed=     12208.6 ns  ticks=  20109.5  rate=1647  {'stack_bytes': 0, 'used_regs': 40, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/full/C16                          ppmax=     13429.2 ns  pmed=     13429.2 ns  ticks=  22120.0  rate=1647  {'stack_bytes': 0, 'used_regs': 55, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/full/C64                          ppmax=     22244.0 ns  pmed=     22244.0 ns  ticks=  36639.5  rate=1647  {'stack_bytes': 0, 'used_regs': 102, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+[2026-11-27 10:45:28] [WARNING] [344557] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:45:28] [WARNING] [344557] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:45:28] [WARNING] [344557] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:45:29] [INFO] [347043] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_1y2w2fmn/c00946898_344557_20261127104528502_ascend_pt
+|/-[2026-11-27 10:45:31] [INFO] [347052] profiler.py: CANN profiling data parsed in a total time of 0:00:02.026067
+\[2026-11-27 10:45:32] [INFO] [347043] profiler.py: All profiling data parsed in a total time of 0:00:03.179710
+  [rate g=1] load: med=1656.6 min=1656.6 max=1656.6 tick/us
+[2026-11-27 10:45:33] [WARNING] [344557] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:45:33] [WARNING] [344557] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:45:33] [WARNING] [344557] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:45:34] [INFO] [347306] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_a8srxue6/c00946898_344557_20261127104533781_ascend_pt
+|/-[2026-11-27 10:45:36] [INFO] [347315] profiler.py: CANN profiling data parsed in a total time of 0:00:02.119029
+\[2026-11-27 10:45:37] [INFO] [347306] profiler.py: All profiling data parsed in a total time of 0:00:03.165598
+  [rate g=1] store: med=1649.0 min=1649.0 max=1649.0 tick/us
+  simd/g1/compute_only/C0                      ppmax=      2693.0 ns  pmed=      2693.0 ns  ticks=   2693.0  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+  simd/g1/compute_only/C1                      ppmax=      2692.0 ns  pmed=      2692.0 ns  ticks=   2692.0  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+  simd/g1/compute_only/C4                      ppmax=      3505.5 ns  pmed=      3505.5 ns  ticks=   3505.5  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+  simd/g1/compute_only/C16                     ppmax=      7351.0 ns  pmed=      7351.0 ns  ticks=   7351.0  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+  simd/g1/compute_only/C64                     ppmax=     22538.0 ns  pmed=     22538.0 ns  ticks=  22538.0  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+  simd/g1/load_only/C0                         ppmax=      8822.5 ns  pmed=      8822.5 ns  ticks=   8822.5  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+  simd/g1/full/C0                              ppmax=      8735.0 ns  pmed=      8735.0 ns  ticks=   8735.0  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+  simd/g1/full/C1                              ppmax=      8737.0 ns  pmed=      8737.0 ns  ticks=   8737.0  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+  simd/g1/full/C4                              ppmax=      9368.5 ns  pmed=      9368.5 ns  ticks=   9368.5  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+  simd/g1/full/C16                             ppmax=     13250.0 ns  pmed=     13250.0 ns  ticks=  13250.0  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+  simd/g1/full/C64                             ppmax=     28369.5 ns  pmed=     28369.5 ns  ticks=  28369.5  {'stack_bytes': None, 'used_regs': None, 'k': 16, 'elements': 1024, 'bytes': 4096}
+  simt/W4/g1/compute_only/C0                   ppmax=        47.7 ns  pmed=        47.7 ns  ticks=     79.0  rate=1657  {'stack_bytes': 0, 'used_regs': 31, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/compute_only/C1                   ppmax=        47.7 ns  pmed=        47.7 ns  ticks=     79.0  rate=1657  {'stack_bytes': 0, 'used_regs': 31, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/compute_only/C4                   ppmax=        47.7 ns  pmed=        47.7 ns  ticks=     79.0  rate=1657  {'stack_bytes': 0, 'used_regs': 41, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/compute_only/C16                  ppmax=        47.7 ns  pmed=        47.7 ns  ticks=     79.0  rate=1657  {'stack_bytes': 0, 'used_regs': 57, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/compute_only/C64                  ppmax=        44.7 ns  pmed=        44.7 ns  ticks=     74.0  rate=1657  {'stack_bytes': 0, 'used_regs': 105, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/load_only/C0                      ppmax=     11694.2 ns  pmed=     11694.2 ns  ticks=  19372.5  rate=1657  {'stack_bytes': 0, 'used_regs': 32, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/full/C0                           ppmax=     11740.4 ns  pmed=     11740.4 ns  ticks=  19449.0  rate=1657  {'stack_bytes': 0, 'used_regs': 32, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/full/C1                           ppmax=     11889.2 ns  pmed=     11889.2 ns  ticks=  19695.5  rate=1657  {'stack_bytes': 0, 'used_regs': 33, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/full/C4                           ppmax=     12166.6 ns  pmed=     12166.6 ns  ticks=  20155.0  rate=1657  {'stack_bytes': 0, 'used_regs': 40, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/full/C16                          ppmax=     13532.4 ns  pmed=     13532.4 ns  ticks=  22417.5  rate=1657  {'stack_bytes': 0, 'used_regs': 55, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+  simt/W4/g1/full/C64                          ppmax=     22231.6 ns  pmed=     22231.6 ns  ticks=  36828.5  rate=1657  {'stack_bytes': 0, 'used_regs': 102, 'k': 16, 'elements': 1024, 'bytes': 4096, 'I': 8}
+
+== S8 分析：只用第 2 遍、status=ok 的行；单位 ns，取 ppmax_ns；循环 k=16 ==
+   P_add = T_load + (T_comp - T_comp[C=0])；P_ovl = max(T_load, T_comp)；err = (T_full - P) / T_full
+   私栈/寄存器一列是 full 这个 kernel 的（0B 表示没有溢出）。
+
+[simd grid=1]
+  自检 C=0：T_full=8735.0  T_load_only=8822.5  相对差 -1.0%  通过（<=5%）
+    C      T_full      T_load      T_comp       P_add       P_ovl  err_add  err_ovl  私栈/寄存器           判定
+    0      8735.0      8822.5      2693.0      8822.5      8822.5    -1.0%    -1.0%  -                  两种预测相差不到 5%，分不清
+    1      8737.0      8822.5      2692.0      8821.5      8822.5    -1.0%    -1.0%  -                  两种预测相差不到 5%，分不清
+    4      9368.5      8822.5      3505.5      9635.0      8822.5    -2.8%    +5.8%  -                  像可加
+   16     13250.0      8822.5      7351.0     13480.5      8822.5    -1.7%   +33.4%  -                  像可加
+   64     28369.5      8822.5     22538.0     28667.5     22538.0    -1.1%   +20.6%  -                  像可加
+  结论：simd 看起来像可加（可加 3 个 C，重叠 0 个 C）
+
+[simt grid=1 W=4]
+  自检 C=0：T_full=11740.4  T_load_only=11694.2  相对差 +0.4%  通过（<=5%）
+    C      T_full      T_load      T_comp       P_add       P_ovl  err_add  err_ovl  私栈/寄存器           判定
+    0     11740.4     11694.2        47.7     11694.2     11694.2    +0.4%    +0.4%  0B/32r            两种预测相差不到 5%，分不清
+    1     11889.2     11694.2        47.7     11694.2     11694.2    +1.6%    +1.6%  0B/33r            两种预测相差不到 5%，分不清
+    4     12166.6     11694.2        47.7     11694.2     11694.2    +3.9%    +3.9%  0B/40r            两种预测相差不到 5%，分不清
+   16     13532.4     11694.2        47.7     11694.2     11694.2   +13.6%   +13.6%  0B/55r            两种预测相差不到 5%，分不清
+   64     22231.6     11694.2        44.7     11691.2     11694.2   +47.4%   +47.4%  0B/102r           两种预测相差不到 5%，分不清
+  结论：simt W=4 分不清（可加 0 个 C，重叠 0 个 C，其余分不清）
+
+== s08_compute done: ok=44 error=0 -> /root/work/ldst_runs/chain_20261127_1016/s08_compute/results/s08_compute_20261127_104538.jsonl
+END 2026-11-27 10:45:41 RC=0

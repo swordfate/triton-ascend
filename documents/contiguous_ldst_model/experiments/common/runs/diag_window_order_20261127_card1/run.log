@@ -1,0 +1,138 @@
+START 2026-11-27 11:56:48 card=1 script=common/diag_window_order.py args=--out-dir /root/work/ldst_runs/diag_20261127/window_order_card1
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== diag_window_order == host=c00946898 device=0 time=2026-11-27 11:56:53 residency=cold n_launch=10 quick=False passes=2 dry_run=False
+
+===== simt plain_load：ret.asm 的阶段 ['npubin', 'source', 'ttir']
+--- [npubin] 共 72 行，其中相关的 0 行（按出现顺序，最多 60 行）---
+--- [source] 共 111 行，其中相关的 9 行（按出现顺序，最多 60 行）---
+    tt.func public @plain_load(%X: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X"(#loc)), %OUT: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("OUT"(#loc)), %TIME: !tt.ptr<
+    gpu.barrier loc(#loc5)
+    %x_24 = tt.load %x_23 : tensor<256x!tt.ptr<f32>> loc(#loc34)
+    gpu.barrier loc(#loc9)
+    tt.store %1, %x_24 : tensor<256x!tt.ptr<f32>> loc(#loc12)
+    tt.store %9, %t0 : !tt.ptr<i64> loc(#loc15)
+    tt.store %18, %t1 : !tt.ptr<i64> loc(#loc19)
+    tt.func private @ldst_common.clk____() -> i64 attributes {noinline = false} {
+    %0 = tt.elementwise_inline_asm "MOV $0, SYS_CNT" {constraints = "=l,~{memory}", packed_element = 1 : i32, pure = false} -> i64 loc(#loc22)
+--- [ttir] 共 62 行，其中相关的 9 行（按出现顺序，最多 60 行）---
+    tt.func public @plain_load(%X: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X"(#loc)), %OUT: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("OUT"(#loc)), %TIME: !tt.ptr<
+    gpu.barrier loc(#loc7)
+    %t0 = tt.elementwise_inline_asm "MOV $0, SYS_CNT" {constraints = "=l,~{memory}", packed_element = 1 : i32, pure = false} -> i64 loc(#loc32)
+    %x_4 = tt.load %x_3 : tensor<256x!tt.ptr<f32>> loc(#loc30)
+    gpu.barrier loc(#loc12)
+    %t1 = tt.elementwise_inline_asm "MOV $0, SYS_CNT" {constraints = "=l,~{memory}", packed_element = 1 : i32, pure = false} -> i64 loc(#loc33)
+    tt.store %1, %x_4 : tensor<256x!tt.ptr<f32>> loc(#loc15)
+    tt.store %3, %t0 : !tt.ptr<i64> loc(#loc18)
+    tt.store %4, %t1 : !tt.ptr<i64> loc(#loc19)
+
+===== simt multi_L1S0：ret.asm 的阶段 ['npubin', 'source', 'ttir']
+--- [npubin] 共 70 行，其中相关的 0 行（按出现顺序，最多 60 行）---
+--- [source] 共 131 行，其中相关的 10 行（按出现顺序，最多 60 行）---
+    tt.func public @multi(%X0: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X0"(#loc)), %X1: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X1"(#loc)), %Y0: !tt.ptr<f32> {t
+    gpu.barrier loc(#loc6)
+    %s_25 = tt.load %s_24 : tensor<256x!tt.ptr<f32>> loc(#loc43)
+    gpu.barrier loc(#loc11)
+    tt.store %1, %s_26 : tensor<256x!tt.ptr<f32>> loc(#loc14)
+    tt.store %9, %t0 : !tt.ptr<i64> loc(#loc17)
+    tt.store %18, %t1 : !tt.ptr<i64> loc(#loc21)
+    tt.func private @"triton.language.standard.zeros____(0, 0)cconstexpr_256__(1,)cconstexpr_fp32_"() -> tensor<256xf32> attributes {noinline = false} {
+    tt.func private @ldst_common.clk____() -> i64 attributes {noinline = false} {
+    %0 = tt.elementwise_inline_asm "MOV $0, SYS_CNT" {constraints = "=l,~{memory}", packed_element = 1 : i32, pure = false} -> i64 loc(#loc28)
+--- [ttir] 共 72 行，其中相关的 9 行（按出现顺序，最多 60 行）---
+    tt.func public @multi(%X0: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X0"(#loc)), %X1: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X1"(#loc)), %Y0: !tt.ptr<f32> {t
+    gpu.barrier loc(#loc9)
+    %t0 = tt.elementwise_inline_asm "MOV $0, SYS_CNT" {constraints = "=l,~{memory}", packed_element = 1 : i32, pure = false} -> i64 loc(#loc40)
+    %s_5 = tt.load %s_4 : tensor<256x!tt.ptr<f32>> loc(#loc36)
+    gpu.barrier loc(#loc15)
+    %t1 = tt.elementwise_inline_asm "MOV $0, SYS_CNT" {constraints = "=l,~{memory}", packed_element = 1 : i32, pure = false} -> i64 loc(#loc41)
+    tt.store %1, %s_6 : tensor<256x!tt.ptr<f32>> loc(#loc18)
+    tt.store %3, %t0 : !tt.ptr<i64> loc(#loc21)
+    tt.store %4, %t1 : !tt.ptr<i64> loc(#loc22)
+
+===== simt multi_L1S1：ret.asm 的阶段 ['npubin', 'source', 'ttir']
+--- [npubin] 共 65 行，其中相关的 0 行（按出现顺序，最多 60 行）---
+--- [source] 共 141 行，其中相关的 11 行（按出现顺序，最多 60 行）---
+    tt.func public @multi(%X0: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X0"(#loc)), %X1: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X1"(#loc)), %Y0: !tt.ptr<f32> {t
+    gpu.barrier loc(#loc6)
+    %s_25 = tt.load %s_24 : tensor<256x!tt.ptr<f32>> loc(#loc46)
+    tt.store %1, %2 : tensor<256x!tt.ptr<f32>> loc(#loc13)
+    gpu.barrier loc(#loc14)
+    tt.store %4, %s_26 : tensor<256x!tt.ptr<f32>> loc(#loc17)
+    tt.store %12, %t0 : !tt.ptr<i64> loc(#loc20)
+    tt.store %21, %t1 : !tt.ptr<i64> loc(#loc24)
+    tt.func private @"triton.language.standard.zeros____(0, 0)cconstexpr_256__(1,)cconstexpr_fp32_"() -> tensor<256xf32> attributes {noinline = false} {
+    tt.func private @ldst_common.clk____() -> i64 attributes {noinline = false} {
+    %0 = tt.elementwise_inline_asm "MOV $0, SYS_CNT" {constraints = "=l,~{memory}", packed_element = 1 : i32, pure = false} -> i64 loc(#loc31)
+--- [ttir] 共 80 行，其中相关的 10 行（按出现顺序，最多 60 行）---
+    tt.func public @multi(%X0: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X0"(#loc)), %X1: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X1"(#loc)), %Y0: !tt.ptr<f32> {t
+    gpu.barrier loc(#loc10)
+    %t0 = tt.elementwise_inline_asm "MOV $0, SYS_CNT" {constraints = "=l,~{memory}", packed_element = 1 : i32, pure = false} -> i64 loc(#loc43)
+    %s_5 = tt.load %s_4 : tensor<256x!tt.ptr<f32>> loc(#loc39)
+    tt.store %1, %2 : tensor<256x!tt.ptr<f32>> loc(#loc17)
+    gpu.barrier loc(#loc18)
+    %t1 = tt.elementwise_inline_asm "MOV $0, SYS_CNT" {constraints = "=l,~{memory}", packed_element = 1 : i32, pure = false} -> i64 loc(#loc44)
+    tt.store %4, %s_6 : tensor<256x!tt.ptr<f32>> loc(#loc21)
+    tt.store %6, %t0 : !tt.ptr<i64> loc(#loc24)
+    tt.store %7, %t1 : !tt.ptr<i64> loc(#loc25)
+
+===== simt multi_L2S0：ret.asm 的阶段 ['npubin', 'source', 'ttir']
+--- [npubin] 共 65 行，其中相关的 0 行（按出现顺序，最多 60 行）---
+--- [source] 共 141 行，其中相关的 11 行（按出现顺序，最多 60 行）---
+    tt.func public @multi(%X0: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X0"(#loc)), %X1: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X1"(#loc)), %Y0: !tt.ptr<f32> {t
+    gpu.barrier loc(#loc6)
+    %s_25 = tt.load %s_24 : tensor<256x!tt.ptr<f32>> loc(#loc46)
+    %s_29 = tt.load %s_28 : tensor<256x!tt.ptr<f32>> loc(#loc49)
+    gpu.barrier loc(#loc14)
+    tt.store %1, %s_30 : tensor<256x!tt.ptr<f32>> loc(#loc17)
+    tt.store %9, %t0 : !tt.ptr<i64> loc(#loc20)
+    tt.store %18, %t1 : !tt.ptr<i64> loc(#loc24)
+    tt.func private @"triton.language.standard.zeros____(0, 0)cconstexpr_256__(1,)cconstexpr_fp32_"() -> tensor<256xf32> attributes {noinline = false} {
+    tt.func private @ldst_common.clk____() -> i64 attributes {noinline = false} {
+    %0 = tt.elementwise_inline_asm "MOV $0, SYS_CNT" {constraints = "=l,~{memory}", packed_element = 1 : i32, pure = false} -> i64 loc(#loc31)
+--- [ttir] 共 82 行，其中相关的 10 行（按出现顺序，最多 60 行）---
+    tt.func public @multi(%X0: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X0"(#loc)), %X1: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X1"(#loc)), %Y0: !tt.ptr<f32> {t
+    gpu.barrier loc(#loc9)
+    %t0 = tt.elementwise_inline_asm "MOV $0, SYS_CNT" {constraints = "=l,~{memory}", packed_element = 1 : i32, pure = false} -> i64 loc(#loc46)
+    %s_5 = tt.load %s_4 : tensor<256x!tt.ptr<f32>> loc(#loc39)
+    %s_9 = tt.load %s_8 : tensor<256x!tt.ptr<f32>> loc(#loc42)
+    gpu.barrier loc(#loc18)
+    %t1 = tt.elementwise_inline_asm "MOV $0, SYS_CNT" {constraints = "=l,~{memory}", packed_element = 1 : i32, pure = false} -> i64 loc(#loc47)
+    tt.store %1, %s_10 : tensor<256x!tt.ptr<f32>> loc(#loc21)
+    tt.store %3, %t0 : !tt.ptr<i64> loc(#loc24)
+    tt.store %4, %t1 : !tt.ptr<i64> loc(#loc25)
+
+===== simt multi_L2S1：ret.asm 的阶段 ['npubin', 'source', 'ttir']
+--- [npubin] 共 70 行，其中相关的 0 行（按出现顺序，最多 60 行）---
+--- [source] 共 151 行，其中相关的 12 行（按出现顺序，最多 60 行）---
+    tt.func public @multi(%X0: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X0"(#loc)), %X1: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X1"(#loc)), %Y0: !tt.ptr<f32> {t
+    gpu.barrier loc(#loc6)
+    %s_25 = tt.load %s_24 : tensor<256x!tt.ptr<f32>> loc(#loc49)
+    %s_29 = tt.load %s_28 : tensor<256x!tt.ptr<f32>> loc(#loc52)
+    tt.store %1, %2 : tensor<256x!tt.ptr<f32>> loc(#loc16)
+    gpu.barrier loc(#loc17)
+    tt.store %4, %s_30 : tensor<256x!tt.ptr<f32>> loc(#loc20)
+    tt.store %12, %t0 : !tt.ptr<i64> loc(#loc23)
+    tt.store %21, %t1 : !tt.ptr<i64> loc(#loc27)
+    tt.func private @"triton.language.standard.zeros____(0, 0)cconstexpr_256__(1,)cconstexpr_fp32_"() -> tensor<256xf32> attributes {noinline = false} {
+    tt.func private @ldst_common.clk____() -> i64 attributes {noinline = false} {
+    %0 = tt.elementwise_inline_asm "MOV $0, SYS_CNT" {constraints = "=l,~{memory}", packed_element = 1 : i32, pure = false} -> i64 loc(#loc34)
+--- [ttir] 共 90 行，其中相关的 11 行（按出现顺序，最多 60 行）---
+    tt.func public @multi(%X0: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X0"(#loc)), %X1: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X1"(#loc)), %Y0: !tt.ptr<f32> {t
+    gpu.barrier loc(#loc10)
+    %t0 = tt.elementwise_inline_asm "MOV $0, SYS_CNT" {constraints = "=l,~{memory}", packed_element = 1 : i32, pure = false} -> i64 loc(#loc49)
+    %s_5 = tt.load %s_4 : tensor<256x!tt.ptr<f32>> loc(#loc42)
+    %s_9 = tt.load %s_8 : tensor<256x!tt.ptr<f32>> loc(#loc45)
+    tt.store %1, %2 : tensor<256x!tt.ptr<f32>> loc(#loc20)
+    gpu.barrier loc(#loc21)
+    %t1 = tt.elementwise_inline_asm "MOV $0, SYS_CNT" {constraints = "=l,~{memory}", packed_element = 1 : i32, pure = false} -> i64 loc(#loc50)
+    tt.store %4, %s_10 : tensor<256x!tt.ptr<f32>> loc(#loc24)
+    tt.store %6, %t0 : !tt.ptr<i64> loc(#loc27)
+    tt.store %7, %t1 : !tt.ptr<i64> loc(#loc28)
+
+== diag_window_order done: ok=0 error=0 -> /root/work/ldst_runs/diag_20261127/window_order_card1/results/diag_window_order_20261127_115720.jsonl
+END 2026-11-27 11:57:27 RC=1

@@ -1,0 +1,81 @@
+START 2026-11-27 11:25:39 card=1 script=common/diag_rate.py args=--out-dir /root/work/ldst_runs/diag_20261127/rate_card1
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== diag_rate == host=c00946898 device=0 time=2026-11-27 11:25:43 residency=cold n_launch=10 quick=False passes=2 dry_run=False
+[2026-11-27 11:25:50] [WARNING] [372506] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:25:50] [WARNING] [372506] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:25:50] [WARNING] [372506] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:25:51] [INFO] [372784] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_seo14tpf/c00946898_372506_20261127112550232_ascend_pt
+|/-\|[2026-11-27 11:25:55] [INFO] [372793] profiler.py: CANN profiling data parsed in a total time of 0:00:04.262531
+/[2026-11-27 11:25:56] [INFO] [372784] profiler.py: All profiling data parsed in a total time of 0:00:05.146798
+第0轮 simt 标频 load ：rate_med=100 tick/us（核钟约 0.10 GHz）  窗口/profiler=0.909  R1=14.02us R128=102.83us
+[2026-11-27 11:26:01] [WARNING] [372506] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:26:01] [WARNING] [372506] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:26:05] [WARNING] [372506] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:26:09] [INFO] [373383] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_p_9pb15q/c00946898_372506_20261127112601463_ascend_pt
+|/-\|[2026-11-27 11:26:13] [INFO] [373392] profiler.py: CANN profiling data parsed in a total time of 0:00:04.087943
+[2026-11-27 11:26:14] [INFO] [373383] profiler.py: All profiling data parsed in a total time of 0:00:05.189534
+第0轮 simt 标频 store：rate_med=100 tick/us（核钟约 0.10 GHz）  窗口/profiler=0.967  R1=13.47us R128=281.21us
+[WARNING] AutoBlockify disabled for kernel 'rt_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  rt_load/256B                                 ppmax=      3452.0 ns  pmed=      3452.0 ns  ticks=   3452.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+          simd load    256B：ppmax= 3452.0 ns  逐 launch（排序）=[3190, 3238, 3373, 3393, 3447, 3457, 3460, 3558, 3626, 3688]
+[WARNING] AutoBlockify disabled for kernel 'rt_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  rt_load/4096B                                ppmax=      4153.0 ns  pmed=      4153.0 ns  ticks=   4153.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+          simd load   4096B：ppmax= 4153.0 ns  逐 launch（排序）=[3718, 3815, 3857, 3939, 4148, 4158, 4202, 4250, 4255, 4399]
+[WARNING] AutoBlockify disabled for kernel 'rt_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  rt_store/256B                                ppmax=      2301.5 ns  pmed=      2301.5 ns  ticks=   2301.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+          simd store   256B：ppmax= 2301.5 ns  逐 launch（排序）=[1449, 1538, 1720, 1822, 1866, 2737, 2748, 2776, 2986, 3030]
+[WARNING] AutoBlockify disabled for kernel 'rt_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  rt_store/4096B                               ppmax=      1868.5 ns  pmed=      1868.5 ns  ticks=   1868.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+          simd store  4096B：ppmax= 1868.5 ns  逐 launch（排序）=[1637, 1638, 1704, 1793, 1868, 1869, 1905, 1933, 2582, 2753]
+[2026-11-27 11:26:30] [WARNING] [372506] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:26:30] [WARNING] [372506] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:26:30] [WARNING] [372506] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:26:31] [INFO] [374061] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_8vm5ii9c/c00946898_372506_20261127112630505_ascend_pt
+|/-[2026-11-27 11:26:33] [INFO] [374094] profiler.py: CANN profiling data parsed in a total time of 0:00:02.038030
+\[2026-11-27 11:26:34] [INFO] [374061] profiler.py: All profiling data parsed in a total time of 0:00:03.106752
+第1轮 simt 标频 load ：rate_med=1474 tick/us（核钟约 1.47 GHz）  窗口/profiler=0.577  R1=5.02us R128=11.06us
+[2026-11-27 11:26:38] [WARNING] [372506] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:26:38] [WARNING] [372506] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:26:43] [WARNING] [372506] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:26:45] [INFO] [374529] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_1z3ow13p/c00946898_372506_20261127112638392_ascend_pt
+|/-\[2026-11-27 11:26:48] [INFO] [374565] profiler.py: CANN profiling data parsed in a total time of 0:00:03.116725
+|[2026-11-27 11:26:49] [INFO] [374529] profiler.py: All profiling data parsed in a total time of 0:00:04.664731
+第1轮 simt 标频 store：rate_med=100 tick/us（核钟约 0.10 GHz）  窗口/profiler=0.967  R1=11.94us R128=276.49us
+  rt_load/256B                                 ppmax=      2461.5 ns  pmed=      2461.5 ns  ticks=   2461.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+          simd load    256B：ppmax= 2461.5 ns  逐 launch（排序）=[1592, 2201, 2204, 2272, 2372, 2551, 2552, 2673, 2769, 2901]
+  rt_load/4096B                                ppmax=      2887.5 ns  pmed=      2887.5 ns  ticks=   2887.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+          simd load   4096B：ppmax= 2887.5 ns  逐 launch（排序）=[2795, 2801, 2859, 2878, 2883, 2892, 2924, 3148, 3247, 3400]
+  rt_store/256B                                ppmax=       536.0 ns  pmed=       536.0 ns  ticks=    536.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+          simd store   256B：ppmax=  536.0 ns  逐 launch（排序）=[72, 74, 77, 80, 84, 988, 1010, 1232, 1297, 1360]
+  rt_store/4096B                               ppmax=      1698.0 ns  pmed=      1698.0 ns  ticks=   1698.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+          simd store  4096B：ppmax= 1698.0 ns  逐 launch（排序）=[1510, 1531, 1572, 1644, 1660, 1736, 1740, 2217, 2326, 2368]
+[2026-11-27 11:26:50] [WARNING] [372506] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:26:50] [WARNING] [372506] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:26:51] [WARNING] [372506] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:26:52] [INFO] [374913] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_x60s2a72/c00946898_372506_20261127112650607_ascend_pt
+|/-\[2026-11-27 11:26:55] [INFO] [374922] profiler.py: CANN profiling data parsed in a total time of 0:00:03.119069
+|[2026-11-27 11:26:57] [INFO] [374913] profiler.py: All profiling data parsed in a total time of 0:00:04.716673
+第2轮 simt 标频 load ：rate_med=2069 tick/us（核钟约 2.07 GHz）  窗口/profiler=0.604  R1=6.16us R128=10.48us
+[2026-11-27 11:26:57] [WARNING] [372506] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:26:57] [WARNING] [372506] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:27:02] [WARNING] [372506] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:27:04] [INFO] [375293] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_hvvjr1rk/c00946898_372506_20261127112657844_ascend_pt
+|/-[2026-11-27 11:27:06] [INFO] [375331] profiler.py: CANN profiling data parsed in a total time of 0:00:02.097599
+\[2026-11-27 11:27:07] [INFO] [375293] profiler.py: All profiling data parsed in a total time of 0:00:03.868628
+第2轮 simt 标频 store：rate_med=100 tick/us（核钟约 0.10 GHz）  窗口/profiler=0.971  R1=12.00us R128=302.08us
+  rt_load/256B                                 ppmax=      2905.0 ns  pmed=      2905.0 ns  ticks=   2905.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+          simd load    256B：ppmax= 2905.0 ns  逐 launch（排序）=[2188, 2634, 2638, 2872, 2894, 2916, 3035, 3160, 3669, 3872]
+  rt_load/4096B                                ppmax=      5498.5 ns  pmed=      5498.5 ns  ticks=   5498.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+          simd load   4096B：ppmax= 5498.5 ns  逐 launch（排序）=[4068, 4475, 5012, 5080, 5451, 5546, 5801, 6090, 9490, 10307]
+  rt_store/256B                                ppmax=       939.0 ns  pmed=       939.0 ns  ticks=    939.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+          simd store   256B：ppmax=  939.0 ns  逐 launch（排序）=[90, 94, 99, 99, 103, 1775, 1809, 1824, 2072, 2993]
+  rt_store/4096B                               ppmax=      1932.0 ns  pmed=      1932.0 ns  ticks=   1932.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+          simd store  4096B：ppmax= 1932.0 ns  逐 launch（排序）=[1657, 1729, 1854, 1874, 1875, 1989, 2167, 2230, 2506, 2695]
+
+== diag_rate done: ok=12 error=0 -> /root/work/ldst_runs/diag_20261127/rate_card1/results/diag_rate_20261127_112709.jsonl
+END 2026-11-27 11:27:12 RC=0

@@ -1,0 +1,156 @@
+START 2026-11-27 10:45:41 card=2 script=s09_store_semantics/s09_store_semantics.py args=--out-dir /root/work/ldst_runs/chain_20261127_1016/s09_store_semantics
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== s09_store_semantics == host=c00946898 device=0 time=2026-11-27 10:45:45 residency=cold n_launch=10 quick=False passes=2 dry_run=False
+  [SKIP] simt bytes=16384 num_warps=4：I=32 大于 8：simt 下会溢出 / 线程比元素还多，按设计跳过
+  [SKIP] simt bytes=1024 num_warps=16：I=0.5 小于 1：simt 下会溢出 / 线程比元素还多，按设计跳过
+[2026-11-27 10:45:51] [WARNING] [347624] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:45:51] [WARNING] [347624] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:45:51] [WARNING] [347624] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:45:53] [INFO] [347727] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_9ctcfj99/c00946898_347624_20261127104551692_ascend_pt
+|/-[2026-11-27 10:45:55] [INFO] [347736] profiler.py: CANN profiling data parsed in a total time of 0:00:02.126586
+\[2026-11-27 10:45:56] [INFO] [347727] profiler.py: All profiling data parsed in a total time of 0:00:03.440931
+  [rate g=1] load: med=1653.9 min=1653.9 max=1653.9 tick/us
+[2026-11-27 10:46:00] [WARNING] [347624] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:46:00] [WARNING] [347624] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:46:00] [WARNING] [347624] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:46:01] [INFO] [348040] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_m1lvkoaf/c00946898_347624_20261127104600429_ascend_pt
+|/-[2026-11-27 10:46:03] [INFO] [348049] profiler.py: CANN profiling data parsed in a total time of 0:00:02.095262
+\[2026-11-27 10:46:05] [INFO] [348040] profiler.py: All profiling data parsed in a total time of 0:00:03.762893
+  [rate g=1] store: med=1648.8 min=1648.8 max=1648.8 tick/us
+[WARNING] AutoBlockify disabled for kernel 's09_store_issue'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/1024B/issue                          ppmax=       329.0 ns  pmed=       329.0 ns  ticks=    329.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256, 'op': 'store'}
+[WARNING] AutoBlockify disabled for kernel 's09_store_sustained'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/1024B/sustained                      ppmax=      1704.0 ns  pmed=      1704.0 ns  ticks=   1704.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256, 'op': 'store'}
+[WARNING] AutoBlockify disabled for kernel 's09_store_readback'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/1024B/readback                       ppmax=       427.0 ns  pmed=       427.0 ns  ticks=    427.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256, 'op': 'store'}
+[WARNING] AutoBlockify disabled for kernel 's09_store_load_ref'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/1024B/load_ref                       ppmax=       374.5 ns  pmed=       374.5 ns  ticks=    374.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256, 'op': 'load'}
+[WARNING] AutoBlockify disabled for kernel 's09_store_load_ref_hot'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/1024B/load_ref_hot                   ppmax=       203.0 ns  pmed=       203.0 ns  ticks=    203.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256, 'op': 'load'}
+[WARNING] AutoBlockify disabled for kernel 's09_store_issue'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/4096B/issue                          ppmax=      4240.5 ns  pmed=      4240.5 ns  ticks=   4240.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024, 'op': 'store'}
+[WARNING] AutoBlockify disabled for kernel 's09_store_sustained'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/4096B/sustained                      ppmax=      1949.0 ns  pmed=      1949.0 ns  ticks=   1949.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024, 'op': 'store'}
+[WARNING] AutoBlockify disabled for kernel 's09_store_readback'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/4096B/readback                       ppmax=       526.5 ns  pmed=       526.5 ns  ticks=    526.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024, 'op': 'store'}
+[WARNING] AutoBlockify disabled for kernel 's09_store_load_ref'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/4096B/load_ref                       ppmax=       410.0 ns  pmed=       410.0 ns  ticks=    410.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024, 'op': 'load'}
+[WARNING] AutoBlockify disabled for kernel 's09_store_load_ref_hot'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/4096B/load_ref_hot                   ppmax=       264.5 ns  pmed=       264.5 ns  ticks=    264.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024, 'op': 'load'}
+[WARNING] AutoBlockify disabled for kernel 's09_store_issue'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/16384B/issue                         ppmax=       689.0 ns  pmed=       689.0 ns  ticks=    689.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 16384, 'elements': 4096, 'op': 'store'}
+[WARNING] AutoBlockify disabled for kernel 's09_store_sustained'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/16384B/sustained                     ppmax=      2335.0 ns  pmed=      2335.0 ns  ticks=   2335.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 16384, 'elements': 4096, 'op': 'store'}
+[WARNING] AutoBlockify disabled for kernel 's09_store_readback'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/16384B/readback                      ppmax=       867.0 ns  pmed=       867.0 ns  ticks=    867.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 16384, 'elements': 4096, 'op': 'store'}
+[WARNING] AutoBlockify disabled for kernel 's09_store_load_ref'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/16384B/load_ref                      ppmax=       450.0 ns  pmed=       450.0 ns  ticks=    450.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 16384, 'elements': 4096, 'op': 'load'}
+[WARNING] AutoBlockify disabled for kernel 's09_store_load_ref_hot'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/g1/16384B/load_ref_hot                  ppmax=       503.0 ns  pmed=       503.0 ns  ticks=    503.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 16384, 'elements': 4096, 'op': 'load'}
+  simt/W4/g1/1024B/issue                       ppmax=       358.9 ns  pmed=       358.9 ns  ticks=    593.5  rate=1654  {'stack_bytes': 0, 'used_regs': 28, 'bytes': 1024, 'elements': 256, 'op': 'store', 'I': 2.0}
+  simt/W4/g1/1024B/sustained                   ppmax=       483.7 ns  pmed=       483.7 ns  ticks=    800.0  rate=1654  {'stack_bytes': 0, 'used_regs': 56, 'bytes': 1024, 'elements': 256, 'op': 'store', 'I': 2.0}
+  simt/W4/g1/1024B/readback                    ppmax=       378.5 ns  pmed=       378.5 ns  ticks=    626.0  rate=1654  {'stack_bytes': 0, 'used_regs': 30, 'bytes': 1024, 'elements': 256, 'op': 'store', 'I': 2.0}
+  simt/W4/g1/1024B/load_ref                    ppmax=       481.6 ns  pmed=       481.6 ns  ticks=    796.5  rate=1654  {'stack_bytes': 0, 'used_regs': 14, 'bytes': 1024, 'elements': 256, 'op': 'load', 'I': 2.0}
+  simt/W4/g1/1024B/load_ref_hot                ppmax=       159.0 ns  pmed=       159.0 ns  ticks=    263.0  rate=1654  {'stack_bytes': 0, 'used_regs': 31, 'bytes': 1024, 'elements': 256, 'op': 'load', 'I': 2.0}
+  simt/W4/g1/4096B/issue                       ppmax=       685.7 ns  pmed=       685.7 ns  ticks=   1134.0  rate=1654  {'stack_bytes': 0, 'used_regs': 42, 'bytes': 4096, 'elements': 1024, 'op': 'store', 'I': 8.0}
+  simt/W4/g1/4096B/sustained                   ppmax=      1513.1 ns  pmed=      1513.1 ns  ticks=   2502.5  rate=1654  {'stack_bytes': 0, 'used_regs': 64, 'bytes': 4096, 'elements': 1024, 'op': 'store', 'I': 8.0}
+  simt/W4/g1/4096B/readback                    ppmax=       720.4 ns  pmed=       720.4 ns  ticks=   1191.5  rate=1654  {'stack_bytes': 0, 'used_regs': 46, 'bytes': 4096, 'elements': 1024, 'op': 'store', 'I': 8.0}
+  simt/W4/g1/4096B/load_ref                    ppmax=       618.8 ns  pmed=       618.8 ns  ticks=   1023.5  rate=1654  {'stack_bytes': 0, 'used_regs': 20, 'bytes': 4096, 'elements': 1024, 'op': 'load', 'I': 8.0}
+  simt/W4/g1/4096B/load_ref_hot                ppmax=       383.6 ns  pmed=       383.6 ns  ticks=    634.5  rate=1654  {'stack_bytes': 0, 'used_regs': 42, 'bytes': 4096, 'elements': 1024, 'op': 'load', 'I': 8.0}
+  simt/W16/g1/4096B/issue                      ppmax=       534.2 ns  pmed=       534.2 ns  ticks=    883.5  rate=1654  {'stack_bytes': 0, 'used_regs': 28, 'bytes': 4096, 'elements': 1024, 'op': 'store', 'I': 2.0}
+  simt/W16/g1/4096B/sustained                  ppmax=       966.5 ns  pmed=       966.5 ns  ticks=   1598.5  rate=1654  {'stack_bytes': 0, 'used_regs': 56, 'bytes': 4096, 'elements': 1024, 'op': 'store', 'I': 2.0}
+  simt/W16/g1/4096B/readback                   ppmax=       562.3 ns  pmed=       562.3 ns  ticks=    930.0  rate=1654  {'stack_bytes': 0, 'used_regs': 30, 'bytes': 4096, 'elements': 1024, 'op': 'store', 'I': 2.0}
+  simt/W16/g1/4096B/load_ref                   ppmax=       594.1 ns  pmed=       594.1 ns  ticks=    982.5  rate=1654  {'stack_bytes': 0, 'used_regs': 14, 'bytes': 4096, 'elements': 1024, 'op': 'load', 'I': 2.0}
+  simt/W16/g1/4096B/load_ref_hot               ppmax=       295.7 ns  pmed=       295.7 ns  ticks=    489.0  rate=1654  {'stack_bytes': 0, 'used_regs': 31, 'bytes': 4096, 'elements': 1024, 'op': 'load', 'I': 2.0}
+  simt/W16/g1/16384B/issue                     ppmax=      1121.9 ns  pmed=      1121.9 ns  ticks=   1855.5  rate=1654  {'stack_bytes': 0, 'used_regs': 38, 'bytes': 16384, 'elements': 4096, 'op': 'store', 'I': 8.0}
+  simt/W16/g1/16384B/sustained                 ppmax=      4528.5 ns  pmed=      4528.5 ns  ticks=   7489.5  rate=1654  {'stack_bytes': 0, 'used_regs': 60, 'bytes': 16384, 'elements': 4096, 'op': 'store', 'I': 8.0}
+  simt/W16/g1/16384B/readback                  ppmax=      1471.7 ns  pmed=      1471.7 ns  ticks=   2434.0  rate=1654  {'stack_bytes': 0, 'used_regs': 46, 'bytes': 16384, 'elements': 4096, 'op': 'store', 'I': 8.0}
+  simt/W16/g1/16384B/load_ref                  ppmax=      1071.4 ns  pmed=      1071.4 ns  ticks=   1772.0  rate=1654  {'stack_bytes': 0, 'used_regs': 22, 'bytes': 16384, 'elements': 4096, 'op': 'load', 'I': 8.0}
+  simt/W16/g1/16384B/load_ref_hot              ppmax=      1351.1 ns  pmed=      1351.1 ns  ticks=   2234.5  rate=1654  {'stack_bytes': 0, 'used_regs': 40, 'bytes': 16384, 'elements': 4096, 'op': 'load', 'I': 8.0}
+[2026-11-27 10:47:49] [WARNING] [347624] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:47:49] [WARNING] [347624] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:47:50] [WARNING] [347624] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:47:51] [INFO] [349960] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_o6zsfjld/c00946898_347624_20261127104749679_ascend_pt
+|/-\|[2026-11-27 10:47:56] [INFO] [349969] profiler.py: CANN profiling data parsed in a total time of 0:00:04.214070
+/[2026-11-27 10:47:57] [INFO] [349960] profiler.py: All profiling data parsed in a total time of 0:00:05.176395
+  [rate g=1] load: med=1651.1 min=1651.1 max=1651.1 tick/us
+[2026-11-27 10:47:58] [WARNING] [347624] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:47:58] [WARNING] [347624] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:47:58] [WARNING] [347624] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:47:59] [INFO] [350223] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_xsoo0r2c/c00946898_347624_20261127104758089_ascend_pt
+|/-\[2026-11-27 10:48:02] [INFO] [350232] profiler.py: CANN profiling data parsed in a total time of 0:00:03.148278
+|[2026-11-27 10:48:03] [INFO] [350223] profiler.py: All profiling data parsed in a total time of 0:00:04.733092
+  [rate g=1] store: med=1655.5 min=1655.5 max=1655.5 tick/us
+  simd/g1/1024B/issue                          ppmax=       329.5 ns  pmed=       329.5 ns  ticks=    329.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256, 'op': 'store'}
+  simd/g1/1024B/sustained                      ppmax=      1707.5 ns  pmed=      1707.5 ns  ticks=   1707.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256, 'op': 'store'}
+  simd/g1/1024B/readback                       ppmax=       443.0 ns  pmed=       443.0 ns  ticks=    443.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256, 'op': 'store'}
+  simd/g1/1024B/load_ref                       ppmax=       373.0 ns  pmed=       373.0 ns  ticks=    373.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256, 'op': 'load'}
+  simd/g1/1024B/load_ref_hot                   ppmax=       202.0 ns  pmed=       202.0 ns  ticks=    202.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 1024, 'elements': 256, 'op': 'load'}
+  simd/g1/4096B/issue                          ppmax=       414.0 ns  pmed=       414.0 ns  ticks=    414.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024, 'op': 'store'}
+  simd/g1/4096B/sustained                      ppmax=      1891.5 ns  pmed=      1891.5 ns  ticks=   1891.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024, 'op': 'store'}
+  simd/g1/4096B/readback                       ppmax=       534.0 ns  pmed=       534.0 ns  ticks=    534.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024, 'op': 'store'}
+  simd/g1/4096B/load_ref                       ppmax=       401.0 ns  pmed=       401.0 ns  ticks=    401.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024, 'op': 'load'}
+  simd/g1/4096B/load_ref_hot                   ppmax=       264.5 ns  pmed=       264.5 ns  ticks=    264.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 4096, 'elements': 1024, 'op': 'load'}
+  simd/g1/16384B/issue                         ppmax=       673.5 ns  pmed=       673.5 ns  ticks=    673.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 16384, 'elements': 4096, 'op': 'store'}
+  simd/g1/16384B/sustained                     ppmax=      2318.5 ns  pmed=      2318.5 ns  ticks=   2318.5  {'stack_bytes': None, 'used_regs': None, 'bytes': 16384, 'elements': 4096, 'op': 'store'}
+  simd/g1/16384B/readback                      ppmax=       868.0 ns  pmed=       868.0 ns  ticks=    868.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 16384, 'elements': 4096, 'op': 'store'}
+  simd/g1/16384B/load_ref                      ppmax=       487.0 ns  pmed=       487.0 ns  ticks=    487.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 16384, 'elements': 4096, 'op': 'load'}
+  simd/g1/16384B/load_ref_hot                  ppmax=       489.0 ns  pmed=       489.0 ns  ticks=    489.0  {'stack_bytes': None, 'used_regs': None, 'bytes': 16384, 'elements': 4096, 'op': 'load'}
+  simt/W4/g1/1024B/issue                       ppmax=       371.3 ns  pmed=       371.3 ns  ticks=    613.0  rate=1651  {'stack_bytes': 0, 'used_regs': 28, 'bytes': 1024, 'elements': 256, 'op': 'store', 'I': 2.0}
+  simt/W4/g1/1024B/sustained                   ppmax=       488.8 ns  pmed=       488.8 ns  ticks=    807.0  rate=1651  {'stack_bytes': 0, 'used_regs': 56, 'bytes': 1024, 'elements': 256, 'op': 'store', 'I': 2.0}
+  simt/W4/g1/1024B/readback                    ppmax=       376.4 ns  pmed=       376.4 ns  ticks=    621.5  rate=1651  {'stack_bytes': 0, 'used_regs': 30, 'bytes': 1024, 'elements': 256, 'op': 'store', 'I': 2.0}
+  simt/W4/g1/1024B/load_ref                    ppmax=       473.9 ns  pmed=       473.9 ns  ticks=    782.5  rate=1651  {'stack_bytes': 0, 'used_regs': 14, 'bytes': 1024, 'elements': 256, 'op': 'load', 'I': 2.0}
+  simt/W4/g1/1024B/load_ref_hot                ppmax=       159.3 ns  pmed=       159.3 ns  ticks=    263.0  rate=1651  {'stack_bytes': 0, 'used_regs': 31, 'bytes': 1024, 'elements': 256, 'op': 'load', 'I': 2.0}
+  simt/W4/g1/4096B/issue                       ppmax=       669.3 ns  pmed=       669.3 ns  ticks=   1105.0  rate=1651  {'stack_bytes': 0, 'used_regs': 42, 'bytes': 4096, 'elements': 1024, 'op': 'store', 'I': 8.0}
+  simt/W4/g1/4096B/sustained                   ppmax=      1556.9 ns  pmed=      1556.9 ns  ticks=   2570.5  rate=1651  {'stack_bytes': 0, 'used_regs': 64, 'bytes': 4096, 'elements': 1024, 'op': 'store', 'I': 8.0}
+  simt/W4/g1/4096B/readback                    ppmax=       716.2 ns  pmed=       716.2 ns  ticks=   1182.5  rate=1651  {'stack_bytes': 0, 'used_regs': 46, 'bytes': 4096, 'elements': 1024, 'op': 'store', 'I': 8.0}
+  simt/W4/g1/4096B/load_ref                    ppmax=       610.8 ns  pmed=       610.8 ns  ticks=   1008.5  rate=1651  {'stack_bytes': 0, 'used_regs': 20, 'bytes': 4096, 'elements': 1024, 'op': 'load', 'I': 8.0}
+  simt/W4/g1/4096B/load_ref_hot                ppmax=       384.6 ns  pmed=       384.6 ns  ticks=    635.0  rate=1651  {'stack_bytes': 0, 'used_regs': 42, 'bytes': 4096, 'elements': 1024, 'op': 'load', 'I': 8.0}
+  simt/W16/g1/4096B/issue                      ppmax=       518.1 ns  pmed=       518.1 ns  ticks=    855.5  rate=1651  {'stack_bytes': 0, 'used_regs': 28, 'bytes': 4096, 'elements': 1024, 'op': 'store', 'I': 2.0}
+  simt/W16/g1/4096B/sustained                  ppmax=       969.4 ns  pmed=       969.4 ns  ticks=   1600.5  rate=1651  {'stack_bytes': 0, 'used_regs': 56, 'bytes': 4096, 'elements': 1024, 'op': 'store', 'I': 2.0}
+  simt/W16/g1/4096B/readback                   ppmax=       545.7 ns  pmed=       545.7 ns  ticks=    901.0  rate=1651  {'stack_bytes': 0, 'used_regs': 30, 'bytes': 4096, 'elements': 1024, 'op': 'store', 'I': 2.0}
+  simt/W16/g1/4096B/load_ref                   ppmax=       579.9 ns  pmed=       579.9 ns  ticks=    957.5  rate=1651  {'stack_bytes': 0, 'used_regs': 14, 'bytes': 4096, 'elements': 1024, 'op': 'load', 'I': 2.0}
+  simt/W16/g1/4096B/load_ref_hot               ppmax=       296.2 ns  pmed=       296.2 ns  ticks=    489.0  rate=1651  {'stack_bytes': 0, 'used_regs': 31, 'bytes': 4096, 'elements': 1024, 'op': 'load', 'I': 2.0}
+  simt/W16/g1/16384B/issue                     ppmax=      1103.2 ns  pmed=      1103.2 ns  ticks=   1821.5  rate=1651  {'stack_bytes': 0, 'used_regs': 38, 'bytes': 16384, 'elements': 4096, 'op': 'store', 'I': 8.0}
+  simt/W16/g1/16384B/sustained                 ppmax=      4535.9 ns  pmed=      4535.9 ns  ticks=   7489.0  rate=1651  {'stack_bytes': 0, 'used_regs': 60, 'bytes': 16384, 'elements': 4096, 'op': 'store', 'I': 8.0}
+  simt/W16/g1/16384B/readback                  ppmax=      1397.3 ns  pmed=      1397.3 ns  ticks=   2307.0  rate=1651  {'stack_bytes': 0, 'used_regs': 46, 'bytes': 16384, 'elements': 4096, 'op': 'store', 'I': 8.0}
+  simt/W16/g1/16384B/load_ref                  ppmax=      1085.7 ns  pmed=      1085.7 ns  ticks=   1792.5  rate=1651  {'stack_bytes': 0, 'used_regs': 22, 'bytes': 16384, 'elements': 4096, 'op': 'load', 'I': 8.0}
+  simt/W16/g1/16384B/load_ref_hot              ppmax=      1359.1 ns  pmed=      1359.1 ns  ticks=   2244.0  rate=1651  {'stack_bytes': 0, 'used_regs': 40, 'bytes': 16384, 'elements': 4096, 'op': 'load', 'I': 8.0}
+
+== S9 分析：只用第 2 遍、status=ok 的行；单位 ns，取 ppmax_ns；K=8 ==
+   issue：只发射的窗口。sustained/K：背靠背写的稳态代价。
+   drain_est = readback - load_ref_hot：写下去到能读回要多久（上限式估计，含 store→load 转发延迟）。
+   load_ref 是冷读，只作参照，不拿来减 readback。d.est-issue = drain_est - issue；|/issue| <= 5% 记为相符。
+
+[simd grid=1]
+   bytes     I |      issue sustained/K   readback   load_ref   load_hot |  drain_est d.est-issue  /issue  判定
+    1024     - |      329.5       213.4      443.0      373.0      202.0 |      241.0       -88.5    -27%  readback ≠ issue + load_hot（相差 27%）
+                 参照：readback-load_ref(冷)=70.0（不作 drain）  load_hot-load_ref=-171.0  私栈/寄存器：issue:-  sustained:-  readback:-  load_ref:-  load_ref_hot:-
+    4096     - |      414.0       236.4      534.0      401.0      264.5 |      269.5      -144.5    -35%  readback ≠ issue + load_hot（相差 35%）
+                 参照：readback-load_ref(冷)=133.0（不作 drain）  load_hot-load_ref=-136.5  私栈/寄存器：issue:-  sustained:-  readback:-  load_ref:-  load_ref_hot:-
+   16384     - |      673.5       289.8      868.0      487.0      489.0 |      379.0      -294.5    -44%  readback ≠ issue + load_hot（相差 44%）
+                 参照：readback-load_ref(冷)=381.0（不作 drain）  load_hot-load_ref=2.0  私栈/寄存器：issue:-  sustained:-  readback:-  load_ref:-  load_ref_hot:-
+
+[simt grid=1 W=4]
+   simt 的不同 W 组之间不能直接比（字节数相同也处在不同的每线程元素数 I 下）。
+   bytes     I |      issue sustained/K   readback   load_ref   load_hot |  drain_est d.est-issue  /issue  判定
+    1024     2 |      371.3        61.1      376.4      473.9      159.3 |      217.1      -154.1    -42%  readback ≠ issue + load_hot（相差 42%）
+                 参照：readback-load_ref(冷)=-97.5（不作 drain）  load_hot-load_ref=-314.6  私栈/寄存器：issue:0B/28r  sustained:0B/56r  readback:0B/30r  load_ref:0B/14r  load_ref_hot:0B/31r
+    4096     8 |      669.3       194.6      716.2      610.8      384.6 |      331.6      -337.7    -50%  readback ≠ issue + load_hot（相差 50%）
+                 参照：readback-load_ref(冷)=105.4（不作 drain）  load_hot-load_ref=-226.2  私栈/寄存器：issue:0B/42r  sustained:0B/64r  readback:0B/46r  load_ref:0B/20r  load_ref_hot:0B/42r
+
+[simt grid=1 W=16]
+   simt 的不同 W 组之间不能直接比（字节数相同也处在不同的每线程元素数 I 下）。
+   bytes     I |      issue sustained/K   readback   load_ref   load_hot |  drain_est d.est-issue  /issue  判定
+    4096     2 |      518.1       121.2      545.7      579.9      296.2 |      249.5      -268.6    -52%  readback ≠ issue + load_hot（相差 52%）
+                 参照：readback-load_ref(冷)=-34.2（不作 drain）  load_hot-load_ref=-283.8  私栈/寄存器：issue:0B/28r  sustained:0B/56r  readback:0B/30r  load_ref:0B/14r  load_ref_hot:0B/31r
+   16384     8 |     1103.2       567.0     1397.3     1085.7     1359.1 |       38.2     -1065.1    -97%  readback ≠ issue + load_hot（相差 97%）
+                 参照：readback-load_ref(冷)=311.6（不作 drain）  load_hot-load_ref=273.5  私栈/寄存器：issue:0B/38r  sustained:0B/60r  readback:0B/46r  load_ref:0B/22r  load_ref_hot:0B/40r
+
+== s09_store_semantics done: ok=70 error=0 -> /root/work/ldst_runs/chain_20261127_1016/s09_store_semantics/results/s09_store_semantics_20261127_104804.jsonl
+END 2026-11-27 10:48:08 RC=0

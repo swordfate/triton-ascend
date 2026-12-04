@@ -1,0 +1,75 @@
+START 2026-11-27 12:32:10 card=2 script=common/diag_load_order.py args=--modes simt --out-dir /root/work/ldst_runs/diag_20261127/load_order_card2d
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== diag_load_order == host=c00946898 device=0 time=2026-11-27 12:32:14 residency=cold n_launch=10 quick=False passes=2 dry_run=False
+[2026-11-27 12:32:24] [WARNING] [423118] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 12:32:24] [WARNING] [423118] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 12:32:24] [WARNING] [423118] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 12:32:26] [INFO] [423219] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_68z2b6j7/c00946898_423118_20261127123224269_ascend_pt
+|/-[2026-11-27 12:32:28] [INFO] [423228] profiler.py: CANN profiling data parsed in a total time of 0:00:02.244078
+\[2026-11-27 12:32:29] [INFO] [423219] profiler.py: All profiling data parsed in a total time of 0:00:03.485815
+
+== simt 1024B（每程序；ns；冷：中位 [最小, 最大]；热：中位）==
+   load/plain                     484.7  [  446.3,   498.9]   热     211.1
+   load/pinned-to-t0              488.7  [  466.9,   514.1]   热     220.1
+   load/t0-stored-first           480.8  [  411.3,   519.5]   热     212.3
+   load/chain(idx->block)         568.8  [  556.4,   669.5]   热     303.0
+   multi_L1S0/plain               470.5  [  457.8,   477.2]   热     203.2
+   multi_L1S0/pinned              492.6  [  450.0,   631.4]   热     225.6
+   multi_L1S0/t0-stored-first     512.0  [  468.7,   524.4]   热     212.9
+   multi_L1S0/t0first+pinned      461.5  [  442.1,   510.4]   热     230.4
+   multi_L2S0/plain               500.2  [  480.2,   605.4]   热     218.9
+   multi_L2S0/pinned              515.9  [  489.3,   541.3]   热     239.5
+   multi_L2S0/t0-stored-first     508.6  [  492.3,   575.8]   热     222.0
+   multi_L2S0/t0first+pinned      509.5  [  448.1,   576.4]   热     238.9
+   multi_L0S1/plain               270.0  [  238.9,   291.5]   热     155.4
+   multi_L0S1/pinned              269.1  [  254.6,   282.4]   热     156.0
+   multi_L0S1/t0-stored-first     300.3  [  290.9,   313.9]   热     182.6
+   multi_L0S1/t0first+pinned      319.3  [  292.7,   328.4]   热     203.2
+   multi_L1S1/plain               433.0  [  270.3,   446.9]   热     180.8
+   multi_L1S1/pinned              717.6  [  654.4,   759.6]   热     341.7
+   multi_L1S1/t0-stored-first     702.8  [  662.2,   741.5]   热     333.8
+   multi_L1S1/t0first+pinned      737.2  [  673.7,   769.3]   热     344.1
+   multi_L2S1/plain               282.1  [  251.0,   319.9]   热     157.8
+   multi_L2S1/pinned              768.7  [  749.3,   791.1]   热     373.2
+   multi_L2S1/t0-stored-first     716.4  [  679.8,   856.4]   热     362.3
+   multi_L2S1/t0first+pinned      760.5  [  730.0,   785.0]   热     362.9
+[2026-11-27 12:33:59] [WARNING] [423118] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 12:33:59] [WARNING] [423118] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 12:33:59] [WARNING] [423118] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 12:34:00] [INFO] [424498] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_cfk7031m/c00946898_423118_20261127123359052_ascend_pt
+|/-\[2026-11-27 12:34:04] [INFO] [424507] profiler.py: CANN profiling data parsed in a total time of 0:00:03.899156
+|[2026-11-27 12:34:05] [INFO] [424498] profiler.py: All profiling data parsed in a total time of 0:00:04.859234
+
+== simt 4096B（每程序；ns；冷：中位 [最小, 最大]；热：中位）==
+   load/plain                     608.4  [  604.8,   726.9]   热     340.0
+   load/pinned-to-t0              638.8  [  620.4,   649.9]   热     367.7
+   load/t0-stored-first           609.6  [  597.6,   633.7]   热     343.6
+   load/chain(idx->block)         717.9  [  702.3,   755.2]   热     445.3
+   multi_L1S0/plain               626.5  [  612.0,   704.7]   热     348.4
+   multi_L1S0/pinned              633.4  [  622.8,   654.1]   热     370.7
+   multi_L1S0/t0-stored-first     560.6  [  550.6,   584.3]   热     297.9
+   multi_L1S0/t0first+pinned      619.2  [  613.2,   629.5]   热     361.7
+   multi_L2S0/plain               695.7  [  679.4,   734.8]   热     428.5
+   multi_L2S0/pinned              749.5  [  726.3,   855.1]   热     458.0
+   multi_L2S0/t0-stored-first     671.0  [  649.9,   698.1]   热     376.7
+   multi_L2S0/t0first+pinned      711.3  [  695.7,   722.7]   热     441.7
+   multi_L0S1/plain               633.4  [  592.2,   757.0]   热     388.1
+   multi_L0S1/pinned              678.8  [  254.0,   757.6]   热     386.9
+   multi_L0S1/t0-stored-first     681.5  [  662.6,   792.5]   热     410.4
+   multi_L0S1/t0first+pinned      683.3  [  647.5,   837.7]   热     413.4
+   multi_L1S1/plain               602.1  [  479.0,   758.2]   热     261.2
+   multi_L1S1/pinned             1451.5  [ 1430.4,  1553.2]   热     708.9
+   multi_L1S1/t0-stored-first    1419.0  [ 1375.7,  1529.7]   热     625.2
+   multi_L1S1/t0first+pinned     1445.5  [ 1405.2,  1581.5]   热     690.2
+   multi_L2S1/plain               523.5  [  512.7,   570.5]   热     300.9
+   multi_L2S1/pinned             1585.4  [ 1530.9,  1695.2]   热     808.8
+   multi_L2S1/t0-stored-first    1499.0  [ 1462.3,  1618.8]   热     699.9
+   multi_L2S1/t0first+pinned     1570.6  [ 1529.1,  1676.0]   热     764.3
+
+== diag_load_order done: ok=48 error=0 -> /root/work/ldst_runs/diag_20261127/load_order_card2d/results/diag_load_order_20261127_123539.jsonl
+END 2026-11-27 12:35:45 RC=0

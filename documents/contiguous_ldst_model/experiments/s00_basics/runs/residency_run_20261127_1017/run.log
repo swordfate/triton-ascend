@@ -1,0 +1,90 @@
+START 2026-11-27 10:17:26 card=2 script=s00_basics/s00_residency.py args=--out-dir /root/work/ldst_runs/chain_20261127_1016/s00_residency
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== s00_residency == host=c00946898 device=0 time=2026-11-27 10:17:29 residency=cold n_launch=10 quick=False passes=2 dry_run=False
+[WARNING] AutoBlockify disabled for kernel 's00b_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/load/1024B/hot                       ppmax=       123.0 ns  pmed=       123.0 ns  ticks=    123.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024}
+  simd/W4/load/1024B/cold                      ppmax=       407.5 ns  pmed=       407.5 ns  ticks=    407.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024}
+[WARNING] AutoBlockify disabled for kernel 's00b_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/store/1024B/hot                      ppmax=       220.0 ns  pmed=       220.0 ns  ticks=    220.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024}
+  simd/W4/store/1024B/cold                     ppmax=       328.0 ns  pmed=       328.0 ns  ticks=    328.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024}
+[WARNING] AutoBlockify disabled for kernel 's00b_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/load/4096B/hot                       ppmax=       134.0 ns  pmed=       134.0 ns  ticks=    134.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096}
+  simd/W4/load/4096B/cold                      ppmax=       415.0 ns  pmed=       415.0 ns  ticks=    415.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's00b_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/store/4096B/hot                      ppmax=       303.0 ns  pmed=       303.0 ns  ticks=    303.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096}
+  simd/W4/store/4096B/cold                     ppmax=       424.0 ns  pmed=       424.0 ns  ticks=    424.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096}
+[WARNING] AutoBlockify disabled for kernel 's00b_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/load/16384B/hot                      ppmax=       187.5 ns  pmed=       187.5 ns  ticks=    187.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384}
+  simd/W4/load/16384B/cold                     ppmax=       502.0 ns  pmed=       502.0 ns  ticks=    502.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384}
+[WARNING] AutoBlockify disabled for kernel 's00b_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/store/16384B/hot                     ppmax=       610.0 ns  pmed=       610.0 ns  ticks=    610.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384}
+  simd/W4/store/16384B/cold                    ppmax=       689.0 ns  pmed=       689.0 ns  ticks=    689.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384}
+[WARNING] AutoBlockify disabled for kernel 's00b_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/load/65536B/hot                      ppmax=       482.0 ns  pmed=       482.0 ns  ticks=    482.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536}
+  simd/W4/load/65536B/cold                     ppmax=       792.5 ns  pmed=       792.5 ns  ticks=    792.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 65536}
+[WARNING] AutoBlockify disabled for kernel 's00b_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/store/65536B/hot                     ppmax=      2138.5 ns  pmed=      2138.5 ns  ticks=   2138.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536}
+  simd/W4/store/65536B/cold                    ppmax=      2208.5 ns  pmed=      2208.5 ns  ticks=   2208.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 65536}
+[WARNING] AutoBlockify disabled for kernel 's00b_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/load/131072B/hot                     ppmax=       877.0 ns  pmed=       877.0 ns  ticks=    877.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072}
+  simd/W4/load/131072B/cold                    ppmax=      1222.5 ns  pmed=      1222.5 ns  ticks=   1222.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 131072}
+[WARNING] AutoBlockify disabled for kernel 's00b_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  simd/W4/store/131072B/hot                    ppmax=      4099.5 ns  pmed=      4099.5 ns  ticks=   4099.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072}
+  simd/W4/store/131072B/cold                   ppmax=      4158.5 ns  pmed=      4158.5 ns  ticks=   4158.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 131072}
+[2026-11-27 10:18:19] [WARNING] [314510] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:18:19] [WARNING] [314510] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:18:19] [WARNING] [314510] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:18:21] [INFO] [315114] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_dqzkzk1n/c00946898_314510_20261127101819812_ascend_pt
+|/-[2026-11-27 10:18:23] [INFO] [315123] profiler.py: CANN profiling data parsed in a total time of 0:00:02.067558
+\[2026-11-27 10:18:24] [INFO] [315114] profiler.py: All profiling data parsed in a total time of 0:00:03.545076
+[2026-11-27 10:18:30] [WARNING] [314510] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:18:30] [WARNING] [314510] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 10:18:30] [WARNING] [314510] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 10:18:31] [INFO] [315429] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_aug9fj7d/c00946898_314510_20261127101830017_ascend_pt
+|/-[2026-11-27 10:18:33] [INFO] [315438] profiler.py: CANN profiling data parsed in a total time of 0:00:02.549704
+\[2026-11-27 10:18:34] [INFO] [315429] profiler.py: All profiling data parsed in a total time of 0:00:03.380443
+  simt/W4/load/1024B/hot                       ppmax=       225.1 ns  pmed=       225.1 ns  ticks=    372.0  rate=1653  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 1024}
+  simt/W4/load/1024B/cold                      ppmax=       476.5 ns  pmed=       476.5 ns  ticks=    787.5  rate=1653  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 1024}
+  simt/W4/store/1024B/hot                      ppmax=       267.1 ns  pmed=       267.1 ns  ticks=    441.5  rate=1653  {'stack_bytes': 0, 'used_regs': 28, 'op': 'store', 'bytes': 1024}
+  simt/W4/store/1024B/cold                     ppmax=       369.1 ns  pmed=       369.1 ns  ticks=    610.0  rate=1653  {'stack_bytes': 0, 'used_regs': 28, 'op': 'store', 'bytes': 1024}
+  simt/W4/load/4096B/hot                       ppmax=       353.3 ns  pmed=       353.3 ns  ticks=    584.0  rate=1653  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 4096}
+  simt/W4/load/4096B/cold                      ppmax=       609.9 ns  pmed=       609.9 ns  ticks=   1008.0  rate=1653  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 4096}
+  simt/W4/store/4096B/hot                      ppmax=       418.7 ns  pmed=       418.7 ns  ticks=    692.0  rate=1653  {'stack_bytes': 0, 'used_regs': 42, 'op': 'store', 'bytes': 4096}
+  simt/W4/store/4096B/cold                     ppmax=       674.9 ns  pmed=       674.9 ns  ticks=   1115.5  rate=1653  {'stack_bytes': 0, 'used_regs': 42, 'op': 'store', 'bytes': 4096}
+  simt/W16/load/4096B/hot                      ppmax=       322.5 ns  pmed=       322.5 ns  ticks=    533.0  rate=1653  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 4096}
+  simt/W16/load/4096B/cold                     ppmax=       588.1 ns  pmed=       588.1 ns  ticks=    972.0  rate=1653  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 4096}
+  simt/W16/store/4096B/hot                     ppmax=       411.7 ns  pmed=       411.7 ns  ticks=    680.5  rate=1653  {'stack_bytes': 0, 'used_regs': 28, 'op': 'store', 'bytes': 4096}
+  simt/W16/store/4096B/cold                    ppmax=       524.3 ns  pmed=       524.3 ns  ticks=    866.5  rate=1653  {'stack_bytes': 0, 'used_regs': 28, 'op': 'store', 'bytes': 4096}
+  simt/W16/load/16384B/hot                     ppmax=       844.3 ns  pmed=       844.3 ns  ticks=   1395.5  rate=1653  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 16384}
+  simt/W16/load/16384B/cold                    ppmax=      1067.6 ns  pmed=      1067.6 ns  ticks=   1764.5  rate=1653  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 16384}
+  simt/W16/store/16384B/hot                    ppmax=       842.8 ns  pmed=       842.8 ns  ticks=   1393.0  rate=1653  {'stack_bytes': 0, 'used_regs': 38, 'op': 'store', 'bytes': 16384}
+  simt/W16/store/16384B/cold                   ppmax=      1111.2 ns  pmed=      1111.2 ns  ticks=   1836.5  rate=1653  {'stack_bytes': 0, 'used_regs': 38, 'op': 'store', 'bytes': 16384}
+
+== cold / hot（ppmax ns）==
+mode    W op       bytes  grid         hot        cold  cold/hot
+simd    0 load      1024     1       123.0       407.5      3.31
+simd    0 store     1024     1       220.0       328.0      1.49
+simd    0 load      4096     1       134.0       415.0      3.10
+simd    0 store     4096     1       303.0       424.0      1.40
+simd    0 load     16384     1       187.5       502.0      2.68
+simd    0 store    16384     1       610.0       689.0      1.13
+simd    0 load     65536     1       482.0       792.5      1.64
+simd    0 store    65536     1      2138.5      2208.5      1.03
+simd    0 load    131072     1       877.0      1222.5      1.39
+simd    0 store   131072     1      4099.5      4158.5      1.01
+simt    4 load      1024     1       225.1       476.5      2.12
+simt    4 store     1024     1       267.1       369.1      1.38
+simt    4 load      4096     1       353.3       609.9      1.73
+simt    4 store     4096     1       418.7       674.9      1.61
+simt   16 load      4096     1       322.5       588.1      1.82
+simt   16 store     4096     1       411.7       524.3      1.27
+simt   16 load     16384     1       844.3      1067.6      1.26
+simt   16 store    16384     1       842.8      1111.2      1.32
+
+== s00_residency done: ok=36 error=0 -> /root/work/ldst_runs/chain_20261127_1016/s00_residency/results/s00_residency_20261127_101908.jsonl
+END 2026-11-27 10:19:16 RC=0

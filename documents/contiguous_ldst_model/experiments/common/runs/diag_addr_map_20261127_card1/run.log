@@ -1,0 +1,47 @@
+START 2026-11-27 11:24:03 card=1 script=common/diag_addr_map.py args=--out-dir /root/work/ldst_runs/diag_20261127/addr_map_card1
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== diag_addr_map == host=c00946898 device=0 time=2026-11-27 11:24:08 residency=cold n_launch=10 quick=False passes=2 dry_run=False
+[WARNING] AutoBlockify disabled for kernel 'am_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+
+[simd load 256B] 64 个区域（相隔 16MB）× 8 遍；所有单次 launch：q10=2755 中位=3468 q90=4738  min=1702 max=6965 ns
+   方差分解：区域间 28%   遍间 55%   残差 17%
+   各区域的中位数（区域 0 → 63）：3158 3274 2992 2929 3018 3157 2698 3048 3038 3155 3028 3244 3137 3277 3160 3151 3268 3231 2962 3068 3154 3224 3012 3291 3258 4237 4048 4067 3970 4194 4126 4140 4024 4208 4095 4150 4039 4236 3398 3466 3290 3578 3455 3481 3408 3558 3433 3450 3408 3475 3454 3812 3322 3568 4178 4128 3752 4099 4054 4184 2257 4305 1905 4096
+   各遍的中位数：5434 3463 3410 3444 3295 3399 3299 3418
+[WARNING] AutoBlockify disabled for kernel 'am_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+
+[simd store 256B] 64 个区域（相隔 16MB）× 8 遍；所有单次 launch：q10=1598 中位=2749 q90=3307  min=1380 max=4917 ns
+   方差分解：区域间 45%   遍间 46%   残差 9%
+   各区域的中位数（区域 0 → 63）：1870 1994 1658 1754 1814 1912 1632 1729 1796 1920 1695 1784 1968 2004 1660 1756 1834 1934 1646 1756 1836 1940 1684 1794 1904 2964 2820 2826 2801 3009 2868 2876 2773 2958 2867 2836 2810 3019 2808 2800 2779 2982 2849 2848 2718 2939 2794 2793 2749 2954 2801 2818 2748 2983 2728 2819 2754 2971 2733 2818 2763 2886 1842 1820
+   各遍的中位数：4220 2728 2727 2724 2692 2713 2722 2728
+[WARNING] AutoBlockify disabled for kernel 'am_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+
+[simd load 1024B] 64 个区域（相隔 16MB）× 8 遍；所有单次 launch：q10=3707 中位=4390 q90=5254  min=2146 max=6813 ns
+   方差分解：区域间 30%   遍间 42%   残差 29%
+   各区域的中位数（区域 0 → 63）：4258 4366 4102 4246 4068 4335 4304 4125 4226 4488 4322 4346 4304 4358 4292 4298 4280 4450 4259 4292 4266 4500 4278 4288 4289 4960 4762 4877 4511 4892 4706 4832 4508 4782 4570 4588 4632 4798 3910 3915 3828 4063 3943 3945 4520 4626 4512 4412 4417 4608 4722 4477 4524 4392 4279 4758 4770 4079 4472 2908 4722 2718 2482 4772
+   各遍的中位数：5744 4196 4164 4173 4410 4415 4386 4428
+[WARNING] AutoBlockify disabled for kernel 'am_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+
+[simd store 1024B] 64 个区域（相隔 16MB）× 8 遍；所有单次 launch：q10=2792 中位=3116 q90=4401  min=1659 max=7412 ns
+   方差分解：区域间 12%   遍间 70%   残差 17%
+   各区域的中位数（区域 0 → 63）：2811 3027 2913 2884 2799 2993 2943 2880 2826 3014 2866 2865 2826 3009 2919 2886 2818 3024 2909 2902 2855 3070 2910 2892 2851 3350 3208 3200 3185 3388 3264 3271 3158 3370 3242 3250 3200 3372 3051 3018 2992 3179 3051 3058 3074 3303 3191 3117 3060 3278 3185 3188 3078 3300 3156 3208 3136 2288 3177 3225 2602 3374 2036 3219
+   各遍的中位数：4654 3046 3037 3060 3108 3080 3084 3082
+[WARNING] AutoBlockify disabled for kernel 'am_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+
+[simd load 4096B] 64 个区域（相隔 16MB）× 8 遍；所有单次 launch：q10=4401 中位=4763 q90=6127  min=2378 max=6884 ns
+   方差分解：区域间 24%   遍间 59%   残差 16%
+   各区域的中位数（区域 0 → 63）：5034 5089 5037 4984 4952 5014 5141 5130 5048 4861 5158 5163 5206 5037 5122 5125 4995 5094 5096 5026 4988 5084 5142 5079 4948 4537 4535 4482 4638 4798 4576 4614 4548 4590 4510 4586 4518 4586 4605 4616 4422 4504 4586 4480 4604 4724 4584 4626 4517 4581 4452 4576 4552 4518 4592 4601 4544 4820 4583 4416 2784 4772 4644 3716
+   各遍的中位数：6375 4628 4654 4646 4656 4638 4670 4712
+[WARNING] AutoBlockify disabled for kernel 'am_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+
+[simd store 4096B] 64 个区域（相隔 16MB）× 8 遍；所有单次 launch：q10=3036 中位=3212 q90=4847  min=2923 max=6561 ns
+   方差分解：区域间 3%   遍间 88%   残差 8%
+   各区域的中位数（区域 0 → 63）：3421 3423 3390 3408 3467 3329 3270 3411 3456 3420 3380 3286 3376 3442 3444 3352 3372 3371 3520 3336 3536 3407 3408 3436 3422 3160 3163 3289 3227 3143 3142 3124 3128 3148 3152 3142 3147 3194 3126 3088 3083 3182 3134 3107 3086 3116 3116 3099 3086 3121 3178 3106 3148 3140 3124 3092 3090 3164 3155 3202 3106 3154 3112 3092
+   各遍的中位数：5228 3176 3168 3168 3193 3186 3194 3206
+
+== diag_addr_map done: ok=6 error=0 -> /root/work/ldst_runs/diag_20261127/addr_map_card1/results/diag_addr_map_20261127_112433.jsonl
+END 2026-11-27 11:24:36 RC=0

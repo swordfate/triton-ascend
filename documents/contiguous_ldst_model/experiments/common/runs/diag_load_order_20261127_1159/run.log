@@ -1,0 +1,97 @@
+START 2026-11-27 11:59:37 card=2 script=common/diag_load_order.py args=--out-dir /root/work/ldst_runs/diag_20261127/load_order_card2
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== diag_load_order == host=c00946898 device=0 time=2026-11-27 11:59:41 residency=cold n_launch=10 quick=False passes=2 dry_run=False
+[2026-11-27 11:59:55] [WARNING] [413261] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:59:55] [WARNING] [413261] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:59:56] [WARNING] [413261] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 12:00:07] [INFO] [413372] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_6x3qgn7i/c00946898_413261_20261127115955224_ascend_pt
+|/-\|/-\|/-\|/-\[2026-11-27 12:00:23] [INFO] [413381] profiler.py: CANN profiling data parsed in a total time of 0:00:15.697708
+|[2026-11-27 12:00:24] [INFO] [413372] profiler.py: All profiling data parsed in a total time of 0:00:17.678350
+
+== simt 1024B（每程序；ns；中位 [最小, 最大]）==
+   load/plain                     491.7  [  462.1,   661.2]
+   load/pinned-to-t0              511.3  [  482.6,   533.3]
+   load/chain(idx->block)         590.6  [  558.6,   640.1]
+   multi_L1S0/plain               459.4  [  407.2,   488.0]
+   multi_L1S0/pinned              482.0  [  448.2,   502.5]
+   multi_L2S0/plain               500.4  [  469.9,   514.6]
+   multi_L2S0/pinned              520.3  [  504.3,   669.6]
+   multi_L1S1/plain               420.5  [  247.3,   454.3]
+   multi_L1S1/pinned              751.1  [  731.8,   790.9]
+   multi_L2S1/plain               273.9  [  257.0,   298.6]
+   multi_L2S1/pinned              773.7  [  723.3,   807.2]
+[2026-11-27 12:01:22] [WARNING] [413261] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 12:01:22] [WARNING] [413261] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 12:01:24] [WARNING] [413261] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 12:01:33] [INFO] [414107] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_orah1x80/c00946898_413261_20261127120122294_ascend_pt
+|/-\|/-\|/-\|/-\|[2026-11-27 12:01:51] [INFO] [414116] profiler.py: CANN profiling data parsed in a total time of 0:00:16.907726
+/[2026-11-27 12:01:51] [INFO] [414107] profiler.py: All profiling data parsed in a total time of 0:00:18.656769
+
+== simt 4096B（每程序；ns；中位 [最小, 最大]）==
+   load/plain                     609.1  [  272.5,   721.9]
+   load/pinned-to-t0             1099.9  [ 1077.7,  1128.8]
+   load/chain(idx->block)         748.3  [  730.4,   873.3]
+   multi_L1S0/plain               622.5  [  611.8,   645.9]
+   multi_L1S0/pinned              659.9  [  652.0,   783.9]
+   multi_L2S0/plain               725.5  [  706.7,   801.6]
+   multi_L2S0/pinned             1238.5  [ 1127.5,  1492.4]
+   multi_L1S1/plain               555.9  [  496.9,   625.2]
+   multi_L1S1/pinned             1516.5  [ 1478.4,  1619.5]
+   multi_L2S1/plain               541.9  [  512.1,   620.9]
+   multi_L2S1/pinned             1654.8  [ 1587.3,  1810.5]
+
+== simd 1024B（每程序；ns；中位 [最小, 最大]）==
+[WARNING] AutoBlockify disabled for kernel 'ld_plain'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   load/plain                     375.0  [  354.0,   386.0]
+[WARNING] AutoBlockify disabled for kernel 'ld_plain'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   load/pinned-to-t0              409.0  [  369.0,   506.0]
+[WARNING] AutoBlockify disabled for kernel 'ld_chain'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   load/chain(idx->block)         484.5  [  464.0,   666.0]
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S0/plain               392.0  [  359.0,  1441.0]
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S0/pinned              383.0  [  354.0,   425.0]
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S0/plain               429.5  [  407.0,   459.0]
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S0/pinned             3070.5  [  437.0,  4579.0]
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S1/plain               632.0  [  585.0,   707.0]
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S1/pinned              630.0  [  594.0,   723.0]
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S1/plain               674.0  [  592.0,   755.0]
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S1/pinned              627.0  [  594.0,   638.0]
+
+== simd 4096B（每程序；ns；中位 [最小, 最大]）==
+[WARNING] AutoBlockify disabled for kernel 'ld_plain'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   load/plain                     405.5  [  382.0,   462.0]
+[WARNING] AutoBlockify disabled for kernel 'ld_plain'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   load/pinned-to-t0              399.0  [  377.0,   572.0]
+[WARNING] AutoBlockify disabled for kernel 'ld_chain'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   load/chain(idx->block)         488.5  [  461.0,   522.0]
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S0/plain               426.0  [  393.0,   449.0]
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S0/pinned              423.5  [  410.0,   454.0]
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S0/plain               455.5  [  451.0,   554.0]
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S0/pinned              501.5  [  466.0,   643.0]
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S1/plain               654.5  [  635.0,   724.0]
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L1S1/pinned              690.0  [  666.0,   724.0]
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S1/plain               725.0  [  693.0,   757.0]
+[WARNING] AutoBlockify disabled for kernel 'multi'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+   multi_L2S1/pinned              718.0  [  648.0,   832.0]
+
+== diag_load_order done: ok=44 error=0 -> /root/work/ldst_runs/diag_20261127/load_order_card2/results/diag_load_order_20261127_120514.jsonl
+END 2026-11-27 12:05:18 RC=0

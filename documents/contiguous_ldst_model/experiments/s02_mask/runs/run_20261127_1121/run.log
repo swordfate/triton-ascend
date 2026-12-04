@@ -1,0 +1,482 @@
+START 2026-11-27 11:21:49 card=2 script=s02_mask/s02_mask.py args=--out-dir /root/work/ldst_runs/chain_20261127_1115/s02_mask
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== s02_mask == host=c00946898 device=0 time=2026-11-27 11:21:54 residency=cold n_launch=10 quick=False passes=2 dry_run=False
+configs=42 per pass and mode  distinct compiled variants=82 (+2 rate kernels per grid, base and num_warps; 3 distinct num_warps)  grids=[1]  passes=2
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b256_none                     ppmax=       342.0 ns  pmed=       342.0 ns  ticks=    342.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b256_dyn                      ppmax=       352.5 ns  pmed=       352.5 ns  ticks=    352.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'dyn'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b256_dyn_other                ppmax=       351.5 ns  pmed=       351.5 ns  ticks=    351.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'dyn_other'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b256_stat_full                ppmax=       346.0 ns  pmed=       346.0 ns  ticks=    346.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'stat_full'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b256_stat_part                ppmax=       260.0 ns  pmed=       260.0 ns  ticks=    260.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'stat_part'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b1024_none                    ppmax=       422.5 ns  pmed=       422.5 ns  ticks=    422.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b1024_dyn                     ppmax=       409.0 ns  pmed=       409.0 ns  ticks=    409.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'dyn'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b1024_dyn_other               ppmax=       419.0 ns  pmed=       419.0 ns  ticks=    419.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'dyn_other'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b1024_stat_full               ppmax=       468.0 ns  pmed=       468.0 ns  ticks=    468.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'stat_full'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b1024_stat_part               ppmax=       286.0 ns  pmed=       286.0 ns  ticks=    286.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'stat_part'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b4096_none                    ppmax=       430.0 ns  pmed=       430.0 ns  ticks=    430.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b4096_dyn                     ppmax=       436.0 ns  pmed=       436.0 ns  ticks=    436.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b4096_dyn_other               ppmax=       427.5 ns  pmed=       427.5 ns  ticks=    427.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn_other'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b4096_stat_full               ppmax=       411.5 ns  pmed=       411.5 ns  ticks=    411.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_full'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b4096_stat_part               ppmax=       459.5 ns  pmed=       459.5 ns  ticks=    459.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_part'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b16384_none                   ppmax=       478.5 ns  pmed=       478.5 ns  ticks=    478.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b16384_dyn                    ppmax=       496.5 ns  pmed=       496.5 ns  ticks=    496.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b16384_dyn_other              ppmax=       517.5 ns  pmed=       517.5 ns  ticks=    517.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn_other'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b16384_stat_full              ppmax=       487.0 ns  pmed=       487.0 ns  ticks=    487.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_full'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/load/b16384_stat_part              ppmax=       505.5 ns  pmed=       505.5 ns  ticks=    505.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  X/simd/g1/load/b2048_none                    ppmax=       428.0 ns  pmed=       428.0 ns  ticks=    428.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 2048, 'elements': 512, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  X/simd/g1/load/b4096_none                    ppmax=       448.5 ns  pmed=       448.5 ns  ticks=    448.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_load'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  X/simd/g1/load/b16384_stat_part4             ppmax=       551.5 ns  pmed=       551.5 ns  ticks=    551.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part4'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b256_none                    ppmax=       137.5 ns  pmed=       137.5 ns  ticks=    137.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b256_dyn                     ppmax=       147.0 ns  pmed=       147.0 ns  ticks=    147.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'dyn'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b256_stat_full               ppmax=       191.5 ns  pmed=       191.5 ns  ticks=    191.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'stat_full'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b256_stat_part               ppmax=       146.0 ns  pmed=       146.0 ns  ticks=    146.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'stat_part'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b1024_none                   ppmax=       195.0 ns  pmed=       195.0 ns  ticks=    195.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b1024_dyn                    ppmax=       196.5 ns  pmed=       196.5 ns  ticks=    196.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'dyn'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b1024_stat_full              ppmax=       192.5 ns  pmed=       192.5 ns  ticks=    192.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'stat_full'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b1024_stat_part              ppmax=        88.0 ns  pmed=        88.0 ns  ticks=     88.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'stat_part'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b4096_none                   ppmax=       225.5 ns  pmed=       225.5 ns  ticks=    225.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b4096_dyn                    ppmax=       218.5 ns  pmed=       218.5 ns  ticks=    218.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b4096_stat_full              ppmax=       231.5 ns  pmed=       231.5 ns  ticks=    231.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_full'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b4096_stat_part              ppmax=       247.0 ns  pmed=       247.0 ns  ticks=    247.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_part'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b16384_none                  ppmax=       237.5 ns  pmed=       237.5 ns  ticks=    237.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b16384_dyn                   ppmax=       247.5 ns  pmed=       247.5 ns  ticks=    247.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b16384_stat_full             ppmax=       244.0 ns  pmed=       244.0 ns  ticks=    244.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_full'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  M/simd/g1/store/b16384_stat_part             ppmax=       233.5 ns  pmed=       233.5 ns  ticks=    233.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  X/simd/g1/store/b2048_none                   ppmax=       209.0 ns  pmed=       209.0 ns  ticks=    209.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 2048, 'elements': 512, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  X/simd/g1/store/b4096_none                   ppmax=       219.5 ns  pmed=       219.5 ns  ticks=    219.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 's02_store'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+  X/simd/g1/store/b16384_stat_part4            ppmax=       223.5 ns  pmed=       223.5 ns  ticks=    223.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part4'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[2026-11-27 11:24:36] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:24:36] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:24:36] [WARNING] [367739] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:24:38] [INFO] [370477] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_xis_jabi/c00946898_367739_20261127112436810_ascend_pt
+|/-\[2026-11-27 11:24:41] [INFO] [370486] profiler.py: CANN profiling data parsed in a total time of 0:00:03.135344
+|[2026-11-27 11:24:42] [INFO] [370477] profiler.py: All profiling data parsed in a total time of 0:00:04.423270
+[2026-11-27 11:24:46] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:24:46] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:24:46] [WARNING] [367739] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:24:47] [INFO] [370790] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_u4ceu5sy/c00946898_367739_20261127112446731_ascend_pt
+|/-[2026-11-27 11:24:49] [INFO] [370799] profiler.py: CANN profiling data parsed in a total time of 0:00:02.093503
+\[2026-11-27 11:24:50] [INFO] [370790] profiler.py: All profiling data parsed in a total time of 0:00:03.291660
+[2026-11-27 11:24:55] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:24:55] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:24:55] [WARNING] [367739] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:24:55] [INFO] [371088] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_bjkwvqdw/c00946898_367739_20261127112455072_ascend_pt
+|/-[2026-11-27 11:24:58] [INFO] [371097] profiler.py: CANN profiling data parsed in a total time of 0:00:02.036049
+\[2026-11-27 11:24:59] [INFO] [371088] profiler.py: All profiling data parsed in a total time of 0:00:03.347124
+[2026-11-27 11:25:02] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:25:02] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:25:02] [WARNING] [367739] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:25:03] [INFO] [371383] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_u1gsr2ul/c00946898_367739_20261127112502594_ascend_pt
+|/-[2026-11-27 11:25:05] [INFO] [371392] profiler.py: CANN profiling data parsed in a total time of 0:00:02.033594
+\[2026-11-27 11:25:06] [INFO] [371383] profiler.py: All profiling data parsed in a total time of 0:00:03.156836
+[2026-11-27 11:25:10] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:25:10] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:25:10] [WARNING] [367739] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:25:10] [INFO] [371693] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_0jntkhos/c00946898_367739_20261127112510185_ascend_pt
+|/-[2026-11-27 11:25:13] [INFO] [371702] profiler.py: CANN profiling data parsed in a total time of 0:00:02.067050
+\[2026-11-27 11:25:14] [INFO] [371693] profiler.py: All profiling data parsed in a total time of 0:00:03.125420
+[2026-11-27 11:25:18] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:25:18] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:25:18] [WARNING] [367739] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:25:20] [INFO] [371994] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_e9kipbqn/c00946898_367739_20261127112518287_ascend_pt
+|/-\|/-\[2026-11-27 11:25:28] [INFO] [372003] profiler.py: CANN profiling data parsed in a total time of 0:00:07.217415
+|[2026-11-27 11:25:29] [INFO] [371994] profiler.py: All profiling data parsed in a total time of 0:00:08.401435
+  M/simt/g1/load/b256_none                     ppmax=      1210.9 ns  pmed=      1210.9 ns  ticks=   2027.0  rate=1674  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'none', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b256_dyn                      ppmax=       753.6 ns  pmed=       753.6 ns  ticks=   1261.5  rate=1674  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'dyn', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b256_dyn_other                ppmax=       292.4 ns  pmed=       292.4 ns  ticks=    489.5  rate=1674  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'dyn_other', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b256_stat_full                ppmax=       337.8 ns  pmed=       337.8 ns  ticks=    565.5  rate=1674  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'stat_full', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b256_stat_part                ppmax=       284.6 ns  pmed=       284.6 ns  ticks=    476.5  rate=1674  {'stack_bytes': 0, 'used_regs': 16, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'stat_part', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b1024_none                    ppmax=       473.3 ns  pmed=       473.3 ns  ticks=    796.5  rate=1683  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'none', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b1024_dyn                     ppmax=       478.4 ns  pmed=       478.4 ns  ticks=    805.0  rate=1683  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'dyn', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b1024_dyn_other               ppmax=       463.8 ns  pmed=       463.8 ns  ticks=    780.5  rate=1683  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'dyn_other', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b1024_stat_full               ppmax=       479.6 ns  pmed=       479.6 ns  ticks=    807.0  rate=1683  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'stat_full', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b1024_stat_part               ppmax=       352.4 ns  pmed=       352.4 ns  ticks=    593.0  rate=1683  {'stack_bytes': 0, 'used_regs': 16, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'stat_part', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b4096_none                    ppmax=       595.5 ns  pmed=       595.5 ns  ticks=   1002.0  rate=1683  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'none', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b4096_dyn                     ppmax=       985.9 ns  pmed=       985.9 ns  ticks=   1659.0  rate=1683  {'stack_bytes': 0, 'used_regs': 40, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b4096_dyn_other               ppmax=      1802.7 ns  pmed=      1802.7 ns  ticks=   3033.5  rate=1683  {'stack_bytes': 0, 'used_regs': 40, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn_other', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b4096_stat_full               ppmax=       606.4 ns  pmed=       606.4 ns  ticks=   1020.5  rate=1683  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_full', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b4096_stat_part               ppmax=       569.3 ns  pmed=       569.3 ns  ticks=    958.0  rate=1683  {'stack_bytes': 0, 'used_regs': 18, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_part', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b16384_none                   ppmax=      1257.0 ns  pmed=      1257.0 ns  ticks=   2069.5  rate=1646  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'none', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b16384_dyn                    ppmax=      1588.3 ns  pmed=      1588.3 ns  ticks=   2615.0  rate=1646  {'stack_bytes': 0, 'used_regs': 40, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b16384_dyn_other              ppmax=      1581.0 ns  pmed=      1581.0 ns  ticks=   2603.0  rate=1646  {'stack_bytes': 0, 'used_regs': 40, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn_other', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b16384_stat_full              ppmax=      1259.4 ns  pmed=      1259.4 ns  ticks=   2073.5  rate=1646  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_full', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b16384_stat_part              ppmax=       930.2 ns  pmed=       930.2 ns  ticks=   1531.5  rate=1646  {'stack_bytes': 0, 'used_regs': 18, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  X/simt/g1/load/b2048_none                    ppmax=       363.1 ns  pmed=       363.1 ns  ticks=    611.0  rate=1683  {'stack_bytes': 0, 'used_regs': 16, 'op': 'load', 'bytes': 2048, 'elements': 512, 'mask': 'none', 'I': 4}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  X/simt/g1/load/b4096_none                    ppmax=       581.0 ns  pmed=       581.0 ns  ticks=    956.5  rate=1646  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'none', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  X/simt/g1/load/b16384_stat_part4             ppmax=       813.3 ns  pmed=       813.3 ns  ticks=   1339.0  rate=1646  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part4', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/store/b256_none                    ppmax=       167.9 ns  pmed=       167.9 ns  ticks=    281.0  rate=1674  {'stack_bytes': 0, 'used_regs': 16, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'none', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b256_dyn                     ppmax=       313.0 ns  pmed=       313.0 ns  ticks=    524.0  rate=1674  {'stack_bytes': 0, 'used_regs': 18, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'dyn', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b256_stat_full               ppmax=       170.8 ns  pmed=       170.8 ns  ticks=    286.0  rate=1674  {'stack_bytes': 0, 'used_regs': 16, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'stat_full', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b256_stat_part               ppmax=       146.7 ns  pmed=       146.7 ns  ticks=    245.5  rate=1674  {'stack_bytes': 0, 'used_regs': 15, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'stat_part', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b1024_none                   ppmax=       267.7 ns  pmed=       267.7 ns  ticks=    450.5  rate=1683  {'stack_bytes': 0, 'used_regs': 15, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'none', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b1024_dyn                    ppmax=       493.2 ns  pmed=       493.2 ns  ticks=    830.0  rate=1683  {'stack_bytes': 0, 'used_regs': 18, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'dyn', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b1024_stat_full              ppmax=       259.1 ns  pmed=       259.1 ns  ticks=    436.0  rate=1683  {'stack_bytes': 0, 'used_regs': 15, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'stat_full', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b1024_stat_part              ppmax=       136.7 ns  pmed=       136.7 ns  ticks=    230.0  rate=1683  {'stack_bytes': 0, 'used_regs': 15, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'stat_part', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b4096_none                   ppmax=       521.8 ns  pmed=       521.8 ns  ticks=    878.0  rate=1683  {'stack_bytes': 0, 'used_regs': 23, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'none', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b4096_dyn                    ppmax=       495.9 ns  pmed=       495.9 ns  ticks=    834.5  rate=1683  {'stack_bytes': 0, 'used_regs': 22, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b4096_stat_full              ppmax=       506.3 ns  pmed=       506.3 ns  ticks=    852.0  rate=1683  {'stack_bytes': 0, 'used_regs': 24, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_full', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b4096_stat_part              ppmax=       537.8 ns  pmed=       537.8 ns  ticks=    905.0  rate=1683  {'stack_bytes': 0, 'used_regs': 18, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_part', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b16384_none                  ppmax=       745.0 ns  pmed=       745.0 ns  ticks=   1226.5  rate=1646  {'stack_bytes': 0, 'used_regs': 19, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'none', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b16384_dyn                   ppmax=       520.2 ns  pmed=       520.2 ns  ticks=    856.5  rate=1646  {'stack_bytes': 0, 'used_regs': 24, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b16384_stat_full             ppmax=       755.0 ns  pmed=       755.0 ns  ticks=   1243.0  rate=1646  {'stack_bytes': 0, 'used_regs': 20, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_full', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b16384_stat_part             ppmax=       615.9 ns  pmed=       615.9 ns  ticks=   1014.0  rate=1646  {'stack_bytes': 0, 'used_regs': 18, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  X/simt/g1/store/b2048_none                   ppmax=       519.4 ns  pmed=       519.4 ns  ticks=    874.0  rate=1683  {'stack_bytes': 0, 'used_regs': 17, 'op': 'store', 'bytes': 2048, 'elements': 512, 'mask': 'none', 'I': 4}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  X/simt/g1/store/b4096_none                   ppmax=       287.6 ns  pmed=       287.6 ns  ticks=    473.5  rate=1646  {'stack_bytes': 0, 'used_regs': 15, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'none', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  X/simt/g1/store/b16384_stat_part4            ppmax=       548.5 ns  pmed=       548.5 ns  ticks=    903.0  rate=1646  {'stack_bytes': 0, 'used_regs': 18, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part4', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simd/g1/load/b256_none                     ppmax=       233.5 ns  pmed=       233.5 ns  ticks=    233.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b256_dyn                      ppmax=       238.0 ns  pmed=       238.0 ns  ticks=    238.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'dyn'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b256_dyn_other                ppmax=       382.0 ns  pmed=       382.0 ns  ticks=    382.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'dyn_other'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b256_stat_full                ppmax=       384.5 ns  pmed=       384.5 ns  ticks=    384.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'stat_full'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b256_stat_part                ppmax=       411.5 ns  pmed=       411.5 ns  ticks=    411.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'stat_part'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b1024_none                    ppmax=       394.0 ns  pmed=       394.0 ns  ticks=    394.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b1024_dyn                     ppmax=       405.0 ns  pmed=       405.0 ns  ticks=    405.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'dyn'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b1024_dyn_other               ppmax=       427.5 ns  pmed=       427.5 ns  ticks=    427.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'dyn_other'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b1024_stat_full               ppmax=       396.5 ns  pmed=       396.5 ns  ticks=    396.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'stat_full'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b1024_stat_part               ppmax=       434.5 ns  pmed=       434.5 ns  ticks=    434.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'stat_part'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b4096_none                    ppmax=       441.5 ns  pmed=       441.5 ns  ticks=    441.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b4096_dyn                     ppmax=       451.5 ns  pmed=       451.5 ns  ticks=    451.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b4096_dyn_other               ppmax=       440.0 ns  pmed=       440.0 ns  ticks=    440.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn_other'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b4096_stat_full               ppmax=       439.5 ns  pmed=       439.5 ns  ticks=    439.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_full'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b4096_stat_part               ppmax=       488.0 ns  pmed=       488.0 ns  ticks=    488.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_part'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b16384_none                   ppmax=       503.0 ns  pmed=       503.0 ns  ticks=    503.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b16384_dyn                    ppmax=       496.5 ns  pmed=       496.5 ns  ticks=    496.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b16384_dyn_other              ppmax=       509.0 ns  pmed=       509.0 ns  ticks=    509.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn_other'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b16384_stat_full              ppmax=       490.5 ns  pmed=       490.5 ns  ticks=    490.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_full'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/load/b16384_stat_part              ppmax=       521.0 ns  pmed=       521.0 ns  ticks=    521.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  X/simd/g1/load/b2048_none                    ppmax=       411.5 ns  pmed=       411.5 ns  ticks=    411.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 2048, 'elements': 512, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  X/simd/g1/load/b4096_none                    ppmax=       414.5 ns  pmed=       414.5 ns  ticks=    414.5  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  X/simd/g1/load/b16384_stat_part4             ppmax=       501.0 ns  pmed=       501.0 ns  ticks=    501.0  {'stack_bytes': None, 'used_regs': None, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part4'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simd/g1/store/b256_none                    ppmax=       133.5 ns  pmed=       133.5 ns  ticks=    133.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simd/g1/store/b256_dyn                     ppmax=       147.5 ns  pmed=       147.5 ns  ticks=    147.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'dyn'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simd/g1/store/b256_stat_full               ppmax=       130.5 ns  pmed=       130.5 ns  ticks=    130.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'stat_full'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simd/g1/store/b256_stat_part               ppmax=       149.0 ns  pmed=       149.0 ns  ticks=    149.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'stat_part'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simd/g1/store/b1024_none                   ppmax=       204.5 ns  pmed=       204.5 ns  ticks=    204.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simd/g1/store/b1024_dyn                    ppmax=       211.5 ns  pmed=       211.5 ns  ticks=    211.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'dyn'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simd/g1/store/b1024_stat_full              ppmax=       213.0 ns  pmed=       213.0 ns  ticks=    213.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'stat_full'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simd/g1/store/b1024_stat_part              ppmax=        83.5 ns  pmed=        83.5 ns  ticks=     83.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'stat_part'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simd/g1/store/b4096_none                   ppmax=       218.0 ns  pmed=       218.0 ns  ticks=    218.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simd/g1/store/b4096_dyn                    ppmax=       226.0 ns  pmed=       226.0 ns  ticks=    226.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simd/g1/store/b4096_stat_full              ppmax=       218.0 ns  pmed=       218.0 ns  ticks=    218.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_full'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simd/g1/store/b4096_stat_part              ppmax=       219.0 ns  pmed=       219.0 ns  ticks=    219.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_part'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simd/g1/store/b16384_none                  ppmax=       236.5 ns  pmed=       236.5 ns  ticks=    236.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simd/g1/store/b16384_dyn                   ppmax=       236.0 ns  pmed=       236.0 ns  ticks=    236.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simd/g1/store/b16384_stat_full             ppmax=       241.5 ns  pmed=       241.5 ns  ticks=    241.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_full'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simd/g1/store/b16384_stat_part             ppmax=       232.5 ns  pmed=       232.5 ns  ticks=    232.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  X/simd/g1/store/b2048_none                   ppmax=       211.0 ns  pmed=       211.0 ns  ticks=    211.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 2048, 'elements': 512, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  X/simd/g1/store/b4096_none                   ppmax=       239.0 ns  pmed=       239.0 ns  ticks=    239.0  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'none'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  X/simd/g1/store/b16384_stat_part4            ppmax=       225.5 ns  pmed=       225.5 ns  ticks=    225.5  {'stack_bytes': None, 'used_regs': None, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part4'}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[2026-11-27 11:27:36] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:27:36] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:27:36] [WARNING] [367739] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:27:37] [INFO] [376047] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_n_g6tmhq/c00946898_367739_20261127112736285_ascend_pt
+|/-\|/-[2026-11-27 11:27:43] [INFO] [376056] profiler.py: CANN profiling data parsed in a total time of 0:00:06.372048
+\[2026-11-27 11:27:44] [INFO] [376047] profiler.py: All profiling data parsed in a total time of 0:00:07.342442
+[2026-11-27 11:27:45] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:27:45] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:27:46] [WARNING] [367739] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:27:48] [INFO] [376308] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_qjrx6h3_/c00946898_367739_20261127112745683_ascend_pt
+|/-\|/-[2026-11-27 11:27:55] [INFO] [376317] profiler.py: CANN profiling data parsed in a total time of 0:00:06.313937
+\[2026-11-27 11:27:55] [INFO] [376308] profiler.py: All profiling data parsed in a total time of 0:00:07.288340
+[2026-11-27 11:27:56] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:27:56] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:27:57] [WARNING] [367739] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:27:59] [INFO] [376569] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_4rfd81f4/c00946898_367739_20261127112756923_ascend_pt
+|/-\|/-\[2026-11-27 11:28:06] [INFO] [376578] profiler.py: CANN profiling data parsed in a total time of 0:00:07.283436
+|[2026-11-27 11:28:07] [INFO] [376569] profiler.py: All profiling data parsed in a total time of 0:00:08.320837
+[2026-11-27 11:28:08] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:28:08] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:28:09] [WARNING] [367739] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:28:10] [INFO] [376830] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_vhi_n4ju/c00946898_367739_20261127112808661_ascend_pt
+|/-\[2026-11-27 11:28:13] [INFO] [376839] profiler.py: CANN profiling data parsed in a total time of 0:00:03.049740
+|[2026-11-27 11:28:14] [INFO] [376830] profiler.py: All profiling data parsed in a total time of 0:00:04.461828
+[2026-11-27 11:28:15] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:28:15] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:28:15] [WARNING] [367739] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:28:16] [INFO] [377093] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_1gpc0s32/c00946898_367739_20261127112815584_ascend_pt
+|/-\[2026-11-27 11:28:20] [INFO] [377102] profiler.py: CANN profiling data parsed in a total time of 0:00:03.189696
+[2026-11-27 11:28:20] [INFO] [377093] profiler.py: All profiling data parsed in a total time of 0:00:04.007006
+[2026-11-27 11:28:21] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:28:21] [WARNING] [367739] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:28:21] [WARNING] [367739] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:28:23] [INFO] [377354] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_mlpsc2ul/c00946898_367739_20261127112821082_ascend_pt
+|/-\|/-[2026-11-27 11:28:29] [INFO] [377363] profiler.py: CANN profiling data parsed in a total time of 0:00:06.318605
+\[2026-11-27 11:28:30] [INFO] [377354] profiler.py: All profiling data parsed in a total time of 0:00:07.495887
+  M/simt/g1/load/b256_none                     ppmax=       336.9 ns  pmed=       336.9 ns  ticks=    556.0  rate=1650  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'none', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b256_dyn                      ppmax=       297.5 ns  pmed=       297.5 ns  ticks=    491.0  rate=1650  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'dyn', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b256_dyn_other                ppmax=       351.5 ns  pmed=       351.5 ns  ticks=    580.0  rate=1650  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'dyn_other', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b256_stat_full                ppmax=       318.8 ns  pmed=       318.8 ns  ticks=    526.0  rate=1650  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'stat_full', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b256_stat_part                ppmax=       294.8 ns  pmed=       294.8 ns  ticks=    486.5  rate=1650  {'stack_bytes': 0, 'used_regs': 16, 'op': 'load', 'bytes': 256, 'elements': 64, 'mask': 'stat_part', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b1024_none                    ppmax=       460.9 ns  pmed=       460.9 ns  ticks=    788.5  rate=1711  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'none', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b1024_dyn                     ppmax=       465.9 ns  pmed=       465.9 ns  ticks=    797.0  rate=1711  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'dyn', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b1024_dyn_other               ppmax=       470.0 ns  pmed=       470.0 ns  ticks=    804.0  rate=1711  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'dyn_other', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b1024_stat_full               ppmax=       469.1 ns  pmed=       469.1 ns  ticks=    802.5  rate=1711  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'stat_full', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b1024_stat_part               ppmax=       455.7 ns  pmed=       455.7 ns  ticks=    779.5  rate=1711  {'stack_bytes': 0, 'used_regs': 16, 'op': 'load', 'bytes': 1024, 'elements': 256, 'mask': 'stat_part', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b4096_none                    ppmax=       609.1 ns  pmed=       609.1 ns  ticks=   1042.0  rate=1711  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'none', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b4096_dyn                     ppmax=      1000.2 ns  pmed=      1000.2 ns  ticks=   1711.0  rate=1711  {'stack_bytes': 0, 'used_regs': 40, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b4096_dyn_other               ppmax=      1001.7 ns  pmed=      1001.7 ns  ticks=   1713.5  rate=1711  {'stack_bytes': 0, 'used_regs': 40, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn_other', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b4096_stat_full               ppmax=       582.5 ns  pmed=       582.5 ns  ticks=    996.5  rate=1711  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_full', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b4096_stat_part               ppmax=       566.2 ns  pmed=       566.2 ns  ticks=    968.5  rate=1711  {'stack_bytes': 0, 'used_regs': 18, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_part', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b16384_none                   ppmax=      1262.5 ns  pmed=      1262.5 ns  ticks=   2073.5  rate=1642  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'none', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b16384_dyn                    ppmax=      1583.1 ns  pmed=      1583.1 ns  ticks=   2600.0  rate=1642  {'stack_bytes': 0, 'used_regs': 40, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b16384_dyn_other              ppmax=      1601.7 ns  pmed=      1601.7 ns  ticks=   2630.5  rate=1642  {'stack_bytes': 0, 'used_regs': 40, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn_other', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b16384_stat_full              ppmax=      1274.7 ns  pmed=      1274.7 ns  ticks=   2093.5  rate=1642  {'stack_bytes': 0, 'used_regs': 22, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_full', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/load/b16384_stat_part              ppmax=       923.4 ns  pmed=       923.4 ns  ticks=   1516.5  rate=1642  {'stack_bytes': 0, 'used_regs': 18, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  X/simt/g1/load/b2048_none                    ppmax=       511.2 ns  pmed=       511.2 ns  ticks=    874.5  rate=1711  {'stack_bytes': 0, 'used_regs': 16, 'op': 'load', 'bytes': 2048, 'elements': 512, 'mask': 'none', 'I': 4}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  X/simt/g1/load/b4096_none                    ppmax=       573.6 ns  pmed=       573.6 ns  ticks=    942.0  rate=1642  {'stack_bytes': 0, 'used_regs': 14, 'op': 'load', 'bytes': 4096, 'elements': 1024, 'mask': 'none', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  X/simt/g1/load/b16384_stat_part4             ppmax=       819.0 ns  pmed=       819.0 ns  ticks=   1345.0  rate=1642  {'stack_bytes': 0, 'used_regs': 20, 'op': 'load', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part4', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+  M/simt/g1/store/b256_none                    ppmax=       169.1 ns  pmed=       169.1 ns  ticks=    279.0  rate=1650  {'stack_bytes': 0, 'used_regs': 16, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'none', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b256_dyn                     ppmax=       331.5 ns  pmed=       331.5 ns  ticks=    547.0  rate=1650  {'stack_bytes': 0, 'used_regs': 18, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'dyn', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b256_stat_full               ppmax=       168.8 ns  pmed=       168.8 ns  ticks=    278.5  rate=1650  {'stack_bytes': 0, 'used_regs': 16, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'stat_full', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b256_stat_part               ppmax=       151.5 ns  pmed=       151.5 ns  ticks=    250.0  rate=1650  {'stack_bytes': 0, 'used_regs': 15, 'op': 'store', 'bytes': 256, 'elements': 64, 'mask': 'stat_part', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b1024_none                   ppmax=       256.1 ns  pmed=       256.1 ns  ticks=    438.0  rate=1711  {'stack_bytes': 0, 'used_regs': 15, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'none', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b1024_dyn                    ppmax=       463.3 ns  pmed=       463.3 ns  ticks=    792.5  rate=1711  {'stack_bytes': 0, 'used_regs': 18, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'dyn', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b1024_stat_full              ppmax=       254.6 ns  pmed=       254.6 ns  ticks=    435.5  rate=1711  {'stack_bytes': 0, 'used_regs': 15, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'stat_full', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b1024_stat_part              ppmax=       127.7 ns  pmed=       127.7 ns  ticks=    218.5  rate=1711  {'stack_bytes': 0, 'used_regs': 15, 'op': 'store', 'bytes': 1024, 'elements': 256, 'mask': 'stat_part', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b4096_none                   ppmax=       491.3 ns  pmed=       491.3 ns  ticks=    840.5  rate=1711  {'stack_bytes': 0, 'used_regs': 23, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'none', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b4096_dyn                    ppmax=       512.4 ns  pmed=       512.4 ns  ticks=    876.5  rate=1711  {'stack_bytes': 0, 'used_regs': 22, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'dyn', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b4096_stat_full              ppmax=       510.3 ns  pmed=       510.3 ns  ticks=    873.0  rate=1711  {'stack_bytes': 0, 'used_regs': 24, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_full', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b4096_stat_part              ppmax=       502.5 ns  pmed=       502.5 ns  ticks=    859.5  rate=1711  {'stack_bytes': 0, 'used_regs': 18, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'stat_part', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b16384_none                  ppmax=       725.5 ns  pmed=       725.5 ns  ticks=   1191.5  rate=1642  {'stack_bytes': 0, 'used_regs': 19, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'none', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b16384_dyn                   ppmax=       502.9 ns  pmed=       502.9 ns  ticks=    826.0  rate=1642  {'stack_bytes': 0, 'used_regs': 24, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'dyn', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b16384_stat_full             ppmax=       762.9 ns  pmed=       762.9 ns  ticks=   1253.0  rate=1642  {'stack_bytes': 0, 'used_regs': 20, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_full', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  M/simt/g1/store/b16384_stat_part             ppmax=       617.7 ns  pmed=       617.7 ns  ticks=   1014.5  rate=1642  {'stack_bytes': 0, 'used_regs': 18, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  X/simt/g1/store/b2048_none                   ppmax=       515.0 ns  pmed=       515.0 ns  ticks=    881.0  rate=1711  {'stack_bytes': 0, 'used_regs': 17, 'op': 'store', 'bytes': 2048, 'elements': 512, 'mask': 'none', 'I': 4}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  X/simt/g1/store/b4096_none                   ppmax=       330.6 ns  pmed=       330.6 ns  ticks=    543.0  rate=1642  {'stack_bytes': 0, 'used_regs': 15, 'op': 'store', 'bytes': 4096, 'elements': 1024, 'mask': 'none', 'I': 2}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+  X/simt/g1/store/b16384_stat_part4            ppmax=       593.1 ns  pmed=       593.1 ns  ticks=    974.0  rate=1642  {'stack_bytes': 0, 'used_regs': 18, 'op': 'store', 'bytes': 16384, 'elements': 4096, 'mask': 'stat_part4', 'I': 8}  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+
+== rows by status: ok=168
+== rows with resource keyword hits: 148
+  M/simd/g1/load/b256_dyn: ['[BISHENG] SIMD VF Function properties for s02_load_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 1, MaskReg(PReg) number: 1']
+  M/simd/g1/load/b256_dyn_other: ['[BISHENG] SIMD VF Function properties for s02_load_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 1, MaskReg(PReg) number: 1']
+  M/simd/g1/load/b256_stat_part: ['[BISHENG] SIMD VF Function properties for s02_load_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 1, MaskReg(PReg) number: 1']
+  M/simd/g1/load/b1024_dyn: ['[BISHENG] SIMD VF Function properties for s02_load_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 1, MaskReg(PReg) number: 1']
+  M/simd/g1/load/b1024_dyn_other: ['[BISHENG] SIMD VF Function properties for s02_load_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 1, MaskReg(PReg) number: 1']
+  M/simd/g1/load/b1024_stat_part: ['[BISHENG] SIMD VF Function properties for s02_load_outlined_vf_0.vector.thread: Stack size: 0 bytes, VReg number: 1, MaskReg(PReg) number: 1']
+== rows with stack_bytes > 0 (register spill): 0
+
+== rates of the last pass (CLOCK64 ticks per us; the conversion uses the load rate)
+  grid=1 num_warps=1 base=4 load: rate_med=1650.2 min=1650.2 max=1650.2 win/prof=0.841
+  grid=1 num_warps=1 base=4 store: rate_med=1660.0 min=1660.0 max=1660.0 win/prof=0.946
+  grid=1 num_warps=4 base=4 load: rate_med=1710.6 min=1710.6 max=1710.6 win/prof=0.845
+  grid=1 num_warps=4 base=4 store: rate_med=1656.5 min=1656.5 max=1656.5 win/prof=0.952
+  grid=1 num_warps=16 base=4 load: rate_med=1642.3 min=1642.3 max=1642.3 win/prof=0.895
+  grid=1 num_warps=16 base=4 store: rate_med=1641.7 min=1641.7 max=1641.7 win/prof=0.955
+sanity: 84 ok rows in the last pass; simt rows are pure_simt with the clock patched, simd rows are not patched
+spill check: 0 of 42 simt ok rows spilled (stack_bytes = 0)
+
+[simd g=1 load] ppmax ticks by variant
+   bytes   W         none          dyn    dyn_other    stat_full    stat_part
+     256   -        233.5        238.0        382.0        384.5        411.5
+    1024   -        394.0        405.0        427.5        396.5        434.5
+    4096   -        414.5        451.5        440.0        439.5        488.0
+   16384   -        503.0        496.5        509.0        490.5        521.0
+
+[simd g=1 load] ppmax ns by variant
+   bytes   W         none          dyn    dyn_other    stat_full    stat_part
+     256   -        233.5        238.0        382.0        384.5        411.5
+    1024   -        394.0        405.0        427.5        396.5        434.5
+    4096   -        414.5        451.5        440.0        439.5        488.0
+   16384   -        503.0        496.5        509.0        490.5        521.0
+
+[simd g=1 load] (variant - none) / none in ppmax_ns, %
+   bytes   W    none/none     dyn/nonedyn_other/nonestat_full/nonestat_part/none
+     256   -      -100.00%       -98.07%       -36.40%       -35.33%       -23.77%
+    1024   -      -100.00%       -97.21%       -91.50%       -99.37%       -89.72%
+    4096   -      -100.00%       -91.07%       -93.85%       -93.97%       -82.27%
+   16384   -      -100.00%      -101.29%       -98.81%      -102.49%       -96.42%
+
+[simd g=1 load] bishengir stack_bytes / used_regs (SPILL = stack_bytes > 0)
+   bytes   W         none          dyn    dyn_other    stat_full    stat_part
+     256   -            -            -            -            -            -
+    1024   -            -            -            -            -            -
+    4096   -            -            -            -            -            -
+   16384   -            -            -            -            -            -
+
+[simd g=1 load] extra contrast, effective elements: masked / unmasked - 1 in ppmax_ns
+  p1: stat_part(1024, N_VALID=512), 4096 B  vs  none(512), 2048 B  ->      +18.59%
+       num_warps None / None   I (slots per thread) None / None   stack/reg            - |            -
+  p2: stat_part4(4096, N_VALID=1024), 16384 B  vs  none(1024), 4096 B  ->      +20.87%
+       num_warps None / None   I (slots per thread) None / None   stack/reg            - |            -
+
+[simd g=1 store] ppmax ticks by variant
+   bytes   W         none          dyn    stat_full    stat_part
+     256   -        133.5        147.5        130.5        149.0
+    1024   -        204.5        211.5        213.0         83.5
+    4096   -        239.0        226.0        218.0        219.0
+   16384   -        236.5        236.0        241.5        232.5
+
+[simd g=1 store] ppmax ns by variant
+   bytes   W         none          dyn    stat_full    stat_part
+     256   -        133.5        147.5        130.5        149.0
+    1024   -        204.5        211.5        213.0         83.5
+    4096   -        239.0        226.0        218.0        219.0
+   16384   -        236.5        236.0        241.5        232.5
+
+[simd g=1 store] (variant - none) / none in ppmax_ns, %
+   bytes   W    none/none     dyn/nonestat_full/nonestat_part/none
+     256   -      -100.00%       -89.51%      -102.25%       -88.39%
+    1024   -      -100.00%       -96.58%       -95.84%      -159.17%
+    4096   -      -100.00%      -105.44%      -108.79%      -108.37%
+   16384   -      -100.00%      -100.21%       -97.89%      -101.69%
+
+[simd g=1 store] bishengir stack_bytes / used_regs (SPILL = stack_bytes > 0)
+   bytes   W         none          dyn    stat_full    stat_part
+     256   -            -            -            -            -
+    1024   -            -            -            -            -
+    4096   -            -            -            -            -
+   16384   -            -            -            -            -
+
+[simd g=1 store] extra contrast, effective elements: masked / unmasked - 1 in ppmax_ns
+  p1: stat_part(1024, N_VALID=512), 4096 B  vs  none(512), 2048 B  ->       +3.79%
+       num_warps None / None   I (slots per thread) None / None   stack/reg            - |            -
+  p2: stat_part4(4096, N_VALID=1024), 16384 B  vs  none(1024), 4096 B  ->       -5.65%
+       num_warps None / None   I (slots per thread) None / None   stack/reg            - |            -
+
+[simt g=1 load base_warps=4] ppmax ticks by variant
+   bytes   W         none          dyn    dyn_other    stat_full    stat_part
+     256   1        556.0        491.0        580.0        526.0        486.5
+    1024   4        788.5        797.0        804.0        802.5        779.5
+    4096   4        942.0       1711.0       1713.5        996.5        968.5
+   16384  16       2073.5       2600.0       2630.5       2093.5       1516.5
+
+[simt g=1 load base_warps=4] ppmax ns by variant
+   bytes   W         none          dyn    dyn_other    stat_full    stat_part
+     256   1        336.9        297.5        351.5        318.8        294.8
+    1024   4        460.9        465.9        470.0        469.1        455.7
+    4096   4        573.6       1000.2       1001.7        582.5        566.2
+   16384  16       1262.5       1583.1       1601.7       1274.7        923.4
+
+[simt g=1 load base_warps=4] (variant - none) / none in ppmax_ns, %
+   bytes   W    none/none     dyn/nonedyn_other/nonestat_full/nonestat_part/none
+     256   1      -100.00%      -111.69%       -95.68%      -105.40%      -112.50%
+    1024   4      -100.00%       -98.92%       -98.03%       -98.22%      -101.14%
+    4096   4      -100.00%       -25.61%       -25.36%       -98.44%      -101.29%
+   16384  16      -100.00%       -74.61%       -73.14%       -99.04%      -126.86%
+
+[simt g=1 load base_warps=4] bishengir stack_bytes / used_regs (SPILL = stack_bytes > 0)
+   bytes   W         none          dyn    dyn_other    stat_full    stat_part
+     256   1         0/14         0/22         0/22         0/14         0/16
+    1024   4         0/14         0/22         0/22         0/14         0/16
+    4096   4         0/14         0/40         0/40         0/20         0/18
+   16384  16         0/22         0/40         0/40         0/22         0/18
+
+[simt g=1 load base_warps=4] extra contrast, effective elements: masked / unmasked - 1 in ppmax_ns
+  p1: stat_part(1024, N_VALID=512), 4096 B  vs  none(512), 2048 B  ->      +10.75%
+       num_warps 4 / 4   I (slots per thread) 8 / 4   stack/reg         0/18 |         0/16
+  p2: stat_part4(4096, N_VALID=1024), 16384 B  vs  none(1024), 4096 B  ->      +42.78%
+       num_warps 16 / 16   I (slots per thread) 8 / 2   stack/reg         0/20 |         0/14
+
+[simt g=1 store base_warps=4] ppmax ticks by variant
+   bytes   W         none          dyn    stat_full    stat_part
+     256   1        279.0        547.0        278.5        250.0
+    1024   4        438.0        792.5        435.5        218.5
+    4096   4        543.0        876.5        873.0        859.5
+   16384  16       1191.5        826.0       1253.0       1014.5
+
+[simt g=1 store base_warps=4] ppmax ns by variant
+   bytes   W         none          dyn    stat_full    stat_part
+     256   1        169.1        331.5        168.8        151.5
+    1024   4        256.1        463.3        254.6        127.7
+    4096   4        330.6        512.4        510.3        502.5
+   16384  16        725.5        502.9        762.9        617.7
+
+[simt g=1 store base_warps=4] (variant - none) / none in ppmax_ns, %
+   bytes   W    none/none     dyn/nonestat_full/nonestat_part/none
+     256   1      -100.00%        -3.94%      -100.18%      -110.39%
+    1024   4      -100.00%       -19.06%      -100.57%      -150.11%
+    4096   4      -100.00%       -45.02%       -45.64%       -48.03%
+   16384  16      -100.00%      -130.68%       -94.84%      -114.86%
+
+[simt g=1 store base_warps=4] bishengir stack_bytes / used_regs (SPILL = stack_bytes > 0)
+   bytes   W         none          dyn    stat_full    stat_part
+     256   1         0/16         0/18         0/16         0/15
+    1024   4         0/15         0/18         0/15         0/15
+    4096   4         0/15         0/22         0/24         0/18
+   16384  16         0/19         0/24         0/20         0/18
+
+[simt g=1 store base_warps=4] extra contrast, effective elements: masked / unmasked - 1 in ppmax_ns
+  p1: stat_part(1024, N_VALID=512), 4096 B  vs  none(512), 2048 B  ->       -2.44%
+       num_warps 4 / 4   I (slots per thread) 8 / 4   stack/reg         0/18 |         0/17
+  p2: stat_part4(4096, N_VALID=1024), 16384 B  vs  none(1024), 4096 B  ->      +79.37%
+       num_warps 16 / 16   I (slots per thread) 8 / 2   stack/reg         0/18 |         0/15
+
+== verdict (threshold 5%; a cell = grid x mode x base x op x bytes with none and dyn ok)
+dyn       NOT within threshold: 10 of 16 cells over (worst 96.06%)
+           grid=1 simd base=None load bytes=4096: +8.93%
+           grid=1 simd base=None store bytes=256: +10.49%
+           grid=1 simd base=None store bytes=4096: -5.44%
+           grid=1 simt base=4 load bytes=256: -11.69%
+           grid=1 simt base=4 load bytes=4096: +74.39%
+           grid=1 simt base=4 load bytes=16384: +25.39%
+           grid=1 simt base=4 store bytes=256: +96.06%
+           grid=1 simt base=4 store bytes=1024: +80.94%
+dyn_other NOT within threshold: 5 of 8 cells over (worst 74.64%)
+           grid=1 simd base=None load bytes=256: +63.60%
+           grid=1 simd base=None load bytes=1024: +8.50%
+           grid=1 simd base=None load bytes=4096: +6.15%
+           grid=1 simt base=4 load bytes=4096: +74.64%
+           grid=1 simt base=4 load bytes=16384: +26.86%
+stat_full NOT within threshold: 6 of 16 cells over (worst 64.67%)
+           grid=1 simd base=None load bytes=256: +64.67%
+           grid=1 simd base=None load bytes=4096: +6.03%
+           grid=1 simd base=None store bytes=4096: -8.79%
+           grid=1 simt base=4 load bytes=256: -5.40%
+           grid=1 simt base=4 store bytes=4096: +54.36%
+           grid=1 simt base=4 store bytes=16384: +5.16%
+stat_part NOT within threshold: 12 of 16 cells over (worst 76.23%)
+           grid=1 simd base=None load bytes=256: +76.23%
+           grid=1 simd base=None load bytes=1024: +10.28%
+           grid=1 simd base=None load bytes=4096: +17.73%
+           grid=1 simd base=None store bytes=256: +11.61%
+           grid=1 simd base=None store bytes=1024: -59.17%
+           grid=1 simd base=None store bytes=4096: -8.37%
+           grid=1 simt base=4 load bytes=256: -12.50%
+           grid=1 simt base=4 load bytes=16384: -26.86%
+DECISION: the dynamic all-true mask does NOT fold into no-mask
+
+== s02_mask done: ok=168 error=0 -> /root/work/ldst_runs/chain_20261127_1115/s02_mask/results/s02_mask_20261127_112831.jsonl
+END 2026-11-27 11:28:35 RC=0

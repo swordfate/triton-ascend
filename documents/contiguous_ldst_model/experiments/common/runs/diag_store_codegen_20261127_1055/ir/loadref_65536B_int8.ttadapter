@@ -1,0 +1,31 @@
+module attributes {hacc.target = #hacc.target<"Ascend950PR_9579">, ssbuffer.insertionOptimization} {
+  func.func @ld_ref(%arg0: memref<?xi8>, %arg1: memref<?xi8>, %arg2: memref<?xi8> {tt.tensor_kind = 0 : i32}, %arg3: memref<?xi8> {tt.tensor_kind = 1 : i32}, %arg4: memref<?xi64> {tt.tensor_kind = 1 : i32}, %arg5: i32, %arg6: i32, %arg7: i32, %arg8: i32, %arg9: i32, %arg10: i32) attributes {SyncBlockLockArgIdx = 0 : i64, WorkspaceArgIdx = 1 : i64, global_kernel = "local", mix_mode = "aiv", parallel_mode = "simd"} {
+    %c1 = arith.constant 1 : index
+    %c0 = arith.constant 0 : index
+    %c65536_i32 = arith.constant 65536 : i32
+    %c2_i32 = arith.constant 2 : i32
+    %0 = arith.muli %arg8, %c65536_i32 : i32
+    gpu.barrier
+    %1 = llvm.inline_asm has_side_effects asm_dialect = att "MOV $0, SYS_CNT", "=l,~{memory}"  : () -> i64
+    %2 = arith.index_cast %0 : i32 to index
+    %reinterpret_cast = memref.reinterpret_cast %arg2 to offset: [%2], sizes: [65536], strides: [1] : memref<?xi8> to memref<65536xi8, strided<[1], offset: ?>>
+    %alloc = memref.alloc() : memref<65536xi8>
+    memref.copy %reinterpret_cast, %alloc : memref<65536xi8, strided<[1], offset: ?>> to memref<65536xi8>
+    %3 = bufferization.to_tensor %alloc restrict writable : memref<65536xi8> to tensor<65536xi8>
+    gpu.barrier
+    %4 = llvm.inline_asm has_side_effects asm_dialect = att "MOV $0, SYS_CNT", "=l,~{memory}"  : () -> i64
+    %reinterpret_cast_0 = memref.reinterpret_cast %arg3 to offset: [%2], sizes: [65536], strides: [1] : memref<?xi8> to memref<65536xi8, strided<[1], offset: ?>>
+    bufferization.materialize_in_destination %3 in writable %reinterpret_cast_0 : (tensor<65536xi8>, memref<65536xi8, strided<[1], offset: ?>>) -> ()
+    %5 = arith.muli %arg8, %c2_i32 : i32
+    %6 = tensor.empty() : tensor<1xi64>
+    %inserted = tensor.insert %1 into %6[%c0] : tensor<1xi64>
+    %7 = arith.index_cast %5 : i32 to index
+    %reinterpret_cast_1 = memref.reinterpret_cast %arg4 to offset: [%7], sizes: [1], strides: [1] : memref<?xi64> to memref<1xi64, strided<[1], offset: ?>>
+    bufferization.materialize_in_destination %inserted in writable %reinterpret_cast_1 : (tensor<1xi64>, memref<1xi64, strided<[1], offset: ?>>) -> ()
+    %inserted_2 = tensor.insert %4 into %6[%c0] : tensor<1xi64>
+    %8 = arith.addi %7, %c1 : index
+    %reinterpret_cast_3 = memref.reinterpret_cast %arg4 to offset: [%8], sizes: [1], strides: [1] : memref<?xi64> to memref<1xi64, strided<[1], offset: ?>>
+    bufferization.materialize_in_destination %inserted_2 in writable %reinterpret_cast_3 : (tensor<1xi64>, memref<1xi64, strided<[1], offset: ?>>) -> ()
+    return
+  }
+}

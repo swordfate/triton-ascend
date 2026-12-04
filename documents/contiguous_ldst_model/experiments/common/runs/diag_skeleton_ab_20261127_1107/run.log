@@ -1,0 +1,78 @@
+START 2026-11-27 11:07:02 card=2 script=common/diag_skeleton_ab.py args=--out-dir /root/work/ldst_runs/diag_20261127/skeleton_ab
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== diag_skeleton_ab == host=c00946898 device=0 time=2026-11-27 11:07:08 residency=cold n_launch=10 quick=False passes=2 dry_run=False
+[WARNING] AutoBlockify disabled for kernel 'st_old'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd   1024B W=0  store/old(anchor)          ppmax=    326.5 ns  window=tt.elementwise_inline_asm,tt.reduce,arith.maxnumf,tt.reduce.return,arith.cmpf,arith.extui,arith.addi,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 'st_new'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd   1024B W=0  store/new                  ppmax=    207.0 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 'ld_none'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd   1024B W=0  load/none                  ppmax=    413.0 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 'ld_old'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd   1024B W=0  load/dyn-mask/old(anchor)  ppmax=    403.5 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 'ld_new'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd   1024B W=0  load/dyn-mask/new          ppmax=    382.5 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 'st_old'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd   4096B W=0  store/old(anchor)          ppmax=    486.5 ns  window=tt.elementwise_inline_asm,tt.reduce,arith.maxnumf,tt.reduce.return,arith.cmpf,arith.extui,arith.addi,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 'st_new'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd   4096B W=0  store/new                  ppmax=    692.5 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 'ld_none'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd   4096B W=0  load/none                  ppmax=    402.0 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 'ld_old'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd   4096B W=0  load/dyn-mask/old(anchor)  ppmax=    410.5 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 'ld_new'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd   4096B W=0  load/dyn-mask/new          ppmax=    418.5 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 'st_old'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd  16384B W=0  store/old(anchor)          ppmax=    698.5 ns  window=tt.elementwise_inline_asm,tt.reduce,arith.maxnumf,tt.reduce.return,arith.cmpf,arith.extui,arith.addi,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 'st_new'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd  16384B W=0  store/new                  ppmax=    238.5 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 'ld_none'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd  16384B W=0  load/none                  ppmax=    473.0 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 'ld_old'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd  16384B W=0  load/dyn-mask/old(anchor)  ppmax=    482.0 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 'ld_new'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd  16384B W=0  load/dyn-mask/new          ppmax=    508.5 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 'st_old'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd  65536B W=0  store/old(anchor)          ppmax=   2184.5 ns  window=tt.elementwise_inline_asm,tt.reduce,arith.maxnumf,tt.reduce.return,arith.cmpf,arith.extui,arith.addi,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 'st_new'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd  65536B W=0  store/new                  ppmax=    472.5 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+[WARNING] AutoBlockify disabled for kernel 'ld_none'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd  65536B W=0  load/none                  ppmax=    833.0 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 'ld_old'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd  65536B W=0  load/dyn-mask/old(anchor)  ppmax=    800.0 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[WARNING] AutoBlockify disabled for kernel 'ld_new'. Unsafe ops: inline elementwise assembly. Enabling may cause correctness issues. The compiler keeps AutoBlockify disabled for this kernel.
+simd  65536B W=0  load/dyn-mask/new          ppmax=    754.0 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[2026-11-27 11:08:23] [WARNING] [358729] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:08:23] [WARNING] [358729] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:08:23] [WARNING] [358729] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:08:24] [INFO] [359747] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_pbn0eqqc/c00946898_358729_20261127110823382_ascend_pt
+|/-[2026-11-27 11:08:26] [INFO] [359756] profiler.py: CANN profiling data parsed in a total time of 0:00:02.080606
+\[2026-11-27 11:08:27] [INFO] [359747] profiler.py: All profiling data parsed in a total time of 0:00:03.169824
+simt   1024B W=4  store/old(anchor)          ppmax=    372.6 ns  window=tt.elementwise_inline_asm,tt.reduce,arith.maxnumf,tt.reduce.return,arith.cmpf,arith.extui,arith.addi,tt.splat,tt.addptr,tt.store
+simt   1024B W=4  store/new                  ppmax=    277.5 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+simt   1024B W=4  load/none                  ppmax=    478.4 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+simt   1024B W=4  load/dyn-mask/old(anchor)  ppmax=    473.5 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+simt   1024B W=4  load/dyn-mask/new          ppmax=    462.3 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+simt   4096B W=4  store/old(anchor)          ppmax=    667.2 ns  window=tt.elementwise_inline_asm,tt.reduce,arith.maxnumf,tt.reduce.return,arith.cmpf,arith.extui,arith.addi,tt.splat,tt.addptr,tt.store
+simt   4096B W=4  store/new                  ppmax=    553.7 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+simt   4096B W=4  load/none                  ppmax=    622.7 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+simt   4096B W=4  load/dyn-mask/old(anchor)  ppmax=   1034.0 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+simt   4096B W=4  load/dyn-mask/new          ppmax=   1042.2 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+[2026-11-27 11:09:00] [WARNING] [358729] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:09:00] [WARNING] [358729] profiler.py: Please use level1 or level2 if you want to collect aic metrics, reset aic metrics to None!
+[2026-11-27 11:09:00] [WARNING] [358729] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-27 11:09:01] [INFO] [360471] profiler.py: Start parsing profiling data in sync mode at: /tmp/ldst_prof_5mb97khl/c00946898_358729_20261127110900716_ascend_pt
+|/-[2026-11-27 11:09:03] [INFO] [360480] profiler.py: CANN profiling data parsed in a total time of 0:00:02.055721
+[2026-11-27 11:09:04] [INFO] [360471] profiler.py: All profiling data parsed in a total time of 0:00:02.958031
+simt  16384B W=16 store/old(anchor)          ppmax=   1109.5 ns  window=tt.elementwise_inline_asm,tt.reduce,arith.maxnumf,tt.reduce.return,arith.cmpf,arith.extui,arith.addi,tt.splat,tt.addptr,tt.store
+simt  16384B W=16 store/new                  ppmax=    730.8 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.store
+simt  16384B W=16 load/none                  ppmax=   1088.3 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+simt  16384B W=16 load/dyn-mask/old(anchor)  ppmax=   1599.6 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+simt  16384B W=16 load/dyn-mask/new          ppmax=   1600.2 ns  window=tt.elementwise_inline_asm,tt.splat,tt.addptr,tt.load
+
+== diag_skeleton_ab done: ok=35 error=0 -> /root/work/ldst_runs/diag_20261127/skeleton_ab/results/diag_skeleton_ab_20261127_110919.jsonl
+END 2026-11-27 11:09:23 RC=0

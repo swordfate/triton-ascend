@@ -1,0 +1,18 @@
+START 2026-11-27 10:33:52 card=2 script=s04_simt_warps_factor/s04_simt_warps_factor.py args=--out-dir /root/work/ldst_runs/chain_20261127_1016/s04_simt_warps_factor
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.15/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+== s04 == host=c00946898 device=0 time=2026-11-27 10:33:56 residency=cold n_launch=10 quick=False passes=2 dry_run=False
+变体 12 个，每个编译 pid_probe 与 s04_copy_window 各一次；测量 2 遍
+[FAIL] rate load g56: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=load, rounds=1)
+[FAIL] rate store g56: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=store, rounds=1)
+[FAIL] rate load g56: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=load, rounds=1)
+[FAIL] rate store g56: RuntimeError <- RuntimeError: rate kernel did not write TIME (op=store, rounds=1)
+
+最后一遍没有测量成功的变体（见上面的 [FAIL] / [SKIP] 行）。
+
+== s04 done: ok=0 error=12 -> /root/work/ldst_runs/chain_20261127_1016/s04_simt_warps_factor/results/s04_20261127_103438.jsonl
+END 2026-11-27 10:34:41 RC=1
