@@ -97,7 +97,7 @@
 #### 3. 完整展开公式与逐项含义（共 8 参数）
 
 $$
-T_{\text{simd\_ld}}(B) = T_{\text{base}}(B) + \mathbb{I}[\text{hasOther} \land \text{mask} \in \{\text{StatPart}, \text{DynPart}\}] \cdot T_{\text{fill}}(B_{\text{blk}})
+T_{\text{simd\\_ld}}(B) = T_{\text{base}}(B) + \mathbb{I}[\text{hasOther} \land \text{mask} \in \{\text{StatPart}, \text{DynPart}\}] \cdot T_{\text{fill}}(B_{\text{blk}})
 $$
 
 其中基础搬运耗时（分两段：极小块 `<= 512 B` 固定底噪，大块 `> 512 B` 为“固定启动延迟 + 字节/单核带宽”）：
@@ -165,7 +165,7 @@ $$
 #### 3. 完整展开公式与逐项含义（共 6 参数）
 
 $$
-T_{\text{simd\_st}}(B) = \begin{cases}
+T_{\text{simd\\_st}}(B) = \begin{cases}
 t_{\text{small}}, & B \le 512\text{ B} \\
 t_0 + \dfrac{B}{\text{bw}}, & B > 512\text{ B}
 \end{cases}
@@ -212,7 +212,7 @@ $$
 记 $W_c = \max(1, W)$，$I_c = \max(1, I)$，$I_{\text{cap}} = \min(I_c, 8)$：
 
 $$
-T_{\text{simt\_ld\_none}}(W, I) = \max\!\Big(50,\; c_0 + c_1 \log_2 W_c + c_2 \log_2 I_c + c_3 \cdot W_c \min(I_c, 2) + c_4 \cdot W_c \max(0, I_c - 2) + c_5 \cdot \text{spillN}\Big)
+T_{\text{simt\\_ld\\_none}}(W, I) = \max\!\Big(50,\; c_0 + c_1 \log_2 W_c + c_2 \log_2 I_c + c_3 \cdot W_c \min(I_c, 2) + c_4 \cdot W_c \max(0, I_c - 2) + c_5 \cdot \text{spillN}\Big)
 $$
 
 其中无 mask 寄存器溢出项（反映 `1024/W` 硬上限）：
@@ -235,7 +235,7 @@ $$
 | $c_4$ | `4.327` | `5.387` | **多条 `8B` `SIMT_LDG` 排队吞吐受限区间（`I>2`）的字节斜率**（单位：`ns / 128B`，每线程需连发 `ceil(I/2)` 条 8B `LDG`，进入 LSU 队列与单核带宽饱和区） |
 | $c_5$ | `42.15` | `-12.51` | `W=64, I=8` 寄存器溢出修正项（外层 `StageCostModels.cpp` 已屏蔽重复的 `resources.spill`，零双计） |
 
-**附加正交乘子（直接乘在 $T_{\text{simt\_ld}}$ 上）**：
+**附加正交乘子（直接乘在 $T_{\text{simt\\_ld}}$ 上）**：
 1. **数据类型乘子（`dtype_param`）**：
    - 经 950PR 自然态实测核对，纯连续无类型转换访存下 `fp32 / fp16 / bf16 / int8 / int64` 在同字节数搬运上完全由字节量主导（`~1.00±0.02×`），因此默认参数表中 5 种 dtype 乘子统一为 **`1.0`**（保留 `dtype_param` 接口便于后续扩展非对齐/转换场景）。
 2. **2D 运行时行步长乘子（`stride2d_param`）**：
@@ -269,7 +269,7 @@ $$
 在公式 #3 的无 mask 基础上，叠加动态谓词增量 $\Delta_{\text{dyn}} \ge 0$：
 
 $$
-T_{\text{simt\_ld\_dyn}}(W, I) = T_{\text{simt\_ld\_none}}(W, I) + \max\!\Big(0,\; d_0 \cdot \text{lowWI8} + d_1 \cdot \mathbb{I}[W_c \ge 32 \land I_c \ge 2] + d_2 \cdot \text{spillD} + d_3 \cdot 0.01\,\text{spillD}^2\Big)
+T_{\text{simt\\_ld\\_dyn}}(W, I) = T_{\text{simt\\_ld\\_none}}(W, I) + \max\!\Big(0,\; d_0 \cdot \text{lowWI8} + d_1 \cdot \mathbb{I}[W_c \ge 32 \land I_c \ge 2] + d_2 \cdot \text{spillD} + d_3 \cdot 0.01\,\text{spillD}^2\Big)
 $$
 
 其中：
@@ -387,7 +387,7 @@ $$
 
 1. **第 1 步：把所有 Load 合并成总读耗时 $T_{\text{ld}}$**：
    $$
-   T_{\text{ld}} = T_{\text{simd\_ld}}\!\left(\sum_{i=1}^{N_L} B_i\right) + (N_L - 1) \cdot 30.5 + \sum_{\text{需 fill 的读}} T_{\text{fill}}(B_{\text{blk},i})
+   T_{\text{ld}} = T_{\text{simd\\_ld}}\!\left(\sum_{i=1}^{N_L} B_i\right) + (N_L - 1) \cdot 30.5 + \sum_{\text{需 fill 的读}} T_{\text{fill}}(B_{\text{blk},i})
    $$
    - **物理含义**：不能把每条 Load 单独套公式 #1 再直接相加（否则会把 `397.1 ns` 冷启动费重复算 `NL` 遍）。硬件上 MTE2 队列连续发多条读时**只交 1 次启动费**，把所有读的总字节合起来搬，每多发 1 条只多付 `30.5 ns` 发射间隔；若某几条带了部分 mask 且有 `other=`，再逐条补上 `T_fill(B_blk)`。
    - **算例（4 条 4 KB 冷读，无 mask，总字节 `16 KB`）**：`T_simd_ld(16384) + (4 - 1) × 30.5 = (397.1 + 16384/161.3) + 91.5 = 590.1 ns`（Suite B `L4S0 4KB` 实测 `555.5 ns`）。
@@ -400,7 +400,7 @@ $$
      - *算例（异指针 4 条 4 KB 冷写，总 `16 KB`）*：`(200.5 + 16384/243.9) + 3 × 12.0 = 303.7 ns`。
    - **同指针组**（某根根指针上挂了 `>= 2` 条 store，如往同一 `out_ptr` 的多段切片连写）：触发 **MTE3 内存屏障串行化**，每条都要各自交一遍写启动费（把组内每条的公式 #2 单独算完累加，再乘实测系数 `0.965`）：
      $$
-     T_{\text{st,same}} = 0.965 \cdot \sum_{j \in \text{same\_group}} T_{\text{simd\_st}}(B_j)
+     T_{\text{st,same}} = 0.965 \cdot \sum_{j \in \text{same\\_group}} T_{\text{simd\\_st}}(B_j)
      $$
      - *算例（同指针 4 条 4 KB 冷写）*：`0.965 × 4 × (200.5 + 4096/243.9) = 838.8 ns`（Suite B `S4_same 4KB` 实测 `876.5 ns`，比异指针贵 2 倍多）。
    - **混合情况**（既有异指针又有同指针，如写 1 次 `A` + 写 2 次 `B`）：分别算完直接相加 $T_{\text{st}} = T_{\text{st,diff}} + \sum T_{\text{st,same}}$。
