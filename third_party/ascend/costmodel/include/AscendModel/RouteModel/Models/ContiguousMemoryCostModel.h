@@ -101,6 +101,23 @@ public:
     double hbmBwEff = 0.58;
   };
 
+  struct SimtAlignParam {
+    // Mode 1 (mask-restricted: maskVecBytes < ptrVecBytes):
+    //   dNs = warpInsts * clamp(bpt, 4, 16) * maskC[vecIdx]
+    // Mode 2 (ptr-restricted: ptrVecBytes < 8 && ptrVecBytes <= maskVecBytes):
+    //   dNs = warpInsts * ptrC[vecIdx]
+    // vecIdx: 0 -> 1B, 1 -> 2B, 2 -> 4B.
+    std::array<double, 3> maskStoreC = {0.985, 1.084, 0.086};
+    double maskStore1BDynC = 1.15;
+    std::array<double, 3> maskLoadC = {0.185, 0.063, 0.062};
+    std::array<double, 3> ptrStoreC = {5.15, 5.95, 0.00};
+    std::array<double, 3> ptrLoadC = {2.40, 1.40, 0.00};
+    double ptrLoadLowWarpExp = 0.0;
+    double ptrLoad1BSpillC = 11.50;
+    double ptrLoad1BSpillBptThreshold = 16.0;
+    double loopSbLog2fSlope = 0.0;
+  };
+
   struct SimtRedDeltaParam {
     double floorNs = 142.0;
     double slopeWNs = 11.7;
@@ -151,6 +168,7 @@ public:
     Stride2DMult stride2dLoad;
     Stride2DMult stride2dStore;
     SimtStride2DParam stride2dParam;
+    SimtAlignParam alignParam;
 
     double loadAlphaLowI = 0.13;
     double loadAlphaHighI = 0.39;
