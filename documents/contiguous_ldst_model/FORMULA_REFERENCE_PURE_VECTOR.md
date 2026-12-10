@@ -781,6 +781,40 @@ a = max(0, T_comp(W, I) - T_sus)      # 最后 1 轮等落盘的排空尾巴
 
 ---
 
+## 二·附、补充层：SIMT 非对齐向量化退化公式（#13，Mode 1 & Mode 2）
+
+#### 1. 适用场景与触发条件
+- **物理机制**：Ascend 950PR 的 SIMD（`copy_gm_to_ubuf_align_v2`）对非 32B 对齐 GM 几乎免疫（`<5%`），但 **SIMT 路径严格依赖 TTIR 静态可证的 `tt.divisibility`**（指针以字节计、整数以元素计）。一旦整核 mask 上界 `N % 16 != 0`（如 `offs < N` 仅最后 1 个 block 有尾块）或张量基址切片（如 `Y[1:]`）破坏 16B 对齐，编译器将把 **100% 整核**退化为 `1B/2B/4B` 标量 `SIMT_LDG/STG`，导致 `int8/fp16` 暴涨 **2.8×–17.9×**。
+- **C++ 入口**：
+  - 静态对齐粒度推导：`inferSimtAlignmentBytes()`（[StagePartitioner.cpp#L1832-L2465](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/Analysis/StagePartitioner.cpp#L1832-L2465)）
+  - 退化惩罚计算：`simtOpAlignPenaltyNs()`（[ContiguousMemoryCostModel.cpp#L524-L600](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L524-L600)）与 `evaluateStageOps()` 并行屋顶线融合（[#L1510-L1516](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L1510-L1516)、[#L1634-L1647](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L1634-L1647)、[#L1879-L1885](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/lib/AscendModel/RouteModel/Models/ContiguousMemoryCostModel.cpp#L1879-L1885)）
+  - 参数表：[ascend_950pr_v1.json](file:///d:/work_wj/contiguous-recalib/third_party/ascend/costmodel/profiles/contiguous_memory/ascend_950pr_v1.json) `"simt.align_param"`
+- **标定与守护**：331 点专项标定（[cal_simt_align.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/alignment_investigation/scripts/cal_simt_align.py)）+ 10 用例 40 路自然态守护（[guard_simt_align_4route.py](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/alignment_investigation/scripts/guard_simt_align_4route.py)），**`40/40 < 10%`**、**MAPE `4.81%`**、**选路 Regret `0.00%`**；完整调研与实测表见 [ALIGNMENT_INVESTIGATION_REPORT.md](file:///d:/work_wj/contiguous-recalib/documents/contiguous_ldst_model/alignment_investigation/ALIGNMENT_INVESTIGATION_REPORT.md)。
+
+#### 2. 完整公式与参数表
+
+对每条 SIMT 连续访存操作 `op`，记 `ptrVec = simtPtrVecBytes`、`maskVec = simtMaskVecBytes`（均取 `{1, 2, 4, 8, 16}`）。当 `ptrVec >= 16` 且 `maskVec >= 16` 时，退化量严格为 **`0.0`**（对齐路径零扰动）。否则按两种模式分别计算单 program 退化量 $\Delta T_{\text{align}}(\text{op})$：
+
+1. **Mode 1（指针 16B 对齐，Mask 破坏向量化：`ptrVec >= 16 && maskVec < 16`）**：
+   - `store`：按块总字节 $B_{\text{op}}$ 计算标量事务数 $N_{\text{tx}} = B_{\text{op}} / (32 W_{\text{base}} \cdot \text{maskVec})$：
+     $$\Delta T_{\text{align}} = c_{\text{mask,st}}(\text{maskVec}) \cdot W_{\text{base}} \cdot N_{\text{tx}} = c_{\text{mask,st}} \cdot \frac{B_{\text{op}}}{32 \cdot \text{maskVec}}$$
+     系数 `mask_store_c = [0.985, 1.084, 0.086]`（`1B / 2B / 4B`）；当 `1B` 且动态 mask 时取 `mask_store_1b_dyn_c = 1.15`。
+   - `load`：按活跃字节 $B_{\text{act}}$ 计算：
+     $$\Delta T_{\text{align}} = c_{\text{mask,ld}}(\text{maskVec}) \cdot \frac{B_{\text{act}}}{32 \cdot \text{maskVec}}$$
+     系数 `mask_load_c = [0.185, 0.063, 0.062]`（`1B / 2B / 4B`）。
+
+2. **Mode 2（指针非对齐：`ptrVec < 16`，如切片 `X[1:]`/`Y[1:]`）**：
+   - 仅当 `ptrVec ∈ {1, 2, 4}` 时生效（`8B` 仍可发 8B 向量指令）：
+     $$\Delta T_{\text{align}} = c_{\text{ptr}}(\text{ptrVec}) \cdot \frac{B_{\text{op}}}{32 \cdot \text{ptrVec}}$$
+     - `store`：`ptr_store_c = [5.15, 5.95, 0.00]`（`1B / 2B / 4B`）；
+     - `load`：`ptr_load_c = [2.40, 1.40, 0.00]`（`1B / 2B / 4B`）；若 `ptrVec == 1` 且每线程字节 $B_{\text{op}} / (32 W_{\text{base}}) > 16\text{ B}$，额外叠加标量寄存器压力项 `11.50 · max(0, B_op/(32·W_base) - 16) · W_base`。
+
+3. **超级块与冷态 Roofline 融合**：
+   - 物理核聚合退化量 $\text{alignCoreNs} = F \cdot \sum_{\text{op}} \Delta T_{\text{align}}(\text{op})$（`loop_sb_log2f_slope = 0.0`，无额外 `F` 乘子）；
+   - **必须在 `oneWaveRoofline(...)` 之前合入单核本地耗时**（循环：`b1Eff = b1·M_loop + alignCoreNs`；直线：`t1Eff = t1·M_sl + alignCoreNs`），使标量发射延迟在冷态下与 HBM 带宽屋顶线自然并行重叠。
+
+---
+
 ## 三、全局选路总结：什么时候 SIMD 快，什么时候 SIMT 快？
 
 | 访存场景 | 更快路线 | 典型倍率与核心硬件原因 |
